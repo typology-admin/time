@@ -2,10 +2,14 @@
 
 ## Stack
 
-- **Build:** Vite (`npm run build`) — bakes `VITE_*` into the client bundle at build time.
-- **Host:** Cloudflare Pages project `time-5t3` (domains: time.typology.network, time-5t3.pages.dev)
-- **CI:** `.github/workflows/deploy.yml` on push to `main`
+- **Build:** Vite (`npm run build`) — writes `runtime-config.json` and injects `__TIME_CONFIG__` into `index.html`.
+- **Host:** Cloudflare Pages project **`time-5t3`** (domains: time.typology.network, time-5t3.pages.dev)
+- **Deploy paths (pick one or configure both):**
+  1. **Cloudflare Pages Git build** — Cloudflare clones the repo and runs `npm run build` (log line: `Executing user command: npm run build`).
+  2. **GitHub Actions** — `.github/workflows/deploy.yml` builds and `wrangler pages deploy dist`.
 - **API:** Supabase project `xkkwpjiabvlokrtisdmc`
+
+If the build log shows **Cloudflare** cloning the repo (not `actions/checkout`), you must set env vars in the **Cloudflare Pages dashboard** (below). GitHub Actions secrets alone are not enough for that pipeline.
 
 ## Required environment variables
 
@@ -41,13 +45,29 @@ git push origin main
 # or: Actions → Deploy → Run workflow
 ```
 
-## Cloudflare Pages (alternative)
+## Cloudflare Pages Git build (required if CF builds the repo)
 
-If you build on Cloudflare instead of GitHub:
+Your failed build (`Production build blocked — missing: VITE_SUPABASE_*`) means Cloudflare is building without Supabase env vars.
 
-1. Pages → `time-typology` → **Settings** → **Environment variables**
-2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for **Production**
-3. Trigger a new deployment
+1. [Cloudflare Dashboard](https://dash.cloudflare.com) → **Workers & Pages** → project **`time-5t3`**
+2. **Settings** → **Environment variables**
+3. Add for **Production** (and **Preview** if you use preview deployments):
+
+| Variable | Value |
+|----------|--------|
+| `VITE_SUPABASE_URL` | `https://xkkwpjiabvlokrtisdmc.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | Supabase → Settings → API → **anon** / publishable key |
+
+4. **Save** → **Deployments** → **Retry deployment** on the failed build (or push an empty commit).
+
+Build should log `Wrote public/runtime-config.json` and `Injected __TIME_CONFIG__ into dist/index.html`.
+
+### One pipeline only (recommended)
+
+To avoid duplicate or conflicting deploys:
+
+- **Option A:** Use **Cloudflare Git build** only — set env vars above; disable or ignore the GitHub **Deploy** workflow.
+- **Option B:** Use **GitHub Actions** only — Pages → **Settings** → **Build** → disconnect Git build or set build command empty; rely on `wrangler pages deploy` from Actions.
 
 ## Troubleshooting CI
 
@@ -73,12 +93,14 @@ npx wrangler pages project list
 
 ## Verify production
 
-```bash
-curl -sS https://time.typology.network/assets/index-*.js  # pick hash from index.html
-# Must NOT contain: placeholder.supabase.co
-```
+1. Bottom-right **version badge** (e.g. `v42`) — increments each build (git commit count on CF, run number on GHA).
+2. View page source — contains `<script id="time-build-meta">window.__TIME_CONFIG__=`
+3. Timeline bars load; header must not say “Failed to load timeline”.
 
-In the browser, the header should not show a Supabase configuration error; timeline bars should appear at default zoom after seed data exists.
+```bash
+curl -sS https://time.typology.network/ | grep -o 'index-[^"]*\.js'
+# JS bundle must NOT contain placeholder.supabase.co
+```
 
 ## Database
 

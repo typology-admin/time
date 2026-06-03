@@ -8,6 +8,7 @@ if (!isBuild) process.exit(0)
 
 const url = process.env.VITE_SUPABASE_URL?.trim()
 const key = process.env.VITE_SUPABASE_ANON_KEY?.trim()
+const onCloudflarePages = process.env.CF_PAGES === '1'
 
 const missing = []
 if (!url) missing.push('VITE_SUPABASE_URL')
@@ -21,9 +22,21 @@ if (missing.length === 0) {
   process.exit(0)
 }
 
-console.error(
-  `[time] Production build blocked — missing: ${missing.join(', ')}.\n` +
-    'Set GitHub Actions secrets or Cloudflare Pages env vars, then redeploy.\n' +
-    'See docs/DEPLOY.md',
-)
+if (onCloudflarePages) {
+  console.error(
+    `[time] Cloudflare Pages build blocked — missing: ${missing.join(', ')}.\n\n` +
+      'Add these in the dashboard (required for the Pages Git build):\n' +
+      '  Workers & Pages → time-5t3 → Settings → Environment variables → Production\n' +
+      '    VITE_SUPABASE_URL = https://xkkwpjiabvlokrtisdmc.supabase.co\n' +
+      '    VITE_SUPABASE_ANON_KEY = (Supabase → Project Settings → API → anon key)\n\n' +
+      'Then Retry deployment.\n' +
+      'Alternatively, disable the Pages Git build and deploy only via GitHub Actions (see docs/DEPLOY.md).',
+  )
+} else {
+  console.error(
+    `[time] Production build blocked — missing: ${missing.join(', ')}.\n` +
+      'Set GitHub Actions secrets or Cloudflare Pages environment variables.\n' +
+      'See docs/DEPLOY.md',
+  )
+}
 process.exit(1)
