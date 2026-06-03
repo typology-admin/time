@@ -2,7 +2,7 @@
 import { execSync } from 'child_process'
 import { writeFileSync, mkdirSync } from 'fs'
 
-function gitCount(): number {
+function gitCount() {
   try {
     return Number(execSync('git rev-list --count HEAD', { encoding: 'utf8' }).trim())
   } catch {
@@ -10,7 +10,7 @@ function gitCount(): number {
   }
 }
 
-function gitShortSha(): string {
+function gitShortSha() {
   try {
     return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim()
   } catch {
