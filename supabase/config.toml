@@ -1,0 +1,12 @@
+# Supabase local dev — link: supabase link --project-ref xkkwpjiabvlokrtisdmc
+project_id = "xkkwpjiabvlokrtisdmc"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "extensions"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+port = 54322
+major_version = 15

@@ -1,0 +1,8 @@
+---
+description: Always run CLI commands in the terminal instead of asking the user to run them.
+alwaysApply: true
+---
+
+When setup, verification, git, npm, Supabase CLI, or Wrangler commands are needed, run them yourself via the Shell tool. Do not end with "run npm install" or similar unless the command failed and requires user action (e.g. sudo, disk space, credentials).
+
+Prefer project-local npm cache if `~/.npm` has permission errors: `npm install --cache .npm-cache`.
