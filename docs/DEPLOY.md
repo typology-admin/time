@@ -17,7 +17,9 @@
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account id | GitHub Actions secrets only |
 | `CLOUDFLARE_PAGES_PROJECT` | (optional) Pages **project name** e.g. `time-5t3` — not `time-5t3.pages.dev` | GitHub Actions secrets |
 
-The anon key is safe to embed in the frontend bundle; RLS enforces access. It must still be present **during `npm run build`** — an empty secret produces a broken site that calls `placeholder.supabase.co`.
+The anon key is safe to embed in the frontend bundle; RLS enforces access. CI writes **`public/runtime-config.json`** (copied to `dist/`) before build; the app loads it at startup. It must still be present **during `npm run build`** — an empty secret blocks the build or leaves no config.
+
+**Local dev:** `cp .env.example .env.local` and set `VITE_SUPABASE_ANON_KEY`, or `cp public/runtime-config.example.json public/runtime-config.json` and fill the key.
 
 **API token scope:** A token that can manage “all domains” (all zones) is fine. Pages deploy also needs **Account → Cloudflare Pages → Edit** on the same account as `CLOUDFLARE_ACCOUNT_ID`. Domain access does not imply a Pages project named `time-typology` exists — CI resolves the project by custom domain `time.typology.network` when possible.
 

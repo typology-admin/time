@@ -12,6 +12,7 @@ node_modules
 dist
 dist-ssr
 *.local
+public/runtime-config.json
 
 # Editor directories and files
 .vscode/*
