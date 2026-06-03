@@ -1,0 +1,18 @@
+---
+description: Push commits to origin after completing implementation work
+alwaysApply: true
+---
+
+# Git push (typology-admin/time)
+
+After meaningful commits on `main`, push to GitHub so CI deploys to Cloudflare Pages.
+
+```bash
+export GIT_SSH_COMMAND="ssh -i ${HOME}/.ssh/time -o IdentitiesOnly=yes"
+git push origin main
+```
+
+- Use the **SSH deploy key** at `~/.ssh/time` — never passwords, tokens, or credentials in chat, rules, or commits.
+- If push fails with `Permission denied (publickey)`, tell the user to run the push locally (passphrase on the key) or fix the key on this machine — do not ask for or store passwords.
+- Only commit when the user asks or when finishing an agreed task; then push if the branch is ahead of `origin/main`.
+- Remote: `git@github.com:typology-admin/time.git`
