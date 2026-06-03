@@ -44,6 +44,11 @@ If you build on Cloudflare instead of GitHub:
 2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for **Production**
 3. Trigger a new deployment
 
+## Troubleshooting CI
+
+- **`npx` failed / wrangler-action**: The repo deploys **Pages static assets** only. Do not use a root `wrangler.toml` with a Worker `main` — that breaks `wrangler pages deploy`. Worker config lives under `workers/cache/wrangler.toml`.
+- **Missing Cloudflare secrets**: Add `CLOUDFLARE_API_TOKEN` (Pages + Workers edit) and `CLOUDFLARE_ACCOUNT_ID` alongside the Supabase vars.
+
 ## Verify production
 
 ```bash
