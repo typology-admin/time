@@ -1,4 +1,5 @@
 import type { LodTier, MeshSource, TimelineNode, ViewportBounds } from '../types/timeline'
+import { getSupabaseConfigError } from '../supabase/env'
 import { supabase } from '../supabase/client'
 
 export interface FetchTimelineParams {
@@ -14,6 +15,11 @@ export async function fetchTimelineNodes({
   mesh = 'global',
   ownerId = null,
 }: FetchTimelineParams): Promise<TimelineNode[]> {
+  const configError = getSupabaseConfigError()
+  if (configError) {
+    throw new Error(configError)
+  }
+
   const { data, error } = await supabase.rpc('fetch_timeline_nodes_in_viewport', {
     p_time_min: viewport.timeMin,
     p_time_max: viewport.timeMax,
@@ -23,7 +29,7 @@ export async function fetchTimelineNodes({
   })
 
   if (error) {
-    throw error
+    throw new Error(error.message)
   }
 
   return (data ?? []) as TimelineNode[]

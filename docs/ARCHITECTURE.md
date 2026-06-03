@@ -1,4 +1,6 @@
-# Architecture · Phase 1
+# Architecture · Phase 1–2
+
+See [ROADMAP.md](./ROADMAP.md) for milestones. Phase 2 adds lane layout, cumulative LOD fetch, and full deep-time default viewport.
 
 ## Layer separation
 

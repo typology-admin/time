@@ -5,6 +5,10 @@ Seamless zoom from deep (logarithmic) time to human (linear) history.
 **Repo:** `git@github.com:typology-admin/time.git`  
 **Supabase:** `xkkwpjiabvlokrtisdmc`
 
+## Roadmap
+
+Milestone plan: [docs/ROADMAP.md](docs/ROADMAP.md) · Production env: [docs/DEPLOY.md](docs/DEPLOY.md)
+
 ## Architecture
 
 ```
