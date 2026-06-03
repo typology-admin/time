@@ -52,19 +52,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          PROJECT="${{ steps.pages.outputs.pages_project }}"
-          LIST_JSON=$(npx wrangler pages project list --json)
-          echo "$LIST_JSON" | jq -e --arg p "${PROJECT}" '
-            (if type == "array" then . else .projects // [] end)
-            | map(select(.name == $p)) | length > 0
-          ' >/dev/null && echo "Pages project '${PROJECT}' exists." || {
-            echo "Pages projects in account:"
-            echo "$LIST_JSON" | jq -r '(if type == "array" then . else .projects // [] end) | .[].name'
-            echo "Creating '${PROJECT}'…"
-            npx wrangler pages project create "${PROJECT}" --production-branch=main
-          }
+        run: ./scripts/ensure-pages-project.sh "${{ steps.pages.outputs.pages_project }}"
       - name: Deploy to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

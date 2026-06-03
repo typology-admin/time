@@ -49,6 +49,7 @@ If you build on Cloudflare instead of GitHub:
 
 ## Troubleshooting CI
 
+- **`already exists` (code 8000002) on create**: Harmless — project `time-5t3` exists; CI now treats this as success. If you saw this before, it was a false “missing project” due to wrangler JSON using `"Project Name"` not `name`.
 - **`Project not found` (code 8000007)**: Wrong project name or wrong `CLOUDFLARE_ACCOUNT_ID` (not a token permission issue).
   1. Confirm `CLOUDFLARE_ACCOUNT_ID` matches the account where **time.typology.network** is attached (Dashboard → sidebar → Account ID).
   2. CI runs `scripts/resolve-pages-project.mjs` to find the project that owns that domain. Optional override: `CLOUDFLARE_PAGES_PROJECT` = dashboard project name (for **time.typology.network** / **time-5t3.pages.dev** use `time-5t3`, not the full hostname).
