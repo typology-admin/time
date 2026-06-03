@@ -6,7 +6,18 @@ export const LOD_TIERS: readonly LodTier[] = [
   'tier_2_geologic',
   'tier_3_era',
   'tier_4_cultural',
+  'tier_6_science',
   'tier_5_human',
+] as const
+
+/** Visual stack: human at top, galactic on the bottom row. */
+export const LOD_DISPLAY_TIERS: readonly LodTier[] = [
+  'tier_5_human',
+  'tier_6_science',
+  'tier_4_cultural',
+  'tier_3_era',
+  'tier_2_geologic',
+  'tier_1_galactic',
 ] as const
 
 export const LOD_LABELS: Record<LodTier, string> = {
@@ -14,5 +25,6 @@ export const LOD_LABELS: Record<LodTier, string> = {
   tier_2_geologic: 'Geologic',
   tier_3_era: 'Historical era',
   tier_4_cultural: 'Art & culture',
+  tier_6_science: 'Science & philosophy',
   tier_5_human: 'Human lifespans',
 }

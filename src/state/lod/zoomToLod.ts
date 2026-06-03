@@ -12,18 +12,9 @@ const FULL_DEEP_VIEW_MAX_LEVEL = 0.28
 /** Narrowest window at slider max (human lifetime scale). */
 const MIN_VISIBLE_SPAN_YEARS = 40
 
-/**
- * Maps normalized zoom [0,1] to active LOD tier(s).
- * Zoomed out: cumulative tiers (coarser + finer in view). Zoomed in: single finest tier.
- */
-export function zoomLevelToLodTiers(level: number): LodTier[] {
-  const clamped = Math.min(1, Math.max(0, level))
-  const index = Math.min(
-    LOD_TIERS.length - 1,
-    Math.floor(clamped * LOD_TIERS.length),
-  )
-  // Cumulative tiers at every zoom: overlapping eras/people can use parallel lanes.
-  return LOD_TIERS.slice(0, index + 1)
+/** All LOD rows are shown at once; zoom only changes time scale / viewport. */
+export function zoomLevelToLodTiers(_level: number): LodTier[] {
+  return [...LOD_TIERS]
 }
 
 export function zoomLevelToScaleMode(level: number): TimeScaleMode {

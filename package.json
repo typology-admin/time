@@ -8,7 +8,8 @@
     "build": "node scripts/check-build-env.mjs --build && node scripts/write-runtime-config.mjs && node scripts/write-version.mjs && tsc -b && vite build && node scripts/inject-build-meta.mjs && node scripts/verify-dist.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "seed:generate": "node scripts/build-demo-catalog.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.8",

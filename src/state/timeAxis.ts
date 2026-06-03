@@ -141,6 +141,26 @@ export function computeTimeTicks(
   return ticks
 }
 
+export function centerViewportOn(
+  viewport: ViewportBounds,
+  year: number,
+): ViewportBounds {
+  const span = viewport.timeMax - viewport.timeMin
+  const half = span / 2
+  return { timeMin: year - half, timeMax: year + half }
+}
+
+/** Fit viewport to a time interval with padding (e.g. double-tap on a segment). */
+export function viewportForTimeRange(
+  timeStart: number,
+  timeEnd: number,
+  paddingFraction = 0.2,
+): ViewportBounds {
+  const core = Math.max(timeEnd - timeStart, 1)
+  const pad = Math.max(core * paddingFraction, core < 50 ? 8 : core * 0.12)
+  return { timeMin: timeStart - pad, timeMax: timeEnd + pad }
+}
+
 export function formatTickYear(year: number): string {
   const abs = Math.abs(year)
   const sign = year < 0 ? '−' : ''

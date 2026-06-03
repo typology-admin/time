@@ -6,7 +6,7 @@ Living plan for **time** (typology).
 |-------|-----------|--------|
 | **1** | Foundation | **Done** |
 | **2** | Usable viewer | **Done** |
-| **3** | Navigation & scale | **In progress** |
+| **3** | Navigation & scale | **In progress** (~90%) |
 | **4** | Personal mesh & auth | Planned |
 | **5** | Data at scale | Planned |
 | **6** | Edge & compute | Planned |
@@ -48,6 +48,10 @@ Living plan for **time** (typology).
 - [x] Wheel/pinch zoom anchored at cursor
 - [x] Log-scale mapping for negative / deep-time years (signed log10)
 - [x] URL hash sync for viewport + zoom (shareable views, e.g. `#z=0.12&min=…&max=…`)
+- [x] Double-tap / double-click segment → zoom viewport to that interval
+- [x] Per-tier row bands (collapse / compact / expand), galactic row at bottom
+- [x] Bottom hover nav (Year 0, deep time, ± zoom)
+- [x] Demo catalog: 160+ hardcoded events (`demo-catalog.json` + `seed.sql` via `npm run seed:generate`)
 - [ ] Minimap or range scrubber
 
 ---
@@ -65,8 +69,9 @@ Living plan for **time** (typology).
 
 ## Phase 5 — Data at scale
 
-**Goal:** Real content, not six seed rows.
+**Goal:** Real content at scale (beyond demo seed).
 
+- [x] Expanded demo seed (~160 events, `npm run seed:generate`)
 - [ ] Wikidata ingestion pipeline (entity → `timeline_nodes`, LOD assignment)
 - [ ] Ingestion validation for `time_start` / `time_end` / `lod_tier`
 - [ ] Category / entity-type lane grouping option

@@ -4,6 +4,7 @@ export type LodTier =
   | 'tier_2_geologic'
   | 'tier_3_era'
   | 'tier_4_cultural'
+  | 'tier_6_science'
   | 'tier_5_human'
 
 export type MeshSource = 'global' | 'personal'
@@ -30,8 +31,10 @@ export interface ViewportBounds {
 }
 
 export interface ZoomState {
-  /** 0 = deepest zoom-out (deep time), 1 = maximum zoom-in (human scale). */
+  /** 0 = billions … 1 = years (snapped). */
   level: number
+  snapIndex: number
+  snapLabel: string
   scaleMode: TimeScaleMode
   viewport: ViewportBounds
   activeLodTiers: LodTier[]

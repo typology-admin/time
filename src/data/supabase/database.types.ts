@@ -62,6 +62,7 @@ export type Database = {
         | 'tier_2_geologic'
         | 'tier_3_era'
         | 'tier_4_cultural'
+        | 'tier_6_science'
         | 'tier_5_human'
       mesh_source: 'global' | 'personal'
     }

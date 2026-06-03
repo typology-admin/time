@@ -1,59 +1,58 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ViewportBounds, ZoomState } from '../../data/types/timeline'
-import { zoomLevelToLodTiers, zoomLevelToScaleMode, zoomLevelToViewport } from '../lod/zoomToLod'
+import { PRESENT_YEAR } from '../lod/zoomToLod'
+import { zoomLevelToLodTiers } from '../lod/zoomToLod'
+import {
+  SNAP_COUNT,
+  levelFromSnapIndex,
+  scaleModeForSnap,
+  snapIndexFromLevel,
+  snapIndexForSpan,
+  viewportForSnap,
+  ZOOM_SNAPS,
+} from '../lod/zoomSnaps'
 import { clampViewport, parseViewportHash, serializeViewportHash } from '../viewportHash'
-import { panViewport, zoomViewportAtX } from '../timeAxis'
-
-const INITIAL_LEVEL = 0.12
-const MIN_ZOOM_FACTOR = 0.65
-const MAX_ZOOM_FACTOR = 1.45
-
-function readInitialState(): { level: number; viewport: ViewportBounds } {
+import { centerViewportOn, panViewport, viewportForTimeRange } from '../timeAxis'
+function readInitialState(): { snapIndex: number; viewport: ViewportBounds } {
   const fromHash = typeof window !== 'undefined' ? parseViewportHash(window.location.hash) : null
-  const level = fromHash?.level ?? INITIAL_LEVEL
-  const viewport = clampViewport(fromHash?.viewport ?? zoomLevelToViewport(level))
-  return { level, viewport }
+  const snapIndex = fromHash?.level != null ? snapIndexFromLevel(fromHash.level) : 0
+  const viewport = clampViewport(
+    fromHash?.viewport ?? viewportForSnap(snapIndex),
+  )
+  return { snapIndex, viewport }
 }
 
 export function useTimelineNavigation() {
   const initial = useRef(readInitialState()).current
-  const [level, setLevel] = useState(initial.level)
+  const [snapIndex, setSnapIndex] = useState(initial.snapIndex)
   const [viewport, setViewport] = useState<ViewportBounds>(initial.viewport)
   const hashReady = useRef(false)
 
-  const scaleMode = zoomLevelToScaleMode(level)
+  const level = levelFromSnapIndex(snapIndex)
+  const scaleMode = scaleModeForSnap(snapIndex)
   const activeLodTiers = zoomLevelToLodTiers(level)
 
   const zoom: ZoomState = useMemo(
     () => ({
       level,
+      snapIndex,
+      snapLabel: ZOOM_SNAPS[snapIndex].label,
       scaleMode,
       viewport,
       activeLodTiers,
     }),
-    [level, scaleMode, viewport, activeLodTiers],
+    [level, snapIndex, scaleMode, viewport, activeLodTiers],
   )
 
-  const setZoomLevel = useCallback((next: number) => {
-    const clamped = Math.min(1, Math.max(0, next))
-    setLevel(clamped)
-    setViewport((prev) => {
-      const target = zoomLevelToViewport(clamped)
-      const span = target.timeMax - target.timeMin
-      const prevSpan = prev.timeMax - prev.timeMin
-      const center = (prev.timeMin + prev.timeMax) / 2
-
-      // Keep focal point when refining/coarsening; full deep view uses canonical range
-      if (prevSpan > 1e9 && span > 1e8) {
-        return clampViewport(target)
-      }
-
-      return clampViewport({
-        timeMin: center - span / 2,
-        timeMax: center + span / 2,
-      })
-    })
+  const applySnap = useCallback((index: number, centerYear?: number) => {
+    const i = Math.min(SNAP_COUNT - 1, Math.max(0, index))
+    setSnapIndex(i)
+    setViewport(clampViewport(viewportForSnap(i, centerYear)))
   }, [])
+
+  const setZoomLevel = useCallback((next: number) => {
+    applySnap(snapIndexFromLevel(next))
+  }, [applySnap])
 
   const panByPixels = useCallback(
     (deltaPx: number, width: number) => {
@@ -63,14 +62,19 @@ export function useTimelineNavigation() {
   )
 
   const zoomAtPointer = useCallback(
-    (x: number, width: number, wheelDelta: number) => {
-      const factor =
-        wheelDelta < 0
-          ? Math.max(MIN_ZOOM_FACTOR, 1 / MAX_ZOOM_FACTOR)
-          : Math.min(MAX_ZOOM_FACTOR, 1 / MIN_ZOOM_FACTOR)
-      setViewport((v) => clampViewport(zoomViewportAtX(v, x, width, scaleMode, factor)))
+    (_x: number, _width: number, wheelDelta: number) => {
+      setSnapIndex((prev) => {
+        const next = wheelDelta < 0
+          ? Math.min(SNAP_COUNT - 1, prev + 1)
+          : Math.max(0, prev - 1)
+        setViewport((v) => {
+          const center = (v.timeMin + v.timeMax) / 2
+          return clampViewport(viewportForSnap(next, center))
+        })
+        return next
+      })
     },
-    [scaleMode],
+    [],
   )
 
   useEffect(() => {
@@ -84,5 +88,42 @@ export function useTimelineNavigation() {
     }
   }, [level, viewport])
 
-  return { zoom, setZoomLevel, panByPixels, zoomAtPointer }
+  const centerOnYear = useCallback((year: number) => {
+    setViewport((v) => clampViewport(centerViewportOn(v, year)))
+  }, [])
+
+  const jumpToNow = useCallback(() => {
+    applySnap(snapIndex, PRESENT_YEAR)
+  }, [applySnap, snapIndex])
+
+  const zoomToDeepTime = useCallback(() => {
+    applySnap(0)
+  }, [applySnap])
+
+  const zoomInCenter = useCallback(() => {
+    applySnap(Math.min(SNAP_COUNT - 1, snapIndex + 1))
+  }, [applySnap, snapIndex])
+
+  const zoomOutCenter = useCallback(() => {
+    applySnap(Math.max(0, snapIndex - 1))
+  }, [applySnap, snapIndex])
+
+  const zoomToTimeRange = useCallback((timeStart: number, timeEnd: number) => {
+    const next = clampViewport(viewportForTimeRange(timeStart, timeEnd))
+    setViewport(next)
+    setSnapIndex(snapIndexForSpan(next.timeMax - next.timeMin))
+  }, [])
+
+  return {
+    zoom,
+    setZoomLevel,
+    panByPixels,
+    zoomAtPointer,
+    centerOnYear,
+    jumpToNow,
+    zoomToDeepTime,
+    zoomInCenter,
+    zoomOutCenter,
+    zoomToTimeRange,
+  }
 }

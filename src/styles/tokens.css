@@ -1,10 +1,110 @@
 :root {
-  --color-bg: #f7f7f5;
-  --color-fg: #111;
-  --color-muted: #666;
-  --font-sans: system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+
+  /* shadcn-style HSL tokens (zinc) */
+  --background: 0 0% 100%;
+  --foreground: 240 10% 3.9%;
+  --muted: 240 4.8% 95.9%;
+  --muted-foreground: 240 3.8% 46.1%;
+  --secondary: 240 4.8% 95.9%;
+  --secondary-foreground: 240 5.9% 10%;
+  --accent: 240 4.8% 95.9%;
+  --accent-foreground: 240 5.9% 10%;
+  --border: 240 5.9% 90%;
+  --input: 240 5.9% 90%;
+  --ring: 240 5.9% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 3.9%;
+  --popover: 0 0% 100%;
+  --radius: 0.5rem;
+
+  --color-bg: hsl(var(--background));
+  --color-fg: hsl(var(--foreground));
+  --color-muted: hsl(var(--muted-foreground));
+  --color-border: hsl(var(--border));
+  --color-surface: hsl(var(--secondary));
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui,
+    sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+
   --grid-major: 64px;
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
+
+  --segment-label-bg: hsl(var(--background) / 0.94);
+  --segment-badge-bg: hsl(var(--secondary));
+  --segment-badge-fg: hsl(var(--secondary-foreground));
+  --segment-badge-border: hsl(var(--border));
+
+  --tier-5-tint: hsla(210, 45%, 55%, 0.07);
+  --tier-6-tint: hsla(178, 42%, 48%, 0.07);
+  --tier-4-tint: hsla(282, 40%, 58%, 0.07);
+  --tier-3-tint: hsla(38, 55%, 52%, 0.07);
+  --tier-2-tint: hsla(142, 35%, 42%, 0.07);
+  --tier-1-tint: hsla(292, 40%, 52%, 0.07);
+
+  --tier-5-accent: hsl(210, 50%, 45%);
+  --tier-6-accent: hsl(178, 48%, 40%);
+  --tier-4-accent: hsl(282, 45%, 50%);
+  --tier-3-accent: hsl(38, 60%, 45%);
+  --tier-2-accent: hsl(142, 35%, 40%);
+  --tier-1-accent: hsl(292, 42%, 50%);
+
+  --nav-backdrop: rgba(15, 15, 20, 0.35);
+  --nav-modal-bg: hsl(var(--background) / 0.88);
+  --nav-modal-border: hsl(var(--border));
+  --tier-label-bg: hsl(var(--card) / 0.85);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --background: 240 10% 3.9%;
+  --foreground: 0 0% 98%;
+  --muted: 240 3.7% 15.9%;
+  --muted-foreground: 240 5% 64.9%;
+  --secondary: 240 3.7% 15.9%;
+  --secondary-foreground: 0 0% 98%;
+  --accent: 240 3.7% 15.9%;
+  --accent-foreground: 0 0% 98%;
+  --border: 240 3.7% 15.9%;
+  --input: 240 3.7% 15.9%;
+  --ring: 240 4.9% 83.9%;
+  --card: 240 10% 3.9%;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 10% 3.9%;
+  --radius: 0.5rem;
+
+  --color-bg: hsl(var(--background));
+  --color-fg: hsl(var(--foreground));
+  --color-muted: hsl(var(--muted-foreground));
+  --color-border: hsl(var(--border));
+  --color-surface: hsl(var(--secondary));
+
+  --segment-label-bg: hsl(var(--card) / 0.92);
+  --segment-badge-bg: hsl(var(--secondary));
+  --segment-badge-fg: hsl(var(--secondary-foreground));
+  --segment-badge-border: hsl(var(--border));
+
+  --tier-5-tint: hsla(210, 50%, 60%, 0.12);
+  --tier-6-tint: hsla(178, 45%, 58%, 0.12);
+  --tier-4-tint: hsla(282, 45%, 65%, 0.12);
+  --tier-3-tint: hsla(38, 60%, 58%, 0.12);
+  --tier-2-tint: hsla(142, 35%, 55%, 0.12);
+  --tier-1-tint: hsla(292, 40%, 62%, 0.12);
+
+  --tier-5-accent: hsl(210, 55%, 68%);
+  --tier-6-accent: hsl(178, 52%, 62%);
+  --tier-4-accent: hsl(282, 50%, 72%);
+  --tier-3-accent: hsl(38, 65%, 68%);
+  --tier-2-accent: hsl(142, 40%, 65%);
+  --tier-1-accent: hsl(292, 45%, 72%);
+
+  --nav-backdrop: rgba(0, 0, 0, 0.55);
+  --nav-modal-bg: hsl(var(--card) / 0.9);
+  --nav-modal-border: hsl(var(--border));
+  --tier-label-bg: hsl(var(--muted) / 0.65);
 }

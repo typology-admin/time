@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { demoNodesInViewport, mergeWithDemoNodes } from '../../data/demoNodes'
 import { fetchTimelineNodes } from '../../data/queries/fetchTimelineNodes'
 import type { TimelineNode, ZoomState } from '../../data/types/timeline'
 
@@ -24,7 +25,8 @@ export function useTimelineData(zoom: ZoomState): TimelineDataState {
     async function load() {
       setState((s) => ({ ...s, loading: true, error: null }))
       try {
-        const nodes = await fetchTimelineNodes({ viewport, lodTiers: activeLodTiers })
+        const remote = await fetchTimelineNodes({ viewport, lodTiers: activeLodTiers })
+        const nodes = mergeWithDemoNodes(remote, viewport)
         if (!cancelled) setState({ nodes, loading: false, error: null })
       } catch (err) {
         if (!cancelled) {
@@ -33,7 +35,11 @@ export function useTimelineData(zoom: ZoomState): TimelineDataState {
           else if (typeof err === 'object' && err !== null && 'message' in err) {
             message = String((err as { message: unknown }).message)
           }
-          setState({ nodes: [], loading: false, error: message })
+          setState({
+            nodes: demoNodesInViewport(viewport),
+            loading: false,
+            error: message,
+          })
         }
       }
     }
