@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 /**
- * Resolve Cloudflare Pages project name for deploy.
- * - Honors CLOUDFLARE_PAGES_PROJECT if set
- * - Else finds project with custom domain PAGES_CUSTOM_DOMAIN (default time.typology.network)
- * - Else falls back to PAGES_PROJECT_DEFAULT (time-typology)
+ * Resolve Cloudflare Pages project name for deploy (stdout = project name only).
+ * Never fails the process — falls back on API errors so CI can create/deploy.
  */
 const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID
 const TOKEN = process.env.CLOUDFLARE_API_TOKEN
@@ -11,13 +9,29 @@ const OVERRIDE = process.env.CLOUDFLARE_PAGES_PROJECT?.trim()
 const DOMAIN = (process.env.PAGES_CUSTOM_DOMAIN || 'time.typology.network').trim()
 const FALLBACK = (process.env.PAGES_PROJECT_DEFAULT || 'time-typology').trim()
 
-if (!ACCOUNT_ID || !TOKEN) {
-  console.error('[time] CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required')
-  process.exit(1)
+function log(...args) {
+  console.error('[time]', ...args)
+}
+
+function emit(name) {
+  const trimmed = String(name).trim()
+  if (!trimmed) {
+    log('Empty project name, using fallback')
+    process.stdout.write(`${FALLBACK}\n`)
+    return
+  }
+  process.stdout.write(`${trimmed}\n`)
 }
 
 if (OVERRIDE) {
-  console.log(OVERRIDE)
+  log(`Using CLOUDFLARE_PAGES_PROJECT override: ${OVERRIDE}`)
+  emit(OVERRIDE)
+  process.exit(0)
+}
+
+if (!ACCOUNT_ID || !TOKEN) {
+  log('Missing CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN — using fallback')
+  emit(FALLBACK)
   process.exit(0)
 }
 
@@ -33,29 +47,57 @@ async function api(path) {
   return body.result
 }
 
+function domainMatches(entry) {
+  if (!entry || typeof entry !== 'object') return false
+  const candidates = [entry.name, entry.domain, entry.hostname].filter(Boolean)
+  return candidates.some((d) => d === DOMAIN || d.endsWith(DOMAIN))
+}
+
 async function projectHasDomain(projectName) {
-  const domains = await api(
-    `/accounts/${ACCOUNT_ID}/pages/projects/${encodeURIComponent(projectName)}/domains`,
-  )
-  return domains.some((d) => d.name === DOMAIN || d.domain === DOMAIN)
+  try {
+    const domains = await api(
+      `/accounts/${ACCOUNT_ID}/pages/projects/${encodeURIComponent(projectName)}/domains`,
+    )
+    if (!Array.isArray(domains)) return false
+    return domains.some(domainMatches)
+  } catch (err) {
+    log(`Domains check failed for "${projectName}":`, err.message)
+    return false
+  }
 }
 
 async function main() {
-  const projects = await api(`/accounts/${ACCOUNT_ID}/pages/projects?per_page=50`)
+  let projects
+  try {
+    projects = await api(`/accounts/${ACCOUNT_ID}/pages/projects?per_page=50`)
+  } catch (err) {
+    log('Pages project list failed:', err.message)
+    emit(FALLBACK)
+    return
+  }
+
+  if (!Array.isArray(projects) || projects.length === 0) {
+    log('No Pages projects in account — using fallback')
+    emit(FALLBACK)
+    return
+  }
+
   for (const p of projects) {
-    if (await projectHasDomain(p.name)) {
-      console.error(`[time] Found Pages project "${p.name}" for domain ${DOMAIN}`)
-      console.log(p.name)
+    if (p?.name && (await projectHasDomain(p.name))) {
+      log(`Found Pages project "${p.name}" for domain ${DOMAIN}`)
+      emit(p.name)
       return
     }
   }
-  console.error(
-    `[time] No Pages project with domain ${DOMAIN} in account ${ACCOUNT_ID.slice(0, 8)}… — using fallback "${FALLBACK}"`,
+
+  log(
+    `No project with domain ${DOMAIN} (account ${ACCOUNT_ID.slice(0, 8)}…) — using fallback "${FALLBACK}"`,
   )
-  console.log(FALLBACK)
+  log('Projects in account:', projects.map((p) => p.name).join(', '))
+  emit(FALLBACK)
 }
 
 main().catch((err) => {
-  console.error('[time]', err.message)
-  process.exit(1)
+  log('Resolve error:', err.message)
+  emit(FALLBACK)
 })

@@ -56,6 +56,10 @@ If you build on Cloudflare instead of GitHub:
 - **`npx` failed / wrangler-action**: The repo deploys **Pages static assets** only. Do not use a root `wrangler.toml` with a Worker `main` — that breaks `wrangler pages deploy`. Worker config lives under `workers/cache/wrangler.toml`.
 - **Missing Cloudflare secrets**: Add `CLOUDFLARE_API_TOKEN` (Account → Cloudflare Pages → **Edit**) and `CLOUDFLARE_ACCOUNT_ID` alongside the Supabase vars.
 
+### CI shows Node.js 20 deprecation warning
+
+The workflow uses **Node 24** via `actions/setup-node`. If you still see a deprecation notice, it is harmless noise from older action metadata; the job Node version is 24.
+
 ### List Pages projects locally
 
 ```bash

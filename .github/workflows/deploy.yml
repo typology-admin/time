@@ -5,9 +5,6 @@ on:
     branches: [main]
   workflow_dispatch:
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
@@ -18,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm ci
       - name: Verify deploy secrets
@@ -43,7 +40,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_PAGES_PROJECT: ${{ secrets.CLOUDFLARE_PAGES_PROJECT }}
         run: |
+          set -euo pipefail
           PROJECT=$(node scripts/resolve-pages-project.mjs)
+          if [ -z "$PROJECT" ]; then
+            echo "::error::Could not resolve Pages project name"
+            exit 1
+          fi
           echo "pages_project=${PROJECT}" >> "$GITHUB_OUTPUT"
           echo "Deploying to Pages project: ${PROJECT}"
       - name: Ensure Cloudflare Pages project exists
@@ -51,20 +53,24 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          set -euo pipefail
           PROJECT="${{ steps.pages.outputs.pages_project }}"
-          if npx wrangler pages project list --json | jq -e --arg p "${PROJECT}" '.[] | select(.name == $p)' >/dev/null; then
-            echo "Pages project '${PROJECT}' exists."
-          else
+          LIST_JSON=$(npx wrangler pages project list --json)
+          echo "$LIST_JSON" | jq -e --arg p "${PROJECT}" '
+            (if type == "array" then . else .projects // [] end)
+            | map(select(.name == $p)) | length > 0
+          ' >/dev/null && echo "Pages project '${PROJECT}' exists." || {
             echo "Pages projects in account:"
-            npx wrangler pages project list --json | jq -r '.[].name' || true
+            echo "$LIST_JSON" | jq -r '(if type == "array" then . else .projects // [] end) | .[].name'
             echo "Creating '${PROJECT}'…"
             npx wrangler pages project create "${PROJECT}" --production-branch=main
-          fi
+          }
       - name: Deploy to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          set -euo pipefail
           npx wrangler pages deploy dist \
             --project-name="${{ steps.pages.outputs.pages_project }}" \
             --branch=main \
