@@ -10,7 +10,7 @@ import {
 
 declare global {
   interface Window {
-    __TIME_CONFIG__?: { supabaseUrl?: string; anonKey?: string }
+    __TIME_CONFIG__?: { supabaseUrl?: string; anonKey?: string; setupError?: string }
     __TIME_VERSION__?: { build: number; sha: string; label?: string; builtAt?: string }
   }
 }
@@ -27,10 +27,7 @@ interface RuntimeConfig {
 function createFromConfig(cfg: RuntimeConfig): boolean {
   const url = cfg.supabaseUrl?.trim() || DEFAULT_SUPABASE_URL
   const key = cfg.anonKey?.trim()
-  if (!key) {
-    if (cfg.setupError) initError = cfg.setupError
-    return false
-  }
+  if (!key) return false
   client = createClient<Database>(url, key)
   return true
 }
@@ -40,24 +37,47 @@ async function loadRuntimeConfigFile(): Promise<RuntimeConfig | null> {
     const res = await fetch('/runtime-config.json', { cache: 'no-store' })
     const type = res.headers.get('content-type') ?? ''
     if (!res.ok || !type.includes('json')) return null
-    return (await res.json()) as RuntimeConfig
+    const cfg = (await res.json()) as RuntimeConfig
+    if (!cfg.anonKey?.trim()) return null
+    return cfg
   } catch {
     return null
   }
 }
 
+function localDevConfigError(): string {
+  return (
+    'Local dev: copy .env.example to .env.local and set VITE_SUPABASE_ANON_KEY ' +
+    '(Supabase → Project Settings → API). Remove public/runtime-config.json if it has no key.'
+  )
+}
+
 export async function initSupabase(): Promise<void> {
   if (client) return
 
-  if (typeof window !== 'undefined' && window.__TIME_CONFIG__ && createFromConfig(window.__TIME_CONFIG__)) {
+  // .env.local via Vite (local dev and builds with VITE_* set)
+  if (isSupabaseConfigured()) {
+    client = createClient<Database>(supabaseUrl, supabaseAnonKey)
+    return
+  }
+
+  if (typeof window !== 'undefined' && window.__TIME_CONFIG__?.anonKey && createFromConfig(window.__TIME_CONFIG__)) {
     return
   }
 
   const fileCfg = await loadRuntimeConfigFile()
   if (fileCfg && createFromConfig(fileCfg)) return
 
-  if (isSupabaseConfigured()) {
-    client = createClient<Database>(supabaseUrl, supabaseAnonKey)
+  if (import.meta.env.DEV) {
+    initError = localDevConfigError()
+    return
+  }
+
+  const stale = await fetch('/runtime-config.json', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+  if (stale?.setupError) {
+    initError = stale.setupError as string
     return
   }
 

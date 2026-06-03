@@ -35,7 +35,7 @@ Spatial queries use a generated `time_geom` LineString and GiST overlap via `fet
 
 ### LOD
 
-Five strict tiers at ingestion; the UI fetches only the tier matching the current zoom level.
+Five strict tiers at ingestion; the UI fetches cumulative tiers up to the current zoom band.
 
 ## Setup
 
@@ -44,6 +44,8 @@ cp .env.example .env.local   # add anon key from Supabase dashboard
 npm install
 npm run dev
 ```
+
+If you see a **Cloudflare Pages** setup message locally, delete `public/runtime-config.json` (created by a production build without keys) and restart `npm run dev`.
 
 ### Database
 

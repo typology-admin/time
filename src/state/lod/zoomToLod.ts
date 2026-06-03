@@ -22,10 +22,8 @@ export function zoomLevelToLodTiers(level: number): LodTier[] {
     LOD_TIERS.length - 1,
     Math.floor(clamped * LOD_TIERS.length),
   )
-  if (clamped < LOG_THRESHOLD) {
-    return LOD_TIERS.slice(0, index + 1)
-  }
-  return [LOD_TIERS[index]]
+  // Cumulative tiers at every zoom: overlapping eras/people can use parallel lanes.
+  return LOD_TIERS.slice(0, index + 1)
 }
 
 export function zoomLevelToScaleMode(level: number): TimeScaleMode {
