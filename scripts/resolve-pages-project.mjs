@@ -9,6 +9,17 @@ const OVERRIDE = process.env.CLOUDFLARE_PAGES_PROJECT?.trim()
 const DOMAIN = (process.env.PAGES_CUSTOM_DOMAIN || 'time.typology.network').trim()
 const FALLBACK = (process.env.PAGES_PROJECT_DEFAULT || 'time-typology').trim()
 
+/** Pages project name, not the *.pages.dev URL or custom domain. */
+function normalizeProjectName(raw) {
+  let name = raw.trim()
+  if (!name) return name
+  name = name.replace(/^https?:\/\//, '').split('/')[0]
+  if (name.endsWith('.pages.dev')) {
+    name = name.slice(0, -'.pages.dev'.length)
+  }
+  return name
+}
+
 function log(...args) {
   console.error('[time]', ...args)
 }
@@ -24,8 +35,13 @@ function emit(name) {
 }
 
 if (OVERRIDE) {
-  log(`Using CLOUDFLARE_PAGES_PROJECT override: ${OVERRIDE}`)
-  emit(OVERRIDE)
+  const project = normalizeProjectName(OVERRIDE)
+  if (project !== OVERRIDE.trim()) {
+    log(`Normalized CLOUDFLARE_PAGES_PROJECT "${OVERRIDE}" → "${project}" (use project name, not *.pages.dev URL)`)
+  } else {
+    log(`Using CLOUDFLARE_PAGES_PROJECT: ${project}`)
+  }
+  emit(project)
   process.exit(0)
 }
 
