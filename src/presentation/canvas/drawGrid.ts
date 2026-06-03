@@ -1,10 +1,14 @@
 import type { TimelineNode, ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
+import {
+  computeTimeTicks,
+  formatTickYear,
+  yearToX,
+} from '../../state/timeAxis'
 import { assignLanes } from './assignLanes'
 
-const GRID_MAJOR_PX = 64
-const GRID_MINOR_PX = 16
+export const AXIS_HEIGHT = 28
 const LANE_PAD_TOP = 8
-const LANE_PAD_BOTTOM = 8
+const LANE_PAD_BOTTOM = 4
 const LANE_GAP = 4
 const BAR_HEIGHT_MIN = 12
 const BAR_HEIGHT_MAX = 28
@@ -18,50 +22,48 @@ export interface DrawContext {
   scaleMode: TimeScaleMode
 }
 
-function yearToX(year: number, viewport: ViewportBounds, width: number, mode: TimeScaleMode): number {
-  const { timeMin, timeMax } = viewport
-  const span = timeMax - timeMin
-  if (span <= 0) return 0
-  let t: number
-  if (mode === 'log' && timeMin > 0) {
-    const logMin = Math.log10(timeMin)
-    const logMax = Math.log10(timeMax)
-    t = (Math.log10(Math.max(year, 1)) - logMin) / (logMax - logMin)
-  } else {
-    t = (year - timeMin) / span
-  }
-  return t * width
-}
-
 export function drawTimelineGrid({ ctx, width, height, viewport, scaleMode }: DrawContext): void {
-  ctx.strokeStyle = 'rgba(0,0,0,0.06)'
-  ctx.lineWidth = 1
-  for (let x = 0; x <= width; x += GRID_MINOR_PX) {
+  const plotBottom = height - AXIS_HEIGHT
+  const ticks = computeTimeTicks(viewport, scaleMode)
+
+  for (const year of ticks) {
+    const x = yearToX(year, viewport, width, scaleMode)
+    ctx.strokeStyle = 'rgba(0,0,0,0.1)'
+    ctx.lineWidth = 1
     ctx.beginPath()
     ctx.moveTo(x + 0.5, 0)
-    ctx.lineTo(x + 0.5, height)
+    ctx.lineTo(x + 0.5, plotBottom)
     ctx.stroke()
   }
-  ctx.strokeStyle = 'rgba(0,0,0,0.12)'
-  for (let x = 0; x <= width; x += GRID_MAJOR_PX) {
-    ctx.beginPath()
-    ctx.moveTo(x + 0.5, 0)
-    ctx.lineTo(x + 0.5, height)
-    ctx.stroke()
+
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)'
+  ctx.beginPath()
+  ctx.moveTo(0, plotBottom + 0.5)
+  ctx.lineTo(width, plotBottom + 0.5)
+  ctx.stroke()
+
+  ctx.fillStyle = '#666'
+  ctx.font = '10px system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'top'
+  for (const year of ticks) {
+    const x = yearToX(year, viewport, width, scaleMode)
+    if (x < 4 || x > width - 4) continue
+    ctx.fillText(formatTickYear(year), x, plotBottom + 6)
   }
-  void viewport
-  void scaleMode
+  ctx.textAlign = 'left'
 }
 
 export function drawTimelineNodes(
   { ctx, width, height, viewport, scaleMode }: DrawContext,
   nodes: TimelineNode[],
 ): void {
+  const plotHeight = height - AXIS_HEIGHT
   const laidOut = assignLanes(nodes)
   if (laidOut.length === 0) return
 
   const laneCount = laidOut[0].laneCount
-  const usable = height - LANE_PAD_TOP - LANE_PAD_BOTTOM - (laneCount - 1) * LANE_GAP
+  const usable = plotHeight - LANE_PAD_TOP - LANE_PAD_BOTTOM - (laneCount - 1) * LANE_GAP
   const barHeight = Math.min(
     BAR_HEIGHT_MAX,
     Math.max(BAR_HEIGHT_MIN, Math.floor(usable / laneCount)),

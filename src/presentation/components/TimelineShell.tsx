@@ -1,20 +1,23 @@
 import type { LodTier } from '../../data/types/timeline'
 import { LOD_LABELS } from '../../state/lod/tiers'
 import { useTimelineData } from '../../state/hooks/useTimelineData'
-import { useZoomState } from '../../state/hooks/useZoomState'
+import { useTimelineNavigation } from '../../state/hooks/useTimelineNavigation'
 import { TimelineCanvas } from '../canvas/TimelineCanvas'
 
 export function TimelineShell() {
-  const { zoom, setZoomLevel } = useZoomState()
+  const { zoom, setZoomLevel, panByPixels, zoomAtPointer } = useTimelineNavigation()
   const { nodes, loading, error } = useTimelineData(zoom)
   const lodLabel = formatLodLabel(zoom.activeLodTiers)
   const statusSuffix = loading
     ? ' · loading'
     : error
       ? ` · ${error}`
-      : !loading && nodes.length === 0
-        ? ' · no events in this range'
-        : null
+      : null
+
+  const emptyHint =
+    !loading && !error && nodes.length === 0
+      ? 'No events in this range — pan or zoom to explore'
+      : null
 
   return (
     <div className="timeline-shell">
@@ -36,8 +39,16 @@ export function TimelineShell() {
             onChange={(e) => setZoomLevel(Number(e.target.value))}
           />
         </label>
+        <p className="timeline-hint">Drag to pan · scroll to zoom · URL updates for sharing</p>
       </header>
-      <TimelineCanvas nodes={nodes} viewport={zoom.viewport} scaleMode={zoom.scaleMode} />
+      <TimelineCanvas
+        nodes={nodes}
+        viewport={zoom.viewport}
+        scaleMode={zoom.scaleMode}
+        emptyHint={emptyHint}
+        onPan={panByPixels}
+        onZoomAt={zoomAtPointer}
+      />
     </div>
   )
 }

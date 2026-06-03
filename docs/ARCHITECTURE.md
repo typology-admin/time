@@ -1,6 +1,6 @@
-# Architecture · Phase 1–2
+# Architecture · Phase 1–3
 
-See [ROADMAP.md](./ROADMAP.md) for milestones. Phase 2 adds lane layout, cumulative LOD fetch, and full deep-time default viewport.
+See [ROADMAP.md](./ROADMAP.md) for milestones. Phase 3 adds `timeAxis` (signed log scale), pan/wheel navigation, and URL hash sync via `useTimelineNavigation`.
 
 ## Layer separation
 
@@ -16,11 +16,11 @@ See [ROADMAP.md](./ROADMAP.md) for milestones. Phase 2 adds lane layout, cumulat
 ## Data flow
 
 ```
-useZoomState → ZoomState (level, viewport, lodTiers, scaleMode)
+useTimelineNavigation → ZoomState (level, viewport, lodTiers, scaleMode) + pan/zoom + hash
       ↓
 useTimelineData → fetchTimelineNodes (RPC GiST bbox + LOD)
       ↓
-TimelineCanvas → drawGrid / drawTimelineNodes
+TimelineCanvas → drawGrid (time ticks) / drawTimelineNodes (lanes)
 ```
 
 ## Database
