@@ -7,7 +7,6 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  PAGES_PROJECT: time-typology
 
 jobs:
   build-deploy:
@@ -37,34 +36,37 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      - name: Ensure Cloudflare Pages project
+      - name: Resolve Cloudflare Pages project
+        id: pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PAGES_PROJECT: ${{ secrets.CLOUDFLARE_PAGES_PROJECT || 'time-typology' }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ secrets.CLOUDFLARE_PAGES_PROJECT }}
         run: |
-          echo "Target Pages project: ${PAGES_PROJECT}"
-          if npx wrangler pages project list --json | jq -e --arg p "${PAGES_PROJECT}" '.[] | select(.name == $p)' >/dev/null; then
-            echo "Pages project '${PAGES_PROJECT}' already exists."
+          PROJECT=$(node scripts/resolve-pages-project.mjs)
+          echo "pages_project=${PROJECT}" >> "$GITHUB_OUTPUT"
+          echo "Deploying to Pages project: ${PROJECT}"
+      - name: Ensure Cloudflare Pages project exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          PROJECT="${{ steps.pages.outputs.pages_project }}"
+          if npx wrangler pages project list --json | jq -e --arg p "${PROJECT}" '.[] | select(.name == $p)' >/dev/null; then
+            echo "Pages project '${PROJECT}' exists."
           else
-            echo "Pages projects in this account:"
+            echo "Pages projects in account:"
             npx wrangler pages project list --json | jq -r '.[].name' || true
-            echo "Creating Pages project '${PAGES_PROJECT}' (production branch: main)…"
-            npx wrangler pages project create "${PAGES_PROJECT}" --production-branch=main
+            echo "Creating '${PROJECT}'…"
+            npx wrangler pages project create "${PROJECT}" --production-branch=main
           fi
       - name: Deploy to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PAGES_PROJECT: ${{ secrets.CLOUDFLARE_PAGES_PROJECT || 'time-typology' }}
         run: |
           npx wrangler pages deploy dist \
-            --project-name="${PAGES_PROJECT}" \
+            --project-name="${{ steps.pages.outputs.pages_project }}" \
             --branch=main \
             --commit-hash="${{ github.sha }}" \
             --commit-message="Deploy ${{ github.sha }}"
-      - name: Custom domain reminder
-        if: success()
-        run: |
-          echo "If time.typology.network is not linked to this project yet:"
-          echo "Cloudflare Dashboard → Workers & Pages → ${PAGES_PROJECT} → Custom domains → add time.typology.network"

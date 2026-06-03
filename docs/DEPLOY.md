@@ -19,6 +19,8 @@
 
 The anon key is safe to embed in the frontend bundle; RLS enforces access. It must still be present **during `npm run build`** — an empty secret produces a broken site that calls `placeholder.supabase.co`.
 
+**API token scope:** A token that can manage “all domains” (all zones) is fine. Pages deploy also needs **Account → Cloudflare Pages → Edit** on the same account as `CLOUDFLARE_ACCOUNT_ID`. Domain access does not imply a Pages project named `time-typology` exists — CI resolves the project by custom domain `time.typology.network` when possible.
+
 ## GitHub Actions secrets
 
 Repository → **Settings** → **Secrets and variables** → **Actions** → New repository secret:
@@ -47,10 +49,10 @@ If you build on Cloudflare instead of GitHub:
 
 ## Troubleshooting CI
 
-- **`Project not found` (code 8000007)**: The API token’s account has no Pages project named `time-typology`.
-  1. Confirm `CLOUDFLARE_ACCOUNT_ID` is the account where **time.typology.network** is managed (Dashboard → right sidebar → copy Account ID).
-  2. Dashboard → **Workers & Pages** → note the **existing** project name. If it differs, add GitHub secret `CLOUDFLARE_PAGES_PROJECT` with that exact name.
-  3. Or let CI create `time-typology` (latest workflow), then attach the custom domain to that project (or rename in dashboard).
+- **`Project not found` (code 8000007)**: Wrong project name or wrong `CLOUDFLARE_ACCOUNT_ID` (not a token permission issue).
+  1. Confirm `CLOUDFLARE_ACCOUNT_ID` matches the account where **time.typology.network** is attached (Dashboard → sidebar → Account ID).
+  2. CI runs `scripts/resolve-pages-project.mjs` to find the project that owns that domain. Optional override: secret `CLOUDFLARE_PAGES_PROJECT`.
+  3. If no project has the domain yet, CI creates fallback `time-typology` — then add the custom domain in Pages settings.
 - **`npx` failed / wrangler-action**: The repo deploys **Pages static assets** only. Do not use a root `wrangler.toml` with a Worker `main` — that breaks `wrangler pages deploy`. Worker config lives under `workers/cache/wrangler.toml`.
 - **Missing Cloudflare secrets**: Add `CLOUDFLARE_API_TOKEN` (Account → Cloudflare Pages → **Edit**) and `CLOUDFLARE_ACCOUNT_ID` alongside the Supabase vars.
 
