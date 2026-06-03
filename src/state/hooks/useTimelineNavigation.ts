@@ -37,7 +37,22 @@ export function useTimelineNavigation() {
   const setZoomLevel = useCallback((next: number) => {
     const clamped = Math.min(1, Math.max(0, next))
     setLevel(clamped)
-    setViewport(clampViewport(zoomLevelToViewport(clamped)))
+    setViewport((prev) => {
+      const target = zoomLevelToViewport(clamped)
+      const span = target.timeMax - target.timeMin
+      const prevSpan = prev.timeMax - prev.timeMin
+      const center = (prev.timeMin + prev.timeMax) / 2
+
+      // Keep focal point when refining/coarsening; full deep view uses canonical range
+      if (prevSpan > 1e9 && span > 1e8) {
+        return clampViewport(target)
+      }
+
+      return clampViewport({
+        timeMin: center - span / 2,
+        timeMax: center + span / 2,
+      })
+    })
   }, [])
 
   const panByPixels = useCallback(

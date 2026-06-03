@@ -9,9 +9,12 @@ export const PRESENT_YEAR = 2026
 const LOG_THRESHOLD = 0.35
 const FULL_DEEP_VIEW_MAX_LEVEL = 0.28
 
+/** Narrowest window at slider max (human lifetime scale). */
+const MIN_VISIBLE_SPAN_YEARS = 40
+
 /**
  * Maps normalized zoom [0,1] to active LOD tier(s).
- * Zoomed out: cumulative tiers (coarse + finer in view). Zoomed in: single finest tier.
+ * Zoomed out: cumulative tiers (coarser + finer in view). Zoomed in: single finest tier.
  */
 export function zoomLevelToLodTiers(level: number): LodTier[] {
   const clamped = Math.min(1, Math.max(0, level))
@@ -30,26 +33,27 @@ export function zoomLevelToScaleMode(level: number): TimeScaleMode {
 }
 
 /**
- * Viewport in years. Deep-time band uses full axis when zoomed out so seed/RPC overlap works.
+ * Viewport in years. Higher zoom level = narrower visible span (events draw larger).
+ * Slider left = zoomed out (cosmic), slider right = zoomed in (lifetimes).
  */
 export function zoomLevelToViewport(level: number): ViewportBounds {
   const t = Math.min(1, Math.max(0, level))
 
-  if (level < FULL_DEEP_VIEW_MAX_LEVEL) {
+  if (t <= FULL_DEEP_VIEW_MAX_LEVEL) {
     return { timeMin: DEEP_TIME_MIN, timeMax: PRESENT_YEAR }
   }
 
-  if (level < LOG_THRESHOLD) {
-    const u = (t - FULL_DEEP_VIEW_MAX_LEVEL) / (LOG_THRESHOLD - FULL_DEEP_VIEW_MAX_LEVEL)
-    const span = PRESENT_YEAR - DEEP_TIME_MIN
-    const timeMin = DEEP_TIME_MIN + span * u ** 2.2
-    return { timeMin, timeMax: PRESENT_YEAR }
-  }
+  const maxSpan = PRESENT_YEAR - DEEP_TIME_MIN
+  const u = (t - FULL_DEEP_VIEW_MAX_LEVEL) / (1 - FULL_DEEP_VIEW_MAX_LEVEL)
+  const logMax = Math.log10(maxSpan)
+  const logMin = Math.log10(MIN_VISIBLE_SPAN_YEARS)
+  const visibleSpan = 10 ** (logMax + (logMin - logMax) * u ** 1.15)
+  const timeMin = PRESENT_YEAR - visibleSpan
 
-  const u = (t - LOG_THRESHOLD) / (1 - LOG_THRESHOLD)
-  const span = PRESENT_YEAR - HUMAN_TIME_MIN
-  const timeMin = HUMAN_TIME_MIN + span * (1 - u ** 1.5)
-  return { timeMin, timeMax: PRESENT_YEAR }
+  return {
+    timeMin: Math.max(DEEP_TIME_MIN, timeMin),
+    timeMax: PRESENT_YEAR,
+  }
 }
 
 export function buildZoomState(level: number) {

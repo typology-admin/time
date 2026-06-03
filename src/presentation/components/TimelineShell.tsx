@@ -40,7 +40,9 @@ export function TimelineShell() {
             onChange={(e) => setZoomLevel(Number(e.target.value))}
           />
         </label>
-        <p className="timeline-hint">Drag to pan · scroll to zoom · URL updates for sharing</p>
+        <p className="timeline-hint">
+          Drag to pan · scroll to zoom in/out · slider right = closer in time
+        </p>
       </header>
       <TimelineCanvas
         nodes={nodes}
