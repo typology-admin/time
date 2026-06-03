@@ -63,8 +63,13 @@ Custom domain: `time.typology.network` (configure in Cloudflare Pages dashboard)
 ### Git remote (deploy key)
 
 ```bash
-GIT_SSH_COMMAND='ssh -i ~/.ssh/time -o IdentitiesOnly=yes' git remote add origin git@github.com:typology-admin/time.git
+export GIT_SSH_COMMAND="ssh -i ~/.ssh/time -o IdentitiesOnly=yes"
+git fetch origin
+git pull origin main --no-rebase --allow-unrelated-histories --no-edit
+git push -u origin main
 ```
+
+Or: `./scripts/sync-and-push.sh` (after resolving any merge conflicts).
 
 ## Scripts
 
