@@ -62,6 +62,10 @@ Your failed build (`Production build blocked — missing: VITE_SUPABASE_*`) mean
 
 Build should log `Wrote public/runtime-config.json` and `Injected __TIME_CONFIG__ into dist/index.html`.
 
+**Without dashboard env vars:** the build can still complete, but the site shows setup instructions until you add the variables above.
+
+**Alternative (no dashboard vars):** copy `config/supabase.build.example.json` → `config/supabase.build.json`, paste your anon key, commit, and push (anon key is public in the client bundle; RLS protects data).
+
 ### One pipeline only (recommended)
 
 To avoid duplicate or conflicting deploys:

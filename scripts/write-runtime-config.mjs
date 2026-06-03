@@ -1,17 +1,25 @@
 #!/usr/bin/env node
 import { writeFileSync, mkdirSync } from 'fs'
+import { resolveSupabaseEnv } from './supabase-env.mjs'
 
-const url = (process.env.VITE_SUPABASE_URL || 'https://xkkwpjiabvlokrtisdmc.supabase.co').trim()
-const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || '').trim()
-
-if (!anonKey) {
-  console.error('[time] VITE_SUPABASE_ANON_KEY is required to write public/runtime-config.json')
-  process.exit(1)
-}
+const { url, anonKey, setupError } = resolveSupabaseEnv()
 
 mkdirSync('public', { recursive: true })
 writeFileSync(
   'public/runtime-config.json',
-  JSON.stringify({ supabaseUrl: url, anonKey }, null, 2) + '\n',
+  JSON.stringify(
+    {
+      supabaseUrl: url,
+      anonKey,
+      ...(setupError ? { setupError } : {}),
+    },
+    null,
+    2,
+  ) + '\n',
 )
-console.log('[time] Wrote public/runtime-config.json')
+
+if (anonKey) {
+  console.log('[time] Wrote public/runtime-config.json')
+} else {
+  console.warn('[time] Wrote public/runtime-config.json (no anon key — app will show setup instructions)')
+}

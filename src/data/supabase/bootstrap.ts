@@ -21,12 +21,16 @@ let initError: string | null = null
 interface RuntimeConfig {
   supabaseUrl?: string
   anonKey?: string
+  setupError?: string
 }
 
 function createFromConfig(cfg: RuntimeConfig): boolean {
   const url = cfg.supabaseUrl?.trim() || DEFAULT_SUPABASE_URL
   const key = cfg.anonKey?.trim()
-  if (!key) return false
+  if (!key) {
+    if (cfg.setupError) initError = cfg.setupError
+    return false
+  }
   client = createClient<Database>(url, key)
   return true
 }

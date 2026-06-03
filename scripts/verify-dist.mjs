@@ -11,8 +11,12 @@ try {
 }
 
 if (!config.anonKey || String(config.anonKey).length < 20) {
-  console.error('[time] dist/runtime-config.json has invalid anonKey')
-  process.exit(1)
+  if (config.setupError) {
+    console.warn('[time] dist built without Supabase key — UI will show setup instructions')
+  } else {
+    console.error('[time] dist/runtime-config.json has invalid anonKey')
+    process.exit(1)
+  }
 }
 
 const indexHtml = readFileSync('dist/index.html', 'utf8')
@@ -30,4 +34,4 @@ for (const file of assets) {
   }
 }
 
-console.log('[time] dist verified: config, version inject, no placeholder in JS')
+console.log('[time] dist verified')
