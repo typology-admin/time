@@ -13,6 +13,7 @@ dist
 dist-ssr
 *.local
 public/runtime-config.json
+public/version.json
 
 # Editor directories and files
 .vscode/*

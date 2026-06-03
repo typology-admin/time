@@ -29,15 +29,21 @@ jobs:
             echo "::error::Missing GitHub secrets:$missing — see docs/DEPLOY.md"
             exit 1
           fi
-      - name: Write runtime Supabase config
-        run: node scripts/write-runtime-config.mjs
+      - name: Write build metadata
+        run: |
+          node scripts/write-runtime-config.mjs
+          node scripts/write-version.mjs
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_SHA: ${{ github.sha }}
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_SHA: ${{ github.sha }}
       - name: Resolve Cloudflare Pages project
         id: pages
         env:

@@ -8,6 +8,13 @@ import {
   supabaseUrl,
 } from './env'
 
+declare global {
+  interface Window {
+    __TIME_CONFIG__?: { supabaseUrl?: string; anonKey?: string }
+    __TIME_VERSION__?: { build: number; sha: string; label?: string; builtAt?: string }
+  }
+}
+
 let client: SupabaseClient<Database> | null = null
 let initError: string | null = null
 
@@ -16,23 +23,34 @@ interface RuntimeConfig {
   anonKey?: string
 }
 
+function createFromConfig(cfg: RuntimeConfig): boolean {
+  const url = cfg.supabaseUrl?.trim() || DEFAULT_SUPABASE_URL
+  const key = cfg.anonKey?.trim()
+  if (!key) return false
+  client = createClient<Database>(url, key)
+  return true
+}
+
+async function loadRuntimeConfigFile(): Promise<RuntimeConfig | null> {
+  try {
+    const res = await fetch('/runtime-config.json', { cache: 'no-store' })
+    const type = res.headers.get('content-type') ?? ''
+    if (!res.ok || !type.includes('json')) return null
+    return (await res.json()) as RuntimeConfig
+  } catch {
+    return null
+  }
+}
+
 export async function initSupabase(): Promise<void> {
   if (client) return
 
-  try {
-    const res = await fetch('/runtime-config.json', { cache: 'no-store' })
-    if (res.ok) {
-      const cfg = (await res.json()) as RuntimeConfig
-      const url = cfg.supabaseUrl?.trim() || DEFAULT_SUPABASE_URL
-      const key = cfg.anonKey?.trim()
-      if (key) {
-        client = createClient<Database>(url, key)
-        return
-      }
-    }
-  } catch (err) {
-    console.warn('[time] runtime-config.json not loaded', err)
+  if (typeof window !== 'undefined' && window.__TIME_CONFIG__ && createFromConfig(window.__TIME_CONFIG__)) {
+    return
   }
+
+  const fileCfg = await loadRuntimeConfigFile()
+  if (fileCfg && createFromConfig(fileCfg)) return
 
   if (isSupabaseConfigured()) {
     client = createClient<Database>(supabaseUrl, supabaseAnonKey)
@@ -49,4 +67,11 @@ export function getSupabase(): SupabaseClient<Database> {
 
 export function getInitError(): string | null {
   return initError
+}
+
+export function getBuildVersion(): string {
+  const v = typeof window !== 'undefined' ? window.__TIME_VERSION__ : undefined
+  if (v?.label) return v.label
+  if (v?.build) return `v${v.build}`
+  return 'dev'
 }

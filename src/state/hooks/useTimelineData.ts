@@ -28,7 +28,11 @@ export function useTimelineData(zoom: ZoomState): TimelineDataState {
         if (!cancelled) setState({ nodes, loading: false, error: null })
       } catch (err) {
         if (!cancelled) {
-          const message = err instanceof Error ? err.message : 'Failed to load timeline'
+          let message = 'Failed to load timeline'
+          if (err instanceof Error) message = err.message
+          else if (typeof err === 'object' && err !== null && 'message' in err) {
+            message = String((err as { message: unknown }).message)
+          }
           setState({ nodes: [], loading: false, error: message })
         }
       }

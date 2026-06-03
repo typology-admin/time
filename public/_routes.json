@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/assets/*",
+    "/runtime-config.json",
+    "/version.json",
+    "/favicon.svg",
+    "/icons.svg"
+  ]
+}

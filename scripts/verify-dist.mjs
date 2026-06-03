@@ -6,12 +6,18 @@ let config
 try {
   config = JSON.parse(readFileSync(configPath, 'utf8'))
 } catch {
-  console.error(`[time] Missing ${configPath} — build must write runtime Supabase config`)
+  console.error(`[time] Missing ${configPath}`)
   process.exit(1)
 }
 
 if (!config.anonKey || String(config.anonKey).length < 20) {
   console.error('[time] dist/runtime-config.json has invalid anonKey')
+  process.exit(1)
+}
+
+const indexHtml = readFileSync('dist/index.html', 'utf8')
+if (!indexHtml.includes('__TIME_CONFIG__') || !indexHtml.includes('__TIME_VERSION__')) {
+  console.error('[time] dist/index.html missing injected build meta')
   process.exit(1)
 }
 
@@ -24,4 +30,4 @@ for (const file of assets) {
   }
 }
 
-console.log('[time] dist verified: runtime-config.json + no placeholder in JS')
+console.log('[time] dist verified: config, version inject, no placeholder in JS')

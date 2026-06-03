@@ -82,6 +82,23 @@ body,
   height: 100%;
 }
 
+.timeline-version {
+  position: fixed;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  z-index: 10;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  background: rgba(247, 247, 245, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
 .timeline-empty {
   position: absolute;
   left: 50%;

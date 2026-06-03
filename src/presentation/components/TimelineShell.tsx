@@ -3,6 +3,7 @@ import { LOD_LABELS } from '../../state/lod/tiers'
 import { useTimelineData } from '../../state/hooks/useTimelineData'
 import { useTimelineNavigation } from '../../state/hooks/useTimelineNavigation'
 import { TimelineCanvas } from '../canvas/TimelineCanvas'
+import { VersionBadge } from './VersionBadge'
 
 export function TimelineShell() {
   const { zoom, setZoomLevel, panByPixels, zoomAtPointer } = useTimelineNavigation()
@@ -49,6 +50,7 @@ export function TimelineShell() {
         onPan={panByPixels}
         onZoomAt={zoomAtPointer}
       />
+      <VersionBadge />
     </div>
   )
 }
