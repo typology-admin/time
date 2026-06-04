@@ -7,6 +7,9 @@ import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FUTURE_TIMELINE_CATALOG } from './futuretimeline-catalog.mjs'
+import { GRANULARITY_CATALOG } from './catalog-granularity.mjs'
+import { EXPANDED_PEOPLE_CATALOG } from './catalog-expanded-people.mjs'
+import { MORE_HISTORY_CULTURE_CATALOG } from './catalog-more-history-culture.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const SOURCE_FT = 'https://www.futuretimeline.net/'
@@ -88,6 +91,19 @@ const HISTORICAL_CATALOG = [
   ['eu', 'era', 'European Union era', 1993, 2026, 'tier_3_era', 'history', 'Q458'],
   ['internet-era', 'era', 'World Wide Web era', 1991, 2026, 'tier_3_era', 'history', 'Q355'],
   ['covid', 'era', 'COVID-19 pandemic', 2019, 2023, 'tier_3_era', 'history', 'Q84263196'],
+  ['westphalia', 'event', 'Peace of Westphalia', 1648, 1648, 'tier_3_era', 'geopolitics', 'Q150684'],
+  ['congress-vienna', 'event', 'Congress of Vienna', 1814, 1815, 'tier_3_era', 'geopolitics', 'Q160038'],
+  ['usa-founded', 'event', 'United States founded', 1776, 1776, 'tier_3_era', 'geopolitics', 'Q30'],
+  ['french-republic', 'event', 'French First Republic declared', 1792, 1792, 'tier_3_era', 'geopolitics', 'Q142'],
+  ['germany-unified', 'event', 'German Empire proclaimed', 1871, 1871, 'tier_3_era', 'geopolitics', 'Q43287'],
+  ['berlin-conference', 'event', 'Berlin Conference (Scramble for Africa)', 1884, 1885, 'tier_3_era', 'geopolitics', 'Q151616'],
+  ['versailles-treaty', 'event', 'Treaty of Versailles signed', 1919, 1919, 'tier_3_era', 'geopolitics', 'Q152750'],
+  ['un-founded', 'event', 'United Nations founded', 1945, 1945, 'tier_3_era', 'geopolitics', 'Q1065'],
+  ['india-partition', 'event', 'Partition of India', 1947, 1947, 'tier_3_era', 'geopolitics', 'Q150807'],
+  ['israel-founded', 'event', 'State of Israel established', 1948, 1948, 'tier_3_era', 'geopolitics', 'Q801'],
+  ['ussr-dissolved', 'event', 'Dissolution of the Soviet Union', 1991, 1991, 'tier_3_era', 'geopolitics', 'Q15180'],
+  ['eu-founded', 'event', 'European Union established', 1993, 1993, 'tier_3_era', 'geopolitics', 'Q458'],
+  ['china-founded-prc', 'event', "People's Republic of China founded", 1949, 1949, 'tier_3_era', 'geopolitics', 'Q148'],
   ['bronze-age', 'era', 'Bronze Age', -3300, -1200, 'tier_3_era', 'history', 'Q11761'],
   ['iron-age', 'era', 'Iron Age', -1200, -500, 'tier_3_era', 'history', 'Q11762'],
   ['printing', 'era', 'Print revolution', 1440, 1550, 'tier_3_era', 'history', 'Q12568'],
@@ -123,11 +139,16 @@ const HISTORICAL_CATALOG = [
   ['greek-drama', 'movement', 'Greek theatre', -700, -200, 'tier_4_cultural', 'theatre', 'Q8364'],
   ['shakespeare-era', 'movement', 'Elizabethan theatre', 1558, 1603, 'tier_4_cultural', 'theatre', 'Q8365'],
   ['beat-gen', 'movement', 'Beat Generation', 1944, 1965, 'tier_4_cultural', 'literature', 'Q8367'],
+  ['star-wars', 'event', 'Star Wars released', 1977, 1977, 'tier_4_cultural', 'film', 'Q462'],
+  ['godfather', 'event', 'The Godfather released', 1972, 1972, 'tier_4_cultural', 'film', 'Q47797'],
+  ['lotr-published', 'event', 'The Lord of the Rings published', 1954, 1954, 'tier_4_cultural', 'literature', 'Q33203'],
+  ['1984-published', 'event', 'Nineteen Eighty-Four published', 1949, 1949, 'tier_4_cultural', 'literature', 'Q208402'],
+  ['thriller-video', 'event', 'Michael Jackson — Thriller video', 1983, 1983, 'tier_4_cultural', 'music', 'Q756'],
   // tier_6_science — science & philosophy (separate from art & culture)
   ['ancient-philosophy', 'movement', 'Ancient Greek philosophy', -800, -300, 'tier_6_science', 'philosophy', 'Q5131'],
   ['hellenistic-philosophy', 'movement', 'Hellenistic philosophy', -323, 100, 'tier_6_science', 'philosophy', 'Q48362'],
   ['scholasticism', 'movement', 'Scholasticism', 1100, 1700, 'tier_6_science', 'philosophy', 'Q7332'],
-  ['enlightenment', 'movement', 'Age of Enlightenment', 1685, 1815, 'tier_6_science', 'philosophy', 'Q8974'],
+  ['enlightenment-philosophy', 'movement', 'Enlightenment philosophy', 1685, 1815, 'tier_6_science', 'philosophy', 'Q8974'],
   ['existentialism', 'movement', 'Existentialism', 1920, 1960, 'tier_6_science', 'philosophy', 'Q8366'],
   ['stoicism', 'movement', 'Stoicism', -300, 200, 'tier_6_science', 'philosophy', 'Q48235'],
   ['scientific-revolution', 'movement', 'Scientific revolution', 1543, 1687, 'tier_6_science', 'science', 'Q13136'],
@@ -155,6 +176,27 @@ const HISTORICAL_CATALOG = [
   ['luther', 'person', 'Martin Luther', 1483, 1546, 'tier_5_human', 'person', 'Q9554'],
   ['galileo', 'person', 'Galileo Galilei', 1564, 1642, 'tier_5_human', 'person', 'Q307'],
   ['shakespeare', 'person', 'William Shakespeare', 1564, 1616, 'tier_5_human', 'person', 'Q692'],
+  ['elizabeth-i', 'person', 'Elizabeth I (England)', 1533, 1603, 'tier_5_human', 'politics', 'Q7207'],
+  ['james-i', 'person', 'James VI and I', 1566, 1625, 'tier_5_human', 'politics', 'Q79972'],
+  ['henry-viii', 'person', 'Henry VIII', 1491, 1547, 'tier_5_human', 'politics', 'Q38370'],
+  ['mary-tudor', 'person', 'Mary I of England', 1516, 1558, 'tier_5_human', 'politics', 'Q82674'],
+  ['victoria', 'person', 'Queen Victoria', 1819, 1901, 'tier_5_human', 'politics', 'Q9439'],
+  ['thatcher', 'person', 'Margaret Thatcher', 1925, 2013, 'tier_5_human', 'politics', 'Q132524'],
+  ['louis-xiv', 'person', 'Louis XIV', 1638, 1715, 'tier_5_human', 'politics', 'Q7742'],
+  ['louis-xvi', 'person', 'Louis XVI', 1754, 1793, 'tier_5_human', 'politics', 'Q7732'],
+  ['catherine-great', 'person', 'Catherine the Great', 1729, 1796, 'tier_5_human', 'politics', 'Q39803'],
+  ['peter-great', 'person', 'Peter the Great', 1672, 1725, 'tier_5_human', 'politics', 'Q8479'],
+  ['washington', 'person', 'George Washington', 1732, 1799, 'tier_5_human', 'politics', 'Q23'],
+  ['lenin', 'person', 'Vladimir Lenin', 1870, 1924, 'tier_5_human', 'politics', 'Q1394'],
+  ['stalin', 'person', 'Joseph Stalin', 1878, 1953, 'tier_5_human', 'politics', 'Q855'],
+  ['mao', 'person', 'Mao Zedong', 1893, 1976, 'tier_5_human', 'politics', 'Q5816'],
+  ['adam-smith', 'person', 'Adam Smith', 1723, 1790, 'tier_5_human', 'economics', 'Q9371'],
+  ['keynes', 'person', 'John Maynard Keynes', 1883, 1946, 'tier_5_human', 'economics', 'Q165592'],
+  ['austen', 'person', 'Jane Austen', 1775, 1817, 'tier_5_human', 'culture', 'Q36322'],
+  ['dickens', 'person', 'Charles Dickens', 1812, 1870, 'tier_5_human', 'culture', 'Q5686'],
+  ['rembrandt', 'person', 'Rembrandt', 1606, 1669, 'tier_5_human', 'culture', 'Q5598'],
+  ['augustus', 'person', 'Augustus', -63, 14, 'tier_5_human', 'politics', 'Q1405'],
+  ['hannibal', 'person', 'Hannibal', -247, -183, 'tier_5_human', 'politics', 'Q37134'],
   ['newton', 'person', 'Isaac Newton', 1643, 1727, 'tier_5_human', 'person', 'Q935'],
   ['bach', 'person', 'Johann Sebastian Bach', 1685, 1750, 'tier_5_human', 'person', 'Q1339'],
   ['voltaire', 'person', 'Voltaire', 1694, 1778, 'tier_5_human', 'person', 'Q987'],
@@ -171,7 +213,7 @@ const HISTORICAL_CATALOG = [
   ['curie', 'person', 'Marie Curie', 1867, 1934, 'tier_5_human', 'person', 'Q7196'],
   ['wright', 'person', 'Orville Wright', 1871, 1948, 'tier_5_human', 'person', 'Q2330'],
   ['einstein', 'person', 'Albert Einstein', 1879, 1955, 'tier_5_human', 'person', 'Q937'],
-  ['churchill', 'person', 'Winston Churchill', 1874, 1965, 'tier_5_human', 'person', 'Q42'],
+  ['churchill', 'person', 'Winston Churchill', 1874, 1965, 'tier_5_human', 'politics', 'Q8102'],
   ['gandhi', 'person', 'Mahatma Gandhi', 1869, 1948, 'tier_5_human', 'person', 'Q1001'],
   ['franklin-r', 'person', 'Rosalind Franklin', 1920, 1958, 'tier_5_human', 'person', 'Q129081'],
   ['turing', 'person', 'Alan Turing', 1912, 1954, 'tier_5_human', 'person', 'Q7251'],
@@ -192,22 +234,51 @@ const HISTORICAL_CATALOG = [
 ]
 
 function normalizeCatalogRow(row) {
-  const [slug, entityType, title, start, end, tier, category, wid] = row
+  const [slug, entityType, title, start, end, tier, category, wid, facet] = row
   const cat = String(category)
   if (cat === 'philosophy' || cat === 'science' || cat.startsWith('future:science')) {
-    return [slug, entityType, title, start, end, 'tier_6_science', category, wid]
+    return [slug, entityType, title, start, end, 'tier_6_science', category, wid, facet]
   }
   return row
 }
 
-const CATALOG = [...HISTORICAL_CATALOG, ...FUTURE_TIMELINE_CATALOG].map(normalizeCatalogRow)
+const CATALOG = [
+  ...HISTORICAL_CATALOG,
+  ...GRANULARITY_CATALOG,
+  ...EXPANDED_PEOPLE_CATALOG,
+  ...MORE_HISTORY_CULTURE_CATALOG,
+  ...FUTURE_TIMELINE_CATALOG,
+].map(normalizeCatalogRow)
 
 function sqlEscape(s) {
   return s.replace(/'/g, "''")
 }
 
-function metadataJson(category, wid) {
+const REGION_EMPIRE_SLUGS = new Set([
+  'sumer',
+  'akkad',
+  'egypt-old',
+  'egypt',
+  'babylon',
+  'assyria',
+  'china-shang',
+  'china-zhou',
+  'greece',
+  'alexander',
+  'rome-republic',
+  'roman',
+  'han',
+  'byzantine',
+  'medieval',
+  'mongol',
+  'ottoman',
+  'han',
+])
+
+function metadataJson(category, wid, slug, facet) {
   const base = { category }
+  if (REGION_EMPIRE_SLUGS.has(slug)) base.region = slug
+  if (facet) base.facet = facet
   if (String(wid).startsWith('FT:')) {
     base.source = 'futuretimeline.net'
     base.sourceUrl = SOURCE_FT
@@ -219,13 +290,31 @@ const jsonPath = join(root, 'src/data/demo-catalog.json')
 writeFileSync(jsonPath, JSON.stringify(CATALOG, null, 2) + '\n')
 
 const values = CATALOG.map(
-  ([slug, entityType, title, start, end, tier, category, wid]) =>
-    `  ('global', '${sqlEscape(entityType)}', '${sqlEscape(title)}', ${start}, ${end}, '${tier}', '${sqlEscape(metadataJson(category, wid))}', '${wid}')`,
+  ([slug, entityType, title, start, end, tier, category, wid, facet]) =>
+    `  ('global', '${sqlEscape(entityType)}', '${sqlEscape(title)}', ${start}, ${end}, '${tier}', '${sqlEscape(metadataJson(category, wid, slug, facet))}', '${wid}')`,
 ).join(',\n')
 
 const sql = `-- Demo global mesh nodes (generated by scripts/build-demo-catalog.mjs)
 -- Includes ingest from https://www.futuretimeline.net/ (FT:* ids)
 -- Safe to re-run: removes prior global demo rows with wikidata_id set
+
+-- Required before inserts if DB was created before tier_6_science migration
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_enum e
+    join pg_type t on e.enumtypid = t.oid
+    join pg_namespace n on t.typnamespace = n.oid
+    where n.nspname = 'public'
+      and t.typname = 'lod_tier'
+      and e.enumlabel = 'tier_6_science'
+  ) then
+    alter type public.lod_tier add value 'tier_6_science';
+  end if;
+end
+$$;
+
 delete from public.timeline_nodes
 where mesh_source = 'global'
   and wikidata_id is not null;
@@ -238,5 +327,5 @@ ${values};
 
 writeFileSync(join(root, 'supabase/seed.sql'), sql)
 console.log(
-  `[time] Wrote ${CATALOG.length} events (${HISTORICAL_CATALOG.length} historical + ${FUTURE_TIMELINE_CATALOG.length} Future Timeline) → demo-catalog.json + seed.sql`,
+  `[time] Wrote ${CATALOG.length} events (${HISTORICAL_CATALOG.length} historical + ${GRANULARITY_CATALOG.length} granular + ${EXPANDED_PEOPLE_CATALOG.length} people + ${MORE_HISTORY_CULTURE_CATALOG.length} history/culture + ${FUTURE_TIMELINE_CATALOG.length} Future Timeline) → demo-catalog.json + seed.sql`,
 )

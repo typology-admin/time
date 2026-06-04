@@ -55,6 +55,8 @@
 
   --nav-backdrop: rgba(15, 15, 20, 0.35);
   --nav-modal-bg: hsl(var(--background) / 0.88);
+  --nav-dock-bg: hsl(var(--background) / 0.45);
+  --nav-dock-blur: 48px;
   --nav-modal-border: hsl(var(--border));
   --tier-label-bg: hsl(var(--card) / 0.85);
 }
@@ -105,6 +107,8 @@
 
   --nav-backdrop: rgba(0, 0, 0, 0.55);
   --nav-modal-bg: hsl(var(--card) / 0.9);
+  --nav-dock-bg: hsl(var(--card) / 0.38);
+  --nav-dock-blur: 48px;
   --nav-modal-border: hsl(var(--border));
   --tier-label-bg: hsl(var(--muted) / 0.65);
 }

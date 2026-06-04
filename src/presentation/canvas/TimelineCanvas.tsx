@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
+import type { TimeWindow } from '../../data/types/timeWindow'
 import type { LodTier, TimelineNode, ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import type { Theme } from '../../state/hooks/useTheme'
+import type { TierFilterState } from '../../state/tierFilters'
 import type { TierExpansionMode } from '../../state/tierExpansion'
+import { tierLabelWidth } from '../../state/tierSidebar'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
 import { TierLabelColumn } from '../components/TierLabelColumn'
-import { TimelineNavBar } from '../components/TimelineNavBar'
-import { drawTimelineGrid, drawTimelineNodes, AXIS_HEIGHT } from './drawGrid'
+import { TimelineAxisBar } from './TimelineAxisBar'
+import { drawTimelineGrid, drawTimelineNodes } from './drawGrid'
 import { hitTestSegment } from './segmentHitTest'
 import { layoutTimeline } from './tierLayout'
 
@@ -20,20 +23,21 @@ export interface TimelineCanvasProps {
   viewport: ViewportBounds
   scaleMode: TimeScaleMode
   expansion: Record<LodTier, TierExpansionMode>
+  sidebarCollapsed: boolean
+  tierFilters: TierFilterState
   emptyHint?: string | null
+  onToggleSidebar: () => void
   onCycleTier: (tier: LodTier) => void
+  onToggleTierFilter: (tier: LodTier, filterId: string) => void
+  onResetTierFilters: (tier: LodTier) => void
   onPan: (deltaPx: number, width: number) => void
   onZoomAt: (x: number, width: number, wheelDelta: number) => void
   selectedNodeId: string | null
   expandedNodeId: string | null
   expandedDetails: SegmentDetailEvent[]
+  timeWindow: TimeWindow | null
   onSelectSegment: (node: TimelineNode | null) => void
   onExpandSegment: (node: TimelineNode) => void
-  onJumpToNow: () => void
-  onJumpToYear0: () => void
-  onZoomOutFull: () => void
-  onZoomIn: () => void
-  onZoomOut: () => void
 }
 
 export function TimelineCanvas({
@@ -42,20 +46,21 @@ export function TimelineCanvas({
   viewport,
   scaleMode,
   expansion,
+  sidebarCollapsed,
+  tierFilters,
   emptyHint,
+  onToggleSidebar,
   onCycleTier,
+  onToggleTierFilter,
+  onResetTierFilters,
   onPan,
   onZoomAt,
   selectedNodeId,
   expandedNodeId,
   expandedDetails,
+  timeWindow,
   onSelectSegment,
   onExpandSegment,
-  onJumpToNow,
-  onJumpToYear0,
-  onZoomOutFull,
-  onZoomIn,
-  onZoomOut,
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -70,8 +75,7 @@ export function TimelineCanvas({
   const pendingSelectRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastExpandAtRef = useRef(0)
   const [hostSize, setHostSize] = useState({ width: 0, height: 0 })
-
-  const [navHover, setNavHover] = useState(false)
+  const labelWidth = tierLabelWidth(sidebarCollapsed)
 
   const layout = useMemo(
     () =>
@@ -82,9 +86,17 @@ export function TimelineCanvas({
       }),
     [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails],
   )
-  const plotContentHeight = layout.plotHeight + AXIS_HEIGHT
+  const scrollAreaHeight = hostSize.height > 0 ? hostSize.height : 0
+  const hasSegments = useMemo(
+    () => nodes.some((n) => n.metadata?.isDetail !== true),
+    [nodes],
+  )
   const contentHeight =
-    hostSize.height > 0 ? Math.max(plotContentHeight, hostSize.height) : plotContentHeight
+    scrollAreaHeight <= 0
+      ? layout.plotHeight
+      : hasSegments
+        ? Math.max(layout.plotHeight, scrollAreaHeight)
+        : scrollAreaHeight
 
   useEffect(() => {
     const host = hostRef.current
@@ -124,15 +136,16 @@ export function TimelineCanvas({
         viewport,
         scaleMode,
         plotHeight: layout.plotHeight,
+        gridHeight: contentHeight,
         theme,
       }
       ctx.clearRect(0, 0, width, height)
       drawTimelineGrid(base)
-      drawTimelineNodes(base, layout)
+      drawTimelineNodes(base, layout, { expandedNodeId, timeWindow })
     }
 
     paint()
-  }, [nodes, viewport, scaleMode, expansion, layout, hostSize.width, contentHeight, theme])
+  }, [nodes, viewport, scaleMode, expansion, layout, hostSize.width, contentHeight, theme, expandedNodeId, timeWindow])
 
   useEffect(() => {
     const el = plotRef.current
@@ -185,7 +198,12 @@ export function TimelineCanvas({
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return
       const target = e.target as HTMLElement
-      if (target.closest('.tier-label-btn, .timeline-nav, .timeline-bottom-zone')) return
+      if (
+        target.closest(
+          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock',
+        )
+      )
+        return
       panRef.current = { active: true, lastX: e.clientX, startX: e.clientX }
       el.setPointerCapture(e.pointerId)
       el.classList.add('is-panning')
@@ -227,7 +245,11 @@ export function TimelineCanvas({
     }
 
     const onDoubleClick = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest('.tier-label-btn, .timeline-nav, .timeline-bottom-zone')) {
+      if (
+        (e.target as HTMLElement).closest(
+          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock',
+        )
+      ) {
         return
       }
       e.preventDefault()
@@ -238,7 +260,12 @@ export function TimelineCanvas({
     const canScrollVertically = () => scrollEl.scrollHeight > scrollEl.clientHeight + 2
 
     const onWheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement).closest('.tier-label-btn, .timeline-nav')) return
+      if (
+        (e.target as HTMLElement).closest(
+          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock',
+        )
+      )
+        return
 
       const absX = Math.abs(e.deltaX)
       const absY = Math.abs(e.deltaY)
@@ -293,47 +320,47 @@ export function TimelineCanvas({
 
   return (
     <div ref={hostRef} className="timeline-canvas-host">
-      <div ref={scrollRef} className="timeline-plot-scroll">
+      <div
+        ref={scrollRef}
+        className={`timeline-plot-scroll${hasSegments ? ' has-segments' : ''}`}
+      >
         <div
           ref={plotRef}
           className="timeline-plot"
-          style={{ height: contentHeight, minHeight: '100%' }}
+          style={{
+            height: contentHeight,
+            minHeight: hasSegments ? '100%' : undefined,
+          }}
           title="Drag to pan · click a segment to highlight · double-click to expand details"
         >
           <canvas ref={canvasRef} aria-label="Timeline visualization" />
-          <TierLabelColumn bands={layout.bands} onCycleTier={onCycleTier} />
+          <TierLabelColumn
+            bands={layout.bands}
+            sidebarCollapsed={sidebarCollapsed}
+            filters={tierFilters}
+            onToggleSidebar={onToggleSidebar}
+            onCycleTier={onCycleTier}
+            onToggleFilter={onToggleTierFilter}
+            onResetTierFilters={onResetTierFilters}
+          />
           <SegmentAnnotations
             layout={layout}
             viewport={viewport}
             scaleMode={scaleMode}
             plotWidth={hostSize.width}
+            tierLabelWidth={labelWidth}
             selectedNodeId={selectedNodeId}
           />
           {emptyHint ? <p className="timeline-empty">{emptyHint}</p> : null}
         </div>
       </div>
-      <div
-        className="timeline-bottom-zone"
-        aria-label="Show timeline navigation"
-        title="Hover for timeline controls"
-        onMouseEnter={() => setNavHover(true)}
-        onMouseLeave={() => setNavHover(false)}
-      />
-      <div
-        className={`timeline-nav-overlay${navHover ? ' is-visible' : ''}`}
-        onMouseEnter={() => setNavHover(true)}
-        onMouseLeave={() => setNavHover(false)}
-      >
-        <div className="timeline-nav-backdrop" aria-hidden />
-        <div className="timeline-nav-modal">
-          <TimelineNavBar
-            onJumpToNow={onJumpToNow}
-            onJumpToYear0={onJumpToYear0}
-            onZoomOutFull={onZoomOutFull}
-            onZoomIn={onZoomIn}
-            onZoomOut={onZoomOut}
-          />
-        </div>
+      <div className="timeline-axis-bar-wrap">
+        <TimelineAxisBar
+          width={hostSize.width}
+          viewport={viewport}
+          scaleMode={scaleMode}
+          theme={theme}
+        />
       </div>
     </div>
   )

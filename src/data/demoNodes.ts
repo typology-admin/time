@@ -10,11 +10,12 @@ type CatalogRow = [
   lodTier: LodTier,
   category: string,
   wikidataId: string,
+  facet?: string | null,
 ]
 
 /** Client-side demo mesh (merged with API results; works offline). */
 export const DEMO_TIMELINE_NODES: TimelineNode[] = (catalog as CatalogRow[]).map(
-  ([slug, entityType, title, timeStart, timeEnd, lodTier, category, wikidataId]) => ({
+  ([slug, entityType, title, timeStart, timeEnd, lodTier, category, wikidataId, facet]) => ({
     id: `demo-${slug}`,
     mesh_source: 'global' as const,
     owner_id: null,
@@ -26,6 +27,7 @@ export const DEMO_TIMELINE_NODES: TimelineNode[] = (catalog as CatalogRow[]).map
     metadata: {
       category,
       demo: true,
+      ...(facet ? { facet } : {}),
       ...(wikidataId.startsWith('FT:')
         ? {
             source: 'futuretimeline.net',

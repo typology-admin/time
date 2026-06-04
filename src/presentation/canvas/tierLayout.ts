@@ -1,9 +1,16 @@
 import type { LodTier, TimelineNode } from '../../data/types/timeline'
+import {
+  expandedGroupBottom,
+  shiftRowsForSegmentAxis,
+  SEGMENT_AXIS_GAP,
+  SEGMENT_AXIS_HEIGHT,
+} from '../../state/segmentAgeAxis'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
 import { detailNodesForParent } from '../../data/segmentDetails'
 import { DISPLAY_TIERS_TOP_TO_BOTTOM } from '../../state/lod/displayTiers'
 import type { TierExpansionMode } from '../../state/tierExpansion'
 
+/** @deprecated Use tierLabelWidth() from state/tierSidebar — width is passed into layout consumers. */
 export const TIER_LABEL_WIDTH = 172
 export const ANNOTATION_GUTTER = 200
 export const AXIS_HEIGHT = 28
@@ -239,7 +246,24 @@ export function layoutTimeline(
     rows.push(...placeNodesInBand(band, byTier.get(band.tier) ?? [], layoutOptions))
   }
 
-  return { bands, rows, plotHeight }
+  const expanded = layoutOptions.expandedNodeId ?? null
+  shiftRowsForSegmentAxis(rows, expanded)
+
+  let totalHeight = plotHeight
+  for (const row of rows) {
+    totalHeight = Math.max(totalHeight, row.y + row.barHeight)
+  }
+  if (expanded) {
+    const group = expandedGroupBottom(rows, expanded)
+    if (group) {
+      totalHeight = Math.max(
+        totalHeight,
+        group.bottom + SEGMENT_AXIS_GAP + SEGMENT_AXIS_HEIGHT + 6,
+      )
+    }
+  }
+
+  return { bands, rows, plotHeight: totalHeight }
 }
 
 /** @deprecated Use computeTierLaneCount via layoutTimeline; kept for tests if any. */

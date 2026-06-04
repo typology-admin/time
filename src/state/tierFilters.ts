@@ -1,0 +1,197 @@
+import type { LodTier, TimelineNode } from '../data/types/timeline'
+
+export interface TierFilterFacet {
+  id: string
+  label: string
+}
+
+export interface TierFilterOption {
+  id: string
+  label: string
+  facets?: TierFilterFacet[]
+}
+
+export const TIER_FILTER_OPTIONS: Partial<Record<LodTier, TierFilterOption[]>> = {
+  tier_5_human: [
+    { id: 'person', label: 'Notable people' },
+    {
+      id: 'politics',
+      label: 'Political figures',
+      facets: [
+        { id: 'europe', label: 'Europe' },
+        { id: 'asia', label: 'Asia' },
+        { id: 'americas', label: 'Americas' },
+        { id: 'africa', label: 'Africa & Middle East' },
+        { id: 'global', label: 'Global / other' },
+      ],
+    },
+    {
+      id: 'office',
+      label: 'National leaders (by term)',
+      facets: [
+        { id: 'us-president', label: 'US presidents' },
+        { id: 'de-chancellor', label: 'German chancellors' },
+        { id: 'uk-pm', label: 'UK prime ministers' },
+      ],
+    },
+    { id: 'economics', label: 'Economics, business & tech' },
+    {
+      id: 'culture',
+      label: 'Cultural figures',
+      facets: [
+        { id: 'film', label: 'Film & TV' },
+        { id: 'music', label: 'Music' },
+        { id: 'literature', label: 'Literature & art' },
+      ],
+    },
+    { id: 'history', label: 'Historical events' },
+  ],
+  tier_4_cultural: [
+    { id: 'art', label: 'Art movements' },
+    {
+      id: 'music',
+      label: 'Music',
+      facets: [
+        { id: 'classical', label: 'Classical & early' },
+        { id: 'modern', label: 'Modern & popular' },
+      ],
+    },
+    {
+      id: 'film',
+      label: 'Film & cinema',
+      facets: [
+        { id: 'hollywood', label: 'Hollywood & US' },
+        { id: 'europe', label: 'Europe' },
+      ],
+    },
+    { id: 'theatre', label: 'Theatre' },
+    { id: 'literature', label: 'Literature' },
+  ],
+  tier_3_era: [
+    {
+      id: 'history',
+      label: 'Eras & civilizations',
+      facets: [
+        { id: 'ancient', label: 'Ancient' },
+        { id: 'medieval', label: 'Medieval & early modern' },
+        { id: 'modern', label: 'Modern' },
+      ],
+    },
+    { id: 'geopolitics', label: 'Geopolitical events' },
+    {
+      id: 'region',
+      label: 'States & empires',
+      facets: [
+        { id: 'europe', label: 'Europe' },
+        { id: 'asia', label: 'Asia' },
+        { id: 'americas', label: 'Americas' },
+        { id: 'africa', label: 'Africa & Middle East' },
+      ],
+    },
+  ],
+  tier_6_science: [
+    { id: 'philosophy', label: 'Philosophy' },
+    { id: 'science', label: 'Science & technology' },
+  ],
+}
+
+export type TierFilterState = Partial<Record<LodTier, Record<string, boolean>>>
+
+const STORAGE_KEY = 'time-tier-filters'
+
+export function filterKeysForTier(tier: LodTier): string[] {
+  const opts = TIER_FILTER_OPTIONS[tier]
+  if (!opts) return []
+  const keys: string[] = []
+  for (const o of opts) {
+    keys.push(o.id)
+    for (const f of o.facets ?? []) keys.push(`${o.id}:${f.id}`)
+  }
+  return keys
+}
+
+export function defaultTierFilters(): TierFilterState {
+  const out: TierFilterState = {}
+  for (const tier of Object.keys(TIER_FILTER_OPTIONS) as LodTier[]) {
+    out[tier] = Object.fromEntries(filterKeysForTier(tier).map((k) => [k, true]))
+  }
+  return out
+}
+
+export function readTierFilters(): TierFilterState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return defaultTierFilters()
+    const parsed = JSON.parse(raw) as TierFilterState
+    const base = defaultTierFilters()
+    for (const tier of Object.keys(base) as LodTier[]) {
+      for (const key of filterKeysForTier(tier)) {
+        if (typeof parsed[tier]?.[key] === 'boolean') {
+          base[tier]![key] = parsed[tier]![key]
+        }
+      }
+    }
+    return base
+  } catch {
+    return defaultTierFilters()
+  }
+}
+
+export function writeTierFilters(state: TierFilterState): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  } catch {
+    /* ignore */
+  }
+}
+
+export function nodeCategory(node: TimelineNode): string {
+  const raw = String(node.metadata?.category ?? node.entity_type)
+  return raw.split(':')[0]
+}
+
+export function nodeFacet(node: TimelineNode): string | null {
+  const facet = node.metadata?.facet
+  if (typeof facet === 'string' && facet.length > 0) return facet
+  return null
+}
+
+function tierFilterEnabled(state: TierFilterState, tier: LodTier, filterId: string): boolean {
+  return state[tier]?.[filterId] !== false
+}
+
+function categoryPasses(node: TimelineNode, state: TierFilterState, categoryId: string): boolean {
+  const tier = node.lod_tier
+  const facet = nodeFacet(node)
+  if (!tierFilterEnabled(state, tier, categoryId)) return false
+  if (!facet) return true
+  const facetKey = `${categoryId}:${facet}`
+  if (facetKey in (state[tier] ?? {})) return tierFilterEnabled(state, tier, facetKey)
+  return true
+}
+
+export function nodePassesTierFilters(node: TimelineNode, state: TierFilterState): boolean {
+  const options = TIER_FILTER_OPTIONS[node.lod_tier]
+  if (!options?.length) return true
+
+  const cat = nodeCategory(node)
+  const hasRegion = Boolean(node.metadata?.region)
+
+  if (node.lod_tier === 'tier_3_era') {
+    if (cat === 'geopolitics') return categoryPasses(node, state, 'geopolitics')
+    if (hasRegion) return categoryPasses(node, state, 'region')
+    if (cat === 'history') return categoryPasses(node, state, 'history')
+    return true
+  }
+
+  const known = new Set(filterKeysForTier(node.lod_tier).map((k) => k.split(':')[0]))
+  if (!known.has(cat)) return true
+  return categoryPasses(node, state, cat)
+}
+
+export function filterTimelineNodes(nodes: TimelineNode[], state: TierFilterState): TimelineNode[] {
+  return nodes.filter((n) => {
+    if (n.metadata?.isDetail === true) return true
+    return nodePassesTierFilters(n, state)
+  })
+}

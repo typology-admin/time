@@ -181,6 +181,36 @@ const DETAIL_BY_SLUG: Record<string, SegmentDetailEvent[]> = {
       kind: 'relationship',
     },
   ],
+  shakespeare: [
+    {
+      id: 'elizabeth-reign',
+      title: 'England under Elizabeth I',
+      time_start: 1558,
+      time_end: 1603,
+      kind: 'event',
+    },
+    {
+      id: 'globe',
+      title: 'Globe Theatre (London)',
+      time_start: 1599,
+      time_end: 1613,
+      kind: 'location',
+    },
+    {
+      id: 'james-reign',
+      title: 'England & Scotland under James I',
+      time_start: 1603,
+      time_end: 1625,
+      kind: 'event',
+    },
+    {
+      id: 'hamlet',
+      title: 'Hamlet (approx. first performance)',
+      time_start: 1600,
+      time_end: 1601,
+      kind: 'work',
+    },
+  ],
   napoleon: [
     { id: 'corsica', title: 'Born in Corsica', time_start: 1769, time_end: 1769, kind: 'location' },
     { id: 'paris', title: 'Power base in Paris', time_start: 1799, time_end: 1815, kind: 'location' },
@@ -302,7 +332,8 @@ const WIKIDATA_TO_SLUG: Record<string, string> = {
   Q255: 'beethoven',
   Q937: 'einstein',
   Q517: 'napoleon',
-  Q42: 'churchill',
+  Q692: 'shakespeare',
+  Q8102: 'churchill',
 }
 
 /** Resolve catalog slug for API UUID nodes, demo nodes, or legacy demo-* ids. */

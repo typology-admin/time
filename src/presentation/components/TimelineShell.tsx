@@ -1,15 +1,18 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { segmentParentId } from '../../data/segmentDetails'
-import { SNAP_COUNT, ZOOM_SNAPS } from '../../state/lod/zoomSnaps'
 import { useSegmentDetails } from '../../state/hooks/useSegmentDetails'
 import { useTimelineData } from '../../state/hooks/useTimelineData'
 import { useTimelineNavigation } from '../../state/hooks/useTimelineNavigation'
 import { useTierExpansion } from '../../state/hooks/useTierExpansion'
+import { useTierFilters } from '../../state/hooks/useTierFilters'
+import { useTierSidebar } from '../../state/hooks/useTierSidebar'
+import { filterTimelineNodes } from '../../state/tierFilters'
 import { useTheme } from '../../state/hooks/useTheme'
+import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode } from '../../data/types/timeline'
 import { TimelineCanvas } from '../canvas/TimelineCanvas'
+import { TimelineNavDock } from './TimelineNavDock'
 import { ThemeToggle } from './ThemeToggle'
-import { TimelineSearch } from './TimelineSearch'
 import { VersionBadge } from './VersionBadge'
 
 export function TimelineShell() {
@@ -27,9 +30,21 @@ export function TimelineShell() {
     zoomOutCenter,
   } = useTimelineNavigation()
   const { expansion, cycleTier } = useTierExpansion()
-  const { nodes, loading, error } = useTimelineData(zoom)
+  const { sidebarCollapsed, toggleSidebar } = useTierSidebar()
+  const { filters, toggleFilter, resetTierFilters } = useTierFilters()
+  const { nodes: rawNodes, loading, error } = useTimelineData(zoom)
+  const nodes = useMemo(() => filterTimelineNodes(rawNodes, filters), [rawNodes, filters])
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null)
+  const [timeWindow, setTimeWindow] = useState<TimeWindow | null>(null)
+
+  const applyTimeWindow = useCallback((window: TimeWindow) => {
+    setTimeWindow(window)
+  }, [])
+
+  const clearTimeWindow = useCallback(() => {
+    setTimeWindow(null)
+  }, [])
   const { ensureDetails, detailsForParent, resolveParent, loadingParentId } = useSegmentDetails()
   const expandedDetails = detailsForParent(expandedNodeId)
 
@@ -84,52 +99,9 @@ export function TimelineShell() {
       <header className="timeline-chrome">
         <div className="timeline-chrome-top">
           <h1 className="timeline-title">time</h1>
-          <div className="timeline-chrome-search">
-            <TimelineSearch
-              nodes={nodes}
-              onJumpToNode={(node: TimelineNode) => {
-                setSelectedNodeId(node.id)
-                setExpandedNodeId(null)
-                zoomToTimeRange(node.time_start, node.time_end)
-              }}
-            />
-          </div>
           <div className="timeline-chrome-actions">
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
           </div>
-        </div>
-        <div className="timeline-chrome-bar">
-          <p className="timeline-meta">
-            <span className="timeline-snap-badge">{zoom.snapLabel}</span>
-            <span className="timeline-meta-sep" aria-hidden>
-              ·
-            </span>
-            {zoom.scaleMode} · {formatYears(zoom.viewport.timeMin)} —{' '}
-            {formatYears(zoom.viewport.timeMax)}
-            {statusSuffix}
-          </p>
-          <label className="timeline-zoom">
-            <span className="timeline-zoom-title">Zoom</span>
-            <div className="timeline-zoom-track">
-              <input
-                type="range"
-                min={0}
-                max={SNAP_COUNT - 1}
-                step={1}
-                value={zoom.snapIndex}
-                onChange={(e) => {
-                  const index = Number(e.target.value)
-                  setZoomLevel(index / Math.max(1, SNAP_COUNT - 1))
-                }}
-                title={`Snaps: ${ZOOM_SNAPS.map((s) => s.label).join(' → ')}`}
-              />
-              <span className="timeline-zoom-labels" aria-hidden>
-                {ZOOM_SNAPS.map((s) => (
-                  <span key={s.key}>{s.label[0]}</span>
-                ))}
-              </span>
-            </div>
-          </label>
         </div>
       </header>
       <div className="timeline-stage">
@@ -139,29 +111,43 @@ export function TimelineShell() {
           viewport={zoom.viewport}
           scaleMode={zoom.scaleMode}
           expansion={expansion}
+          sidebarCollapsed={sidebarCollapsed}
+          tierFilters={filters}
+          onToggleSidebar={toggleSidebar}
+          onToggleTierFilter={toggleFilter}
+          onResetTierFilters={resetTierFilters}
           selectedNodeId={selectedNodeId}
           expandedNodeId={expandedNodeId}
           expandedDetails={expandedDetails}
+          timeWindow={timeWindow}
           emptyHint={emptyHint}
           onCycleTier={cycleTier}
           onPan={panByPixels}
           onZoomAt={zoomAtPointer}
           onSelectSegment={handleSelectSegment}
           onExpandSegment={handleExpandSegment}
-          onJumpToNow={jumpToNow}
-          onJumpToYear0={() => centerOnYear(0)}
-          onZoomOutFull={zoomToDeepTime}
-          onZoomIn={zoomInCenter}
-          onZoomOut={zoomOutCenter}
         />
       </div>
+      <TimelineNavDock
+        nodes={rawNodes}
+        zoom={zoom}
+        statusSuffix={statusSuffix}
+        onZoomLevel={setZoomLevel}
+        onJumpToNode={(node: TimelineNode) => {
+          setSelectedNodeId(node.id)
+          setExpandedNodeId(null)
+          zoomToTimeRange(node.time_start, node.time_end)
+        }}
+        onJumpToNow={jumpToNow}
+        onJumpToYear0={() => centerOnYear(0)}
+        onZoomOutFull={zoomToDeepTime}
+        onZoomIn={zoomInCenter}
+        onZoomOut={zoomOutCenter}
+        timeWindow={timeWindow}
+        onApplyTimeWindow={applyTimeWindow}
+        onClearTimeWindow={clearTimeWindow}
+      />
       <VersionBadge />
     </div>
   )
-}
-
-function formatYears(y: number): string {
-  if (Math.abs(y) >= 1_000_000) return `${(y / 1_000_000).toFixed(1)}M y`
-  if (Math.abs(y) >= 1_000) return `${(y / 1_000).toFixed(0)}k y`
-  return `${Math.round(y)} y`
 }

@@ -1,0 +1,93 @@
+import { formatYearPlain } from './formatYear'
+import type { TimelineNode, ViewportBounds } from '../data/types/timeline'
+import type { LaidOutNode } from '../presentation/canvas/tierLayout'
+import { computeTimeTicks, yearToX } from './timeAxis'
+
+export const SEGMENT_AXIS_HEIGHT = 16
+export const SEGMENT_AXIS_GAP = 4
+
+export function isPersonNode(node: TimelineNode): boolean {
+  return node.entity_type === 'person'
+}
+
+/** Label for ticks along an expanded segment (age for people, calendar year otherwise). */
+export function formatSegmentAxisLabel(year: number, node: TimelineNode): string {
+  const y = Math.round(year)
+  if (isPersonNode(node)) {
+    const birth = Math.round(node.time_start)
+    const age = y - birth
+    return age === 0 ? '0' : String(age)
+  }
+  return formatYearPlain(y)
+}
+
+export function segmentAxisTitle(node: TimelineNode): string {
+  return isPersonNode(node) ? 'Age' : 'Years'
+}
+
+export function segmentViewport(node: TimelineNode): ViewportBounds {
+  const pad = Math.max((node.time_end - node.time_start) * 0.06, 0.5)
+  return {
+    timeMin: node.time_start - pad,
+    timeMax: node.time_end + pad,
+  }
+}
+
+export function segmentAxisTicks(node: TimelineNode, maxTicks = 8): number[] {
+  const vp = segmentViewport(node)
+  return computeTimeTicks(vp, 'linear', maxTicks)
+}
+
+export function expandedGroupBottom(
+  rows: LaidOutNode[],
+  expandedNodeId: string | null,
+): { parent: LaidOutNode; bottom: number } | null {
+  const parent = rows.find((r) => r.node.id === expandedNodeId)
+  if (!parent) return null
+  let bottom = parent.y + parent.barHeight
+  for (const row of rows) {
+    if (row.isDetail && row.y >= parent.y - 1 && row.tier === parent.tier) {
+      bottom = Math.max(bottom, row.y + row.barHeight)
+    }
+  }
+  return { parent, bottom }
+}
+
+export function expandedNodeIdSet(rows: LaidOutNode[], expandedNodeId: string | null): Set<string> {
+  const ids = new Set<string>()
+  if (!expandedNodeId) return ids
+  const parent = rows.find((r) => r.node.id === expandedNodeId)
+  if (!parent) return ids
+  ids.add(parent.node.id)
+  for (const row of rows) {
+    if (row.isDetail && row.tier === parent.tier && row.y >= parent.y - 1) {
+      ids.add(row.node.id)
+    }
+  }
+  return ids
+}
+
+/** Push non-expanded rows down so the segment age axis does not overlap them. */
+export function shiftRowsForSegmentAxis(rows: LaidOutNode[], expandedNodeId: string | null): void {
+  const group = expandedGroupBottom(rows, expandedNodeId)
+  if (!group) return
+  const keep = expandedNodeIdSet(rows, expandedNodeId)
+  const shift = SEGMENT_AXIS_GAP + SEGMENT_AXIS_HEIGHT
+  const threshold = group.bottom - 0.5
+  for (const row of rows) {
+    if (!keep.has(row.node.id) && row.y >= threshold) {
+      row.y += shift
+    }
+  }
+}
+
+export function segmentAxisXBounds(
+  node: TimelineNode,
+  globalViewport: ViewportBounds,
+  width: number,
+  scaleMode: 'linear' | 'log',
+): { x0: number; x1: number } {
+  const x0 = yearToX(node.time_start, globalViewport, width, scaleMode)
+  const x1 = yearToX(node.time_end, globalViewport, width, scaleMode)
+  return { x0: Math.min(x0, x1), x1: Math.max(x0, x1) }
+}

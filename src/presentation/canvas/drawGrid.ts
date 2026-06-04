@@ -1,21 +1,51 @@
+import type { TimeWindow } from '../../data/types/timeWindow'
 import type { ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
+import {
+  expandedGroupBottom,
+  formatSegmentAxisLabel,
+  SEGMENT_AXIS_GAP,
+  SEGMENT_AXIS_HEIGHT,
+  segmentAxisTicks,
+  segmentAxisTitle,
+} from '../../state/segmentAgeAxis'
 import {
   canvasPalette,
   getCanvasTheme,
   tierBandFill,
   type CanvasTheme,
 } from '../../state/lod/tierColors'
+import { PRESENT_YEAR } from '../../state/lod/zoomToLod'
 import {
   computeTimeTicks,
-  formatTickYear,
+  formatAxisTickYear,
   yearToX,
 } from '../../state/timeAxis'
+
+const YEAR_ZERO = 0
+
+const REFERENCE_MARKERS: Array<{ year: number; label: string; lineKey: 'gridOrigin' | 'gridNow' }> =
+  [
+    { year: YEAR_ZERO, label: '0', lineKey: 'gridOrigin' },
+    { year: PRESENT_YEAR, label: 'Now', lineKey: 'gridNow' },
+  ]
+
+function drawReferenceMarkerLine(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  gridBottom: number,
+  strokeStyle: string,
+): void {
+  ctx.save()
+  ctx.strokeStyle = strokeStyle
+  ctx.lineWidth = 2.5
+  ctx.beginPath()
+  ctx.moveTo(x + 0.5, 0)
+  ctx.lineTo(x + 0.5, gridBottom)
+  ctx.stroke()
+  ctx.restore()
+}
 import { drawTimeSegment, NARROW_BAR_MAX_PX } from './drawSegments'
-import {
-  AXIS_HEIGHT,
-  type TierBandLayout,
-  type TimelineLayout,
-} from './tierLayout'
+import { type TierBandLayout, type TimelineLayout } from './tierLayout'
 
 export { AXIS_HEIGHT } from './tierLayout'
 
@@ -27,6 +57,8 @@ export interface DrawContext {
   viewport: ViewportBounds
   scaleMode: TimeScaleMode
   plotHeight: number
+  /** When set, vertical grid lines extend to at least this height (e.g. full viewport). */
+  gridHeight?: number
   theme?: CanvasTheme
 }
 
@@ -35,22 +67,111 @@ function drawTierBandBackgrounds(
   bands: TierBandLayout[],
   width: number,
   plotHeight: number,
+  canvasHeight: number,
   theme: CanvasTheme,
 ): void {
   for (const band of bands) {
-    const { yTop, height, tier } = band
+    const { yTop, height: bandHeight, tier } = band
     ctx.fillStyle = tierBandFill(tier, theme)
-    ctx.fillRect(0, yTop, width, height)
+    ctx.fillRect(0, yTop, width, bandHeight)
   }
 
-  if (bands.length > 0 && plotHeight > 0) {
+  const fillBottom = Math.max(plotHeight, canvasHeight)
+  if (bands.length > 0 && fillBottom > 0) {
     const last = bands[bands.length - 1]
     const lastBottom = last.yTop + last.height
-    if (plotHeight > lastBottom) {
+    if (fillBottom > lastBottom) {
       ctx.fillStyle = tierBandFill(last.tier, theme)
-      ctx.fillRect(0, lastBottom, width, plotHeight - lastBottom)
+      ctx.fillRect(0, lastBottom, width, fillBottom - lastBottom)
     }
   }
+}
+
+export function drawTimeWindowHighlight(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  viewport: ViewportBounds,
+  scaleMode: TimeScaleMode,
+  timeWindow: TimeWindow | null,
+  theme: CanvasTheme = getCanvasTheme(),
+): void {
+  if (!timeWindow) return
+  const x0 = yearToX(timeWindow.timeMin, viewport, width, scaleMode)
+  const x1 = yearToX(timeWindow.timeMax, viewport, width, scaleMode)
+  const left = Math.min(x0, x1)
+  const right = Math.max(x0, x1)
+  const dim = theme === 'dark' ? 'rgba(0, 0, 0, 0.35)' : 'rgba(0, 0, 0, 0.08)'
+
+  ctx.save()
+  if (left > 0) {
+    ctx.fillStyle = dim
+    ctx.fillRect(0, 0, left, height)
+  }
+  if (right < width) {
+    ctx.fillStyle = dim
+    ctx.fillRect(right, 0, width - right, height)
+  }
+  ctx.strokeStyle = theme === 'dark' ? 'rgba(250, 250, 250, 0.45)' : 'rgba(9, 9, 11, 0.35)'
+  ctx.lineWidth = 2
+  ctx.setLineDash([6, 4])
+  ctx.strokeRect(left + 0.5, 0.5, right - left - 1, height - 1)
+  ctx.setLineDash([])
+  ctx.restore()
+}
+
+function drawExpandedSegmentAxis(
+  ctx: CanvasRenderingContext2D,
+  layout: TimelineLayout,
+  viewport: ViewportBounds,
+  scaleMode: TimeScaleMode,
+  width: number,
+  expandedNodeId: string | null,
+  theme: CanvasTheme,
+): void {
+  const group = expandedGroupBottom(layout.rows, expandedNodeId)
+  if (!group) return
+
+  const { parent, bottom } = group
+  const axisTop = bottom + SEGMENT_AXIS_GAP
+  const axisH = SEGMENT_AXIS_HEIGHT
+  const x0 = yearToX(parent.node.time_start, viewport, width, scaleMode)
+  const x1 = yearToX(parent.node.time_end, viewport, width, scaleMode)
+  const left = Math.min(x0, x1)
+  const right = Math.max(x0, x1)
+  const barW = Math.max(right - left, 24)
+  const palette = canvasPalette(theme)
+  const fontFamily =
+    typeof document !== 'undefined'
+      ? getComputedStyle(document.documentElement).fontFamily
+      : '-apple-system, system-ui, sans-serif'
+
+  ctx.save()
+  ctx.fillStyle = theme === 'dark' ? 'rgba(24, 24, 27, 0.92)' : 'rgba(250, 250, 250, 0.95)'
+  ctx.beginPath()
+  ctx.roundRect(left, axisTop, barW, axisH, 4)
+  ctx.fill()
+  ctx.strokeStyle = palette.gridAxis
+  ctx.lineWidth = 1
+  ctx.stroke()
+
+  const ticks = segmentAxisTicks(parent.node)
+  ctx.fillStyle = palette.tick
+  ctx.font = `500 9px ${fontFamily}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+
+  for (const year of ticks) {
+    const tx = yearToX(year, viewport, width, scaleMode)
+    if (tx < left + 12 || tx > left + barW - 12) continue
+    ctx.fillText(formatSegmentAxisLabel(year, parent.node), tx, axisTop + axisH / 2)
+  }
+
+  ctx.textAlign = 'left'
+  ctx.font = `600 8px ${fontFamily}`
+  ctx.fillStyle = palette.tick
+  ctx.fillText(segmentAxisTitle(parent.node), left + 4, axisTop + axisH / 2)
+  ctx.restore()
 }
 
 export function drawTimelineGrid({
@@ -60,13 +181,14 @@ export function drawTimelineGrid({
   viewport,
   scaleMode,
   plotHeight,
+  gridHeight,
   theme = getCanvasTheme(),
 }: DrawContext): void {
   const palette = canvasPalette(theme)
-  const axisY = plotHeight
   const ticks = computeTimeTicks(viewport, scaleMode)
+  /** Vertical grid lines span the full painted canvas (at least viewport height). */
+  const gridBottom = gridHeight ?? Math.max(height, plotHeight)
 
-  const gridBottom = Math.max(axisY, height - AXIS_HEIGHT)
   for (const year of ticks) {
     const x = yearToX(year, viewport, width, scaleMode)
     ctx.strokeStyle = palette.gridMinor
@@ -77,41 +199,85 @@ export function drawTimelineGrid({
     ctx.stroke()
   }
 
-  ctx.strokeStyle = palette.gridAxis
-  ctx.beginPath()
-  ctx.moveTo(0, axisY + 0.5)
-  ctx.lineTo(width, axisY + 0.5)
-  ctx.stroke()
+  const { timeMin, timeMax } = viewport
+  for (const marker of REFERENCE_MARKERS) {
+    if (marker.year < timeMin || marker.year > timeMax) continue
+    const x = yearToX(marker.year, viewport, width, scaleMode)
+    if (x < -2 || x > width + 2) continue
+    drawReferenceMarkerLine(ctx, x, gridBottom, palette[marker.lineKey])
+  }
+}
 
-  ctx.fillStyle = palette.tick
+export interface DrawAxisContext {
+  ctx: CanvasRenderingContext2D
+  width: number
+  height: number
+  viewport: ViewportBounds
+  scaleMode: TimeScaleMode
+  theme?: CanvasTheme
+}
+
+/** Year scale pinned to the bottom of the viewport (separate from scrollable plot). */
+export function drawTimelineAxis({
+  ctx,
+  width,
+  height,
+  viewport,
+  scaleMode,
+  theme = getCanvasTheme(),
+}: DrawAxisContext): void {
+  const palette = canvasPalette(theme)
+  const ticks = computeTimeTicks(viewport, scaleMode)
   const fontFamily =
     typeof document !== 'undefined'
       ? getComputedStyle(document.documentElement).fontFamily
       : '-apple-system, system-ui, sans-serif'
+
+  ctx.fillStyle = theme === 'dark' ? 'rgba(9, 9, 11, 0.92)' : 'rgba(250, 250, 250, 0.94)'
+  ctx.fillRect(0, 0, width, height)
+
+  ctx.strokeStyle = palette.gridAxis
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(0, 0.5)
+  ctx.lineTo(width, 0.5)
+  ctx.stroke()
+
+  ctx.fillStyle = palette.tick
   ctx.font = `500 10px ${fontFamily}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
-  for (const year of ticks) {
-    const x = yearToX(year, viewport, width, scaleMode)
-    if (x < 4 || x > width - 4) continue
-    ctx.fillText(formatTickYear(year), x, axisY + 6)
-  }
-  ctx.textAlign = 'left'
 
-  if (height > axisY + AXIS_HEIGHT) {
-    ctx.fillStyle = theme === 'dark' ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.03)'
-    ctx.fillRect(0, axisY + AXIS_HEIGHT, width, height - axisY - AXIS_HEIGHT)
+  for (const year of ticks) {
+    if (year === YEAR_ZERO || year === PRESENT_YEAR) continue
+    const x = yearToX(year, viewport, width, scaleMode)
+    if (x < 28 || x > width - 28) continue
+    ctx.fillText(formatAxisTickYear(year, viewport, scaleMode), x, 8)
   }
+
+  const { timeMin, timeMax } = viewport
+  for (const marker of REFERENCE_MARKERS) {
+    if (marker.year < timeMin || marker.year > timeMax) continue
+    const x = yearToX(marker.year, viewport, width, scaleMode)
+    if (x < 4 || x > width - 4) continue
+    ctx.fillStyle = palette[marker.lineKey]
+    ctx.font = `600 10px ${fontFamily}`
+    ctx.fillText(marker.label, x, 8)
+  }
+
+  ctx.textAlign = 'left'
 }
 
 export function drawTimelineNodes(
-  { ctx, width, viewport, scaleMode, theme = getCanvasTheme() }: DrawContext,
+  { ctx, width, height, viewport, scaleMode, theme = getCanvasTheme() }: DrawContext,
   layout: TimelineLayout,
+  options?: { expandedNodeId?: string | null; timeWindow?: TimeWindow | null },
 ): void {
   const { bands, rows } = layout
   if (bands.length === 0) return
 
-  drawTierBandBackgrounds(ctx, bands, width, layout.plotHeight, theme)
+  drawTierBandBackgrounds(ctx, bands, width, layout.plotHeight, height, theme)
+  drawTimeWindowHighlight(ctx, width, height, viewport, scaleMode, options?.timeWindow ?? null, theme)
 
   for (const row of rows) {
     const { node, y, barHeight, isDetail, isSelected, isExpandedParent } = row
@@ -139,4 +305,14 @@ export function drawTimelineNodes(
       },
     )
   }
+
+  drawExpandedSegmentAxis(
+    ctx,
+    layout,
+    viewport,
+    scaleMode,
+    width,
+    options?.expandedNodeId ?? null,
+    theme,
+  )
 }

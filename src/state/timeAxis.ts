@@ -1,4 +1,5 @@
 import type { TimeScaleMode, ViewportBounds } from '../data/types/timeline'
+import { formatYearPlain } from './formatYear'
 
 const MIN_YEAR = -20_000_000_000
 const MAX_YEAR = 10_000
@@ -166,7 +167,23 @@ export function formatTickYear(year: number): string {
   const sign = year < 0 ? '−' : ''
   if (abs >= 1_000_000_000) return `${sign}${(abs / 1_000_000_000).toFixed(1)}G`
   if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toFixed(1)}M`
-  if (abs >= 10_000) return `${sign}${(abs / 1_000).toFixed(0)}k`
-  if (abs >= 1_000) return `${sign}${(abs / 1_000).toFixed(1)}k`
+  if (abs >= 10_000) return `${sign}${Math.round(abs)}`
+  if (abs >= 1_000) return `${sign}${Math.round(abs)}`
   return `${Math.round(year)}`
+}
+
+/** Axis labels: spelled-out years when readable; compact only for deep-time spans. */
+export function formatAxisTickYear(
+  year: number,
+  viewport: ViewportBounds,
+  mode: TimeScaleMode,
+): string {
+  const y = Math.round(year)
+  if (mode === 'linear') {
+    const span = viewport.timeMax - viewport.timeMin
+    if (span < 2_000_000) {
+      return formatYearPlain(y)
+    }
+  }
+  return formatTickYear(year)
 }

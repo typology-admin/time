@@ -14,6 +14,7 @@ create type public.lod_tier as enum (
   'tier_2_geologic',
   'tier_3_era',
   'tier_4_cultural',
+  'tier_6_science',
   'tier_5_human'
 );
 

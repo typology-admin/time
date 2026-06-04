@@ -5,13 +5,13 @@ import { segmentAccentCss } from '../../state/lod/tierColors'
 import { formatTickYear, yearToX } from '../../state/timeAxis'
 import { NARROW_BAR_MAX_PX, WIDE_BAR_LABEL_MAX_PX } from '../canvas/drawSegments'
 import type { TimelineLayout } from '../canvas/tierLayout'
-import { TIER_LABEL_WIDTH } from '../canvas/tierLayout'
 
 export interface SegmentAnnotationsProps {
   layout: TimelineLayout
   viewport: ViewportBounds
   scaleMode: TimeScaleMode
   plotWidth: number
+  tierLabelWidth: number
   selectedNodeId?: string | null
 }
 
@@ -55,6 +55,7 @@ export function SegmentAnnotations({
   viewport,
   scaleMode,
   plotWidth,
+  tierLabelWidth,
   selectedNodeId = null,
 }: SegmentAnnotationsProps) {
   const { pillLabels, externalLabels } = useMemo(() => {
@@ -62,6 +63,7 @@ export function SegmentAnnotations({
 
     const pill: PillLabelItem[] = []
     const external: ExternalLabelItem[] = []
+    const seenLabelKeys = new Set<string>()
 
     for (const row of layout.rows) {
       const x0 = yearToX(row.node.time_start, viewport, plotWidth, scaleMode)
@@ -73,14 +75,17 @@ export function SegmentAnnotations({
       const isDetail = row.isDetail === true
       const short = shortTitle(`${detailLabelPrefix(row.node)}${row.node.title}`, isDetail ? 24 : 28)
       const selected = row.node.id === selectedNodeId
+      const dedupeKey = `${row.tier}|${short}|${Math.round(row.y / 6)}`
+      if (seenLabelKeys.has(dedupeKey)) continue
+      seenLabelKeys.add(dedupeKey)
 
       const barRight = x0 + barW
-      const visLeft = Math.max(x0, TIER_LABEL_WIDTH)
+      const visLeft = Math.max(x0, tierLabelWidth)
       const visRight = Math.min(barRight, plotWidth - 8)
       if (visRight - visLeft < 10) continue
 
       if (barW < NARROW_BAR_MAX_PX) {
-        if (barRight < TIER_LABEL_WIDTH || barRight > plotWidth - 8) continue
+        if (barRight < tierLabelWidth || barRight > plotWidth - 8) continue
         external.push({
           key: row.node.id,
           tier: row.tier,
@@ -115,7 +120,7 @@ export function SegmentAnnotations({
     }
 
     return { pillLabels: pill, externalLabels: external }
-  }, [layout.rows, viewport, scaleMode, plotWidth, selectedNodeId])
+  }, [layout.rows, viewport, scaleMode, plotWidth, tierLabelWidth, selectedNodeId])
 
   return (
     <div className="segment-annotations">

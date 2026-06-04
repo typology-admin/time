@@ -5,6 +5,7 @@ import { LOD_LABELS } from '../../state/lod/tiers'
 import { formatTickYear } from '../../state/timeAxis'
 
 export interface TimelineSearchProps {
+  variant?: 'header' | 'dock'
   nodes: TimelineNode[]
   onJumpToNode: (node: TimelineNode) => void
 }
@@ -14,7 +15,7 @@ function formatSpan(start: number, end: number): string {
   return `${formatTickYear(start)} – ${formatTickYear(end)}`
 }
 
-export function TimelineSearch({ nodes, onJumpToNode }: TimelineSearchProps) {
+export function TimelineSearch({ variant = 'header', nodes, onJumpToNode }: TimelineSearchProps) {
   const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
@@ -62,7 +63,7 @@ export function TimelineSearch({ nodes, onJumpToNode }: TimelineSearchProps) {
   const showList = open && query.trim().length >= 2
 
   return (
-    <div className="timeline-search">
+    <div className={`timeline-search timeline-search--${variant}`}>
       <label className="timeline-search-label" htmlFor={`${listId}-input`}>
         Search timeline
       </label>

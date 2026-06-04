@@ -1,9 +1,11 @@
+import { useRef, useState } from 'react'
 import type { LodTier } from '../../data/types/timeline'
 import { LOD_LABELS } from '../../state/lod/tiers'
+import { TIER_FILTER_OPTIONS, type TierFilterState } from '../../state/tierFilters'
 import type { TierExpansionMode } from '../../state/tierExpansion'
-import { TIER_LABEL_TOOLTIP } from '../../state/tierExpansion'
+import { TIER_LABEL_WIDTH_COLLAPSED, TIER_LABEL_WIDTH_EXPANDED } from '../../state/tierSidebar'
 import type { TierBandLayout } from '../canvas/tierLayout'
-import { TIER_LABEL_WIDTH } from '../canvas/tierLayout'
+import { TierFilterMenu } from './TierFilterMenu'
 
 const TIER_ACCENT_CLASS: Record<LodTier, string> = {
   tier_5_human: 'tier-label-btn--human',
@@ -14,39 +16,187 @@ const TIER_ACCENT_CLASS: Record<LodTier, string> = {
   tier_1_galactic: 'tier-label-btn--galactic',
 }
 
+const TIER_SHORT: Record<LodTier, string> = {
+  tier_5_human: 'H',
+  tier_6_science: 'S',
+  tier_4_cultural: 'A',
+  tier_3_era: 'E',
+  tier_2_geologic: 'G',
+  tier_1_galactic: '★',
+}
+
 function expansionGlyph(mode: TierExpansionMode): string {
-  if (mode === 'collapsed') return '▸'
-  if (mode === 'compact') return '▾'
-  return '▾+'
+  return mode === 'collapsed' ? '▸' : '▾'
 }
 
 export interface TierLabelColumnProps {
   bands: TierBandLayout[]
+  sidebarCollapsed: boolean
+  filters: TierFilterState
+  onToggleSidebar: () => void
   onCycleTier: (tier: LodTier) => void
+  onToggleFilter: (tier: LodTier, filterId: string) => void
+  onResetTierFilters: (tier: LodTier) => void
 }
 
-export function TierLabelColumn({ bands, onCycleTier }: TierLabelColumnProps) {
+export function TierLabelColumn({
+  bands,
+  sidebarCollapsed,
+  filters,
+  onToggleSidebar,
+  onCycleTier,
+  onToggleFilter,
+  onResetTierFilters,
+}: TierLabelColumnProps) {
+  const [filterMenu, setFilterMenu] = useState<{
+    tier: LodTier
+    anchorRect: DOMRect
+  } | null>(null)
+  const width = sidebarCollapsed ? TIER_LABEL_WIDTH_COLLAPSED : TIER_LABEL_WIDTH_EXPANDED
+
   return (
-    <div className="tier-label-column" style={{ width: TIER_LABEL_WIDTH }}>
-      {bands.map((band) => (
-        <button
-          key={band.tier}
-          type="button"
-          className={`tier-label-btn ${TIER_ACCENT_CLASS[band.tier]} tier-label-btn--${band.expansion}`}
-          style={{ top: band.yTop, height: band.height }}
-          title={TIER_LABEL_TOOLTIP}
-          aria-expanded={band.expansion !== 'collapsed'}
+    <div className="tier-label-column-wrap" style={{ width }}>
+      <div
+        className={`tier-label-column${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}
+        style={{ minHeight: '100%' }}
+      >
+        {bands.map((band) => {
+        const hasFilters = Boolean(TIER_FILTER_OPTIONS[band.tier]?.length)
+        return (
+          <TierLabelRow
+            key={band.tier}
+            band={band}
+            sidebarCollapsed={sidebarCollapsed}
+            hasFilters={hasFilters}
+            filterOpen={filterMenu?.tier === band.tier}
+            onCycleTier={onCycleTier}
+            onToggleFilterMenu={(rect) => {
+              if (filterMenu?.tier === band.tier) setFilterMenu(null)
+              else setFilterMenu({ tier: band.tier, anchorRect: rect })
+            }}
+          />
+        )
+        })}
+
+        {filterMenu ? (
+          <TierFilterMenu
+            tier={filterMenu.tier}
+            filters={filters}
+            anchorRect={filterMenu.anchorRect}
+            onToggle={onToggleFilter}
+            onReset={onResetTierFilters}
+            onClose={() => setFilterMenu(null)}
+          />
+        ) : null}
+      </div>
+      <button
+        type="button"
+        className="tier-sidebar-toggle"
+        onClick={(e) => {
+          e.stopPropagation()
+          onToggleSidebar()
+          setFilterMenu(null)
+        }}
+        title={sidebarCollapsed ? 'Expand tier sidebar' : 'Minimize tier sidebar'}
+        aria-label={sidebarCollapsed ? 'Expand tier sidebar' : 'Minimize tier sidebar'}
+        aria-expanded={!sidebarCollapsed}
+      >
+        <LayersIcon collapsed={sidebarCollapsed} />
+      </button>
+    </div>
+  )
+}
+
+function LayersIcon({ collapsed }: { collapsed: boolean }) {
+  return (
+    <svg
+      className="tier-sidebar-toggle-icon"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M12 3L3 8l9 5 9-5-9-5z" />
+      <path d={collapsed ? 'M3 14l9 5 9-5' : 'M3 12l9 5 9-5'} />
+      {!collapsed ? <path d="M3 16l9 5 9-5" /> : null}
+    </svg>
+  )
+}
+
+function TierLabelRow({
+  band,
+  sidebarCollapsed,
+  hasFilters,
+  filterOpen,
+  onCycleTier,
+  onToggleFilterMenu,
+}: {
+  band: TierBandLayout
+  sidebarCollapsed: boolean
+  hasFilters: boolean
+  filterOpen: boolean
+  onCycleTier: (tier: LodTier) => void
+  onToggleFilterMenu: (rect: DOMRect) => void
+}) {
+  const btnRef = useRef<HTMLButtonElement>(null)
+
+  return (
+    <div
+      className="tier-label-row"
+      style={{ top: band.yTop, height: band.height }}
+    >
+      <button
+        ref={btnRef}
+        type="button"
+        className={`tier-label-btn ${TIER_ACCENT_CLASS[band.tier]} tier-label-btn--${band.expansion}${filterOpen ? ' is-filter-open' : ''}`}
+        title={
+          hasFilters && !sidebarCollapsed
+            ? 'Click to choose which segments appear · click ▾ to collapse row'
+            : 'Click to collapse or expand this row'
+        }
+        aria-expanded={band.expansion !== 'collapsed'}
+        onClick={(e) => {
+          e.stopPropagation()
+          if (sidebarCollapsed || !hasFilters) {
+            onCycleTier(band.tier)
+            return
+          }
+          const rect = btnRef.current?.getBoundingClientRect()
+          if (rect) onToggleFilterMenu(rect)
+        }}
+      >
+        <span
+          className="tier-label-glyph"
+          role="button"
+          tabIndex={0}
+          aria-label={band.expansion === 'collapsed' ? 'Expand row' : 'Collapse row'}
           onClick={(e) => {
             e.stopPropagation()
             onCycleTier(band.tier)
           }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              e.stopPropagation()
+              onCycleTier(band.tier)
+            }
+          }}
         >
-          <span className="tier-label-glyph" aria-hidden>
-            {expansionGlyph(band.expansion)}
+          {expansionGlyph(band.expansion)}
+        </span>
+        {sidebarCollapsed ? (
+          <span className="tier-label-short" aria-hidden>
+            {TIER_SHORT[band.tier]}
           </span>
+        ) : (
           <span className="tier-label-text">{LOD_LABELS[band.tier]}</span>
-        </button>
-      ))}
+        )}
+      </button>
     </div>
   )
 }

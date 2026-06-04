@@ -45,6 +45,8 @@ export function getCanvasTheme(): CanvasTheme {
 export interface CanvasPalette {
   gridMinor: string
   gridAxis: string
+  gridOrigin: string
+  gridNow: string
   tick: string
   segmentLabel: string
   sat: number
@@ -57,6 +59,8 @@ export function canvasPalette(theme: CanvasTheme): CanvasPalette {
     return {
       gridMinor: 'rgba(255,255,255,0.06)',
       gridAxis: 'rgba(255,255,255,0.14)',
+      gridOrigin: 'rgba(255,255,255,0.42)',
+      gridNow: 'rgba(255, 140, 110, 0.9)',
       tick: 'rgba(255,255,255,0.45)',
       segmentLabel: 'rgba(250,250,250,0.96)',
       sat: 48,
@@ -67,6 +71,8 @@ export function canvasPalette(theme: CanvasTheme): CanvasPalette {
   return {
     gridMinor: 'rgba(0,0,0,0.06)',
     gridAxis: 'rgba(0,0,0,0.12)',
+    gridOrigin: 'rgba(0, 0, 0, 0.32)',
+    gridNow: 'rgba(200, 55, 45, 0.82)',
     tick: 'rgba(0,0,0,0.5)',
     segmentLabel: 'rgba(9,9,11,0.92)',
     sat: 42,

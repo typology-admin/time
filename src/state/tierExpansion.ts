@@ -3,11 +3,8 @@ import { DISPLAY_TIERS_TOP_TO_BOTTOM } from './lod/displayTiers'
 
 export type TierExpansionMode = 'collapsed' | 'compact' | 'expanded'
 
-const CYCLE: TierExpansionMode[] = ['collapsed', 'compact', 'expanded']
-
 export function cycleTierExpansion(mode: TierExpansionMode): TierExpansionMode {
-  const i = CYCLE.indexOf(mode)
-  return CYCLE[(i + 1) % CYCLE.length]
+  return mode === 'collapsed' ? 'compact' : 'collapsed'
 }
 
 export function defaultTierExpansion(): Record<LodTier, TierExpansionMode> {
@@ -19,4 +16,4 @@ export function defaultTierExpansion(): Record<LodTier, TierExpansionMode> {
 }
 
 export const TIER_LABEL_TOOLTIP =
-  'Click a row label (left) to step: collapsed → compact sub-rows → expanded (taller band)'
+  'Click to collapse or expand this row'
