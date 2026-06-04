@@ -5,12 +5,20 @@ function subscribe() {
   return () => {}
 }
 
-export function VersionBadge() {
+export interface VersionBadgeProps {
+  /** When true, renders inline in the header instead of a fixed footer chip. */
+  inline?: boolean
+}
+
+export function VersionBadge({ inline = false }: VersionBadgeProps) {
   const label = useSyncExternalStore(subscribe, getBuildVersion, () => 'dev')
 
   return (
-    <footer className="timeline-version" aria-label={`Build ${label}`}>
+    <span
+      className={inline ? 'timeline-version timeline-version--inline' : 'timeline-version'}
+      aria-label={`Build ${label}`}
+    >
       {label}
-    </footer>
+    </span>
   )
 }

@@ -7,6 +7,8 @@ import type { TierFilterState } from '../../state/tierFilters'
 import type { TierExpansionMode } from '../../state/tierExpansion'
 import { tierLabelWidth } from '../../state/tierSidebar'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
+import { SegmentThumbnails } from '../components/SegmentThumbnails'
+import { segmentParentId } from '../../data/segmentDetails'
 import { TierLabelColumn } from '../components/TierLabelColumn'
 import { TimelineAxisBar } from './TimelineAxisBar'
 import { drawTimelineGrid, drawTimelineNodes } from './drawGrid'
@@ -38,6 +40,7 @@ export interface TimelineCanvasProps {
   timeWindow: TimeWindow | null
   onSelectSegment: (node: TimelineNode | null) => void
   onExpandSegment: (node: TimelineNode) => void
+  onOpenSegmentArticle: (node: TimelineNode) => void
 }
 
 export function TimelineCanvas({
@@ -61,6 +64,7 @@ export function TimelineCanvas({
   timeWindow,
   onSelectSegment,
   onExpandSegment,
+  onOpenSegmentArticle,
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -182,6 +186,11 @@ export function TimelineCanvas({
       if (!node) return false
       lastExpandAtRef.current = now
       clearPendingSelect()
+      const parentKey = segmentParentId(node)
+      if (expandedNodeId && expandedNodeId === parentKey) {
+        onOpenSegmentArticle(node)
+        return true
+      }
       onExpandSegment(node)
       return true
     }
@@ -312,6 +321,8 @@ export function TimelineCanvas({
     onZoomAt,
     onSelectSegment,
     onExpandSegment,
+    onOpenSegmentArticle,
+    expandedNodeId,
     hostSize.width,
     layout,
     viewport,
@@ -331,7 +342,7 @@ export function TimelineCanvas({
             height: contentHeight,
             minHeight: hasSegments ? '100%' : undefined,
           }}
-          title="Drag to pan · click a segment to highlight · double-click to expand details"
+          title="Drag to pan · click to select · double-click to expand · double-click again for Wikipedia"
         >
           <canvas ref={canvasRef} aria-label="Timeline visualization" />
           <TierLabelColumn
@@ -350,6 +361,15 @@ export function TimelineCanvas({
             plotWidth={hostSize.width}
             tierLabelWidth={labelWidth}
             selectedNodeId={selectedNodeId}
+          />
+          <SegmentThumbnails
+            layout={layout}
+            viewport={viewport}
+            scaleMode={scaleMode}
+            plotWidth={hostSize.width}
+            expandedNodeId={expandedNodeId}
+            expandedDetails={expandedDetails}
+            nodes={nodes}
           />
           {emptyHint ? <p className="timeline-empty">{emptyHint}</p> : null}
         </div>

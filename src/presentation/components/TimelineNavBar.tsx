@@ -3,6 +3,8 @@ import { TimeWindowControls } from './TimeWindowControls'
 
 export interface TimelineNavBarProps {
   hideTitle?: boolean
+  timeWindowOpen?: boolean
+  onToggleTimeWindow?: () => void
   timeWindow?: TimeWindow | null
   viewportMin?: number
   viewportMax?: number
@@ -16,10 +18,12 @@ export interface TimelineNavBarProps {
 }
 
 export const TIP_PAN_ZOOM =
-  'Drag to pan · scroll to zoom between scales · double-tap a segment to zoom in'
+  'Drag to pan · scroll to zoom · double-click a segment to expand · double-click again for Wikipedia'
 
 export function TimelineNavBar({
   hideTitle = false,
+  timeWindowOpen = false,
+  onToggleTimeWindow,
   timeWindow = null,
   viewportMin = 0,
   viewportMax = 2026,
@@ -34,7 +38,7 @@ export function TimelineNavBar({
   return (
     <nav className="timeline-nav" aria-label="Timeline navigation">
       {hideTitle ? null : <p className="timeline-nav-title">Navigate time</p>}
-      {onApplyTimeWindow && onClearTimeWindow ? (
+      {timeWindowOpen && onApplyTimeWindow && onClearTimeWindow ? (
         <TimeWindowControls
           timeWindow={timeWindow}
           viewportMin={viewportMin}
@@ -42,6 +46,17 @@ export function TimelineNavBar({
           onApply={onApplyTimeWindow}
           onClear={onClearTimeWindow}
         />
+      ) : null}
+      {onToggleTimeWindow ? (
+        <button
+          type="button"
+          className={`timeline-nav-btn timeline-nav-btn--window${timeWindowOpen ? ' is-active' : ''}${timeWindow ? ' has-value' : ''}`}
+          onClick={onToggleTimeWindow}
+          title="Highlight a year range on the timeline"
+          aria-expanded={timeWindowOpen}
+        >
+          Time window
+        </button>
       ) : null}
       <div className="timeline-nav-actions">
         <button

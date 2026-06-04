@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { fetchWikipediaArticleUrl } from '../../data/fetchWikidataMedia'
 import { segmentParentId } from '../../data/segmentDetails'
 import { useSegmentDetails } from '../../state/hooks/useSegmentDetails'
 import { useTimelineData } from '../../state/hooks/useTimelineData'
@@ -11,6 +12,7 @@ import { useTheme } from '../../state/hooks/useTheme'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode } from '../../data/types/timeline'
 import { TimelineCanvas } from '../canvas/TimelineCanvas'
+import { TimelineAboutModal } from './TimelineAboutModal'
 import { TimelineNavDock } from './TimelineNavDock'
 import { ThemeToggle } from './ThemeToggle'
 import { VersionBadge } from './VersionBadge'
@@ -37,6 +39,7 @@ export function TimelineShell() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null)
   const [timeWindow, setTimeWindow] = useState<TimeWindow | null>(null)
+  const [aboutOpen, setAboutOpen] = useState(false)
 
   const applyTimeWindow = useCallback((window: TimeWindow) => {
     setTimeWindow(window)
@@ -70,15 +73,24 @@ export function TimelineShell() {
       const parentNode = resolveParent(node, nodes)
       setSelectedNodeId(node.metadata?.isDetail ? parentKey : node.id)
 
-      if (expandedNodeId === parentKey) {
-        setExpandedNodeId(null)
-        return
-      }
-
       setExpandedNodeId(parentKey)
       void ensureDetails(parentNode)
     },
-    [nodes, expandedNodeId, ensureDetails, resolveParent],
+    [nodes, ensureDetails, resolveParent],
+  )
+
+  const handleOpenSegmentArticle = useCallback(
+    (node: TimelineNode) => {
+      const parentKey = segmentParentId(node)
+      const parentNode = resolveParent(node, nodes)
+      if (expandedNodeId !== parentKey) return
+      const qid = parentNode.wikidata_id
+      if (!qid || !/^Q\d/i.test(qid)) return
+      void fetchWikipediaArticleUrl(qid).then((url) => {
+        if (url) window.open(url, '_blank', 'noopener,noreferrer')
+      })
+    },
+    [nodes, expandedNodeId, resolveParent],
   )
 
   const statusSuffix = loading
@@ -100,7 +112,15 @@ export function TimelineShell() {
         <div className="timeline-chrome-top">
           <h1 className="timeline-title">time</h1>
           <div className="timeline-chrome-actions">
+            <button
+              type="button"
+              className="timeline-chrome-btn"
+              onClick={() => setAboutOpen(true)}
+            >
+              About
+            </button>
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
+            <VersionBadge inline />
           </div>
         </div>
       </header>
@@ -126,8 +146,10 @@ export function TimelineShell() {
           onZoomAt={zoomAtPointer}
           onSelectSegment={handleSelectSegment}
           onExpandSegment={handleExpandSegment}
+          onOpenSegmentArticle={handleOpenSegmentArticle}
         />
       </div>
+      <TimelineAboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <TimelineNavDock
         nodes={rawNodes}
         zoom={zoom}
@@ -147,7 +169,6 @@ export function TimelineShell() {
         onApplyTimeWindow={applyTimeWindow}
         onClearTimeWindow={clearTimeWindow}
       />
-      <VersionBadge />
     </div>
   )
 }

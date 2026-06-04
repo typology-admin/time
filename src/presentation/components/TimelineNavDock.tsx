@@ -39,6 +39,7 @@ export function TimelineNavDock({
 }: TimelineNavDockProps) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [timeWindowOpen, setTimeWindowOpen] = useState(false)
   const searchWrapRef = useRef<HTMLDivElement>(null)
 
   const expand = useCallback(() => {
@@ -53,6 +54,7 @@ export function TimelineNavDock({
   const collapse = useCallback(() => {
     setCollapsed(true)
     setSearchOpen(false)
+    setTimeWindowOpen(false)
     try {
       localStorage.setItem(STORAGE_KEY, '1')
     } catch {
@@ -63,11 +65,20 @@ export function TimelineNavDock({
   const toggleSearch = useCallback(() => {
     setSearchOpen((open) => {
       const next = !open
+      if (next) setTimeWindowOpen(false)
       if (next) {
         window.setTimeout(() => {
           searchWrapRef.current?.querySelector<HTMLInputElement>('input')?.focus()
         }, 0)
       }
+      return next
+    })
+  }, [])
+
+  const toggleTimeWindow = useCallback(() => {
+    setTimeWindowOpen((open) => {
+      const next = !open
+      if (next) setSearchOpen(false)
       return next
     })
   }, [])
@@ -131,6 +142,8 @@ export function TimelineNavDock({
           <TimelineNavBar
             {...navProps}
             hideTitle
+            timeWindowOpen={timeWindowOpen}
+            onToggleTimeWindow={toggleTimeWindow}
             timeWindow={timeWindow}
             viewportMin={zoom.viewport.timeMin}
             viewportMax={zoom.viewport.timeMax}
