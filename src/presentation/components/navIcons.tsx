@@ -1,10 +1,11 @@
 /** Inline SVG icons for nav / timeframe controls (16×16). */
 
+/** Personal timeframe (clock). */
 export function IconTimeframe() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M4 8h16M4 16h10" strokeLinecap="round" />
-      <path d="M6 8V6a2 2 0 0 1 2-2h2M18 16v2a2 2 0 0 1-2 2h-2" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
