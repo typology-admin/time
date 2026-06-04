@@ -9,6 +9,7 @@ import { TierFilterMenu } from './TierFilterMenu'
 
 const TIER_ACCENT_CLASS: Record<LodTier, string> = {
   tier_5_human: 'tier-label-btn--human',
+  tier_7_economy: 'tier-label-btn--economy',
   tier_6_science: 'tier-label-btn--science',
   tier_4_cultural: 'tier-label-btn--cultural',
   tier_3_era: 'tier-label-btn--era',
@@ -18,6 +19,7 @@ const TIER_ACCENT_CLASS: Record<LodTier, string> = {
 
 const TIER_SHORT: Record<LodTier, string> = {
   tier_5_human: 'H',
+  tier_7_economy: '$',
   tier_6_science: 'S',
   tier_4_cultural: 'A',
   tier_3_era: 'E',

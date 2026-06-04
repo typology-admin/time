@@ -40,7 +40,10 @@ export interface TimelineCanvasProps {
   timeWindow: TimeWindow | null
   onSelectSegment: (node: TimelineNode | null) => void
   onExpandSegment: (node: TimelineNode) => void
-  onOpenSegmentArticle: (node: TimelineNode) => void
+  onRequestWikipediaLink: (node: TimelineNode) => void
+  wikipediaOfferParentId: string | null
+  wikipediaUrl: string | null
+  onDismissWikipediaOffer: () => void
 }
 
 export function TimelineCanvas({
@@ -64,7 +67,10 @@ export function TimelineCanvas({
   timeWindow,
   onSelectSegment,
   onExpandSegment,
-  onOpenSegmentArticle,
+  onRequestWikipediaLink,
+  wikipediaOfferParentId,
+  wikipediaUrl,
+  onDismissWikipediaOffer,
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -188,7 +194,7 @@ export function TimelineCanvas({
       clearPendingSelect()
       const parentKey = segmentParentId(node)
       if (expandedNodeId && expandedNodeId === parentKey) {
-        onOpenSegmentArticle(node)
+        onRequestWikipediaLink(node)
         return true
       }
       onExpandSegment(node)
@@ -321,7 +327,7 @@ export function TimelineCanvas({
     onZoomAt,
     onSelectSegment,
     onExpandSegment,
-    onOpenSegmentArticle,
+    onRequestWikipediaLink,
     expandedNodeId,
     hostSize.width,
     layout,
@@ -342,7 +348,7 @@ export function TimelineCanvas({
             height: contentHeight,
             minHeight: hasSegments ? '100%' : undefined,
           }}
-          title="Drag to pan · click to select · double-click to expand · double-click again for Wikipedia"
+          title="Drag to pan · click to select · double-click to expand · double-click again for Wikipedia link"
         >
           <canvas ref={canvasRef} aria-label="Timeline visualization" />
           <TierLabelColumn
@@ -361,14 +367,18 @@ export function TimelineCanvas({
             plotWidth={hostSize.width}
             tierLabelWidth={labelWidth}
             selectedNodeId={selectedNodeId}
+            expandedNodeId={expandedNodeId}
+            wikipediaOfferParentId={wikipediaOfferParentId}
+            wikipediaUrl={wikipediaUrl}
+            onDismissWikipediaOffer={onDismissWikipediaOffer}
           />
           <SegmentThumbnails
             layout={layout}
             viewport={viewport}
             scaleMode={scaleMode}
             plotWidth={hostSize.width}
+            tierLabelWidth={labelWidth}
             expandedNodeId={expandedNodeId}
-            expandedDetails={expandedDetails}
             nodes={nodes}
           />
           {emptyHint ? <p className="timeline-empty">{emptyHint}</p> : null}

@@ -21,7 +21,6 @@ const PROPERTY_SPECS: PropertySpec[] = [
   { pid: 'P40', kind: 'family', title: (l) => `Child: ${l}`, mode: 'entity' },
   { pid: 'P800', kind: 'work', title: (l) => l, mode: 'entity' },
   { pid: 'P39', kind: 'event', title: (l) => l, mode: 'entity-range' },
-  { pid: 'P793', kind: 'event', title: (l) => l, mode: 'entity-range' },
   { pid: 'P112', kind: 'event', title: (l) => `Founded by ${l}`, mode: 'entity' },
   { pid: 'P571', kind: 'event', title: () => 'Inception', mode: 'time' },
   { pid: 'P576', kind: 'event', title: () => 'Dissolved', mode: 'time' },
@@ -63,6 +62,49 @@ function qualifierYear(claim: WikidataClaim, pid: string): number | null {
   const qual = claim.qualifiers?.[pid]?.[0]
   if (!qual?.datavalue || qual.datavalue.type !== 'time') return null
   return parseWikidataYear(String(qual.datavalue.value?.time ?? ''))
+}
+
+/** Prefer publication / inception dates from the related item (e.g. a product). */
+const RELATED_ENTITY_DATE_PIDS = ['P577', 'P571', 'P580', 'P585', 'P582'] as const
+
+function yearsFromRelatedEntity(entity: WikidataEntity | undefined): {
+  start: number
+  end: number
+} | null {
+  if (!entity?.claims) return null
+  const years: number[] = []
+  for (const pid of RELATED_ENTITY_DATE_PIDS) {
+    for (const claim of entity.claims[pid] ?? []) {
+      const snak = claim.mainsnak
+      if (snak?.snaktype !== 'value' || snak.datavalue?.type !== 'time') continue
+      const y = parseWikidataYear(String(snak.datavalue.value?.time ?? ''))
+      if (y != null) years.push(y)
+    }
+  }
+  if (years.length === 0) return null
+  return { start: Math.min(...years), end: Math.max(...years) }
+}
+
+function resolveEntityClaimYears(
+  claim: WikidataClaim,
+  relatedEntity: WikidataEntity | undefined,
+): { start: number; end: number } | null {
+  const qualStart = qualifierYear(claim, 'P580') ?? qualifierYear(claim, 'P585')
+  const qualEnd = qualifierYear(claim, 'P582')
+  if (qualStart != null) {
+    return { start: qualStart, end: qualEnd ?? qualStart }
+  }
+  return yearsFromRelatedEntity(relatedEntity)
+}
+
+function spanOverlapsParent(
+  start: number,
+  end: number,
+  parentStart: number,
+  parentEnd: number,
+): boolean {
+  const margin = Math.max(2, (parentEnd - parentStart) * 0.02)
+  return end >= parentStart - margin && start <= parentEnd + margin
 }
 
 async function wikidataGetEntities(ids: string[]): Promise<Record<string, WikidataEntity>> {
@@ -108,13 +150,9 @@ export async function fetchWikidataSegmentDetails(
   const entity = entities[qid]
   if (!entity?.claims) return []
 
-  const pending: Array<{
-    spec: PropertySpec
-    entityQid?: string
-    time_start: number
-    time_end: number
-  }> = []
-  const pendingEntityIds = new Set<string>()
+  const pendingTime: Array<{ spec: PropertySpec; time_start: number; time_end: number }> = []
+  const pendingEntities: Array<{ spec: PropertySpec; entityQid: string; claim: WikidataClaim }> =
+    []
 
   for (const spec of PROPERTY_SPECS) {
     const claims = entity.claims[spec.pid]
@@ -127,59 +165,54 @@ export async function fetchWikidataSegmentDetails(
       if (spec.mode === 'time' && snak.datavalue.type === 'time') {
         const year = parseWikidataYear(String(snak.datavalue.value?.time ?? ''))
         if (year == null || !inParentSpan(year, parent.time_start, parent.time_end)) continue
-        pending.push({ spec, time_start: year, time_end: year })
+        pendingTime.push({ spec, time_start: year, time_end: year })
         continue
       }
 
       if (spec.mode === 'entity' || spec.mode === 'entity-range') {
         const relatedQid = entityQidFromSnak(snak)
         if (!relatedQid) continue
-        pendingEntityIds.add(relatedQid)
-
-        const start =
-          qualifierYear(claim, 'P580') ??
-          qualifierYear(claim, 'P585') ??
-          parent.time_start
-        const end = qualifierYear(claim, 'P582') ?? start
-
-        pending.push({
-          spec,
-          entityQid: relatedQid,
-          time_start: start,
-          time_end: end,
-        })
+        pendingEntities.push({ spec, entityQid: relatedQid, claim })
       }
     }
   }
 
-  const related = await wikidataGetEntities([...pendingEntityIds])
+  const related = await wikidataGetEntities([...new Set(pendingEntities.map((p) => p.entityQid))])
   const labels = { ...entities, ...related }
 
   const events: SegmentDetailEvent[] = []
   const seen = new Set<string>()
 
-  for (const item of pending) {
-    const [time_start, time_end] = clampRange(
-      item.time_start,
-      item.time_end,
-      parent.time_start,
-      parent.time_end,
-    )
-    const title = item.entityQid
-      ? item.spec.title(labelFor(labels, item.entityQid))
-      : item.spec.title('')
-
-    const key = `${title}|${time_start}|${time_end}`
-    if (seen.has(key)) continue
+  const pushEvent = (
+    spec: PropertySpec,
+    title: string,
+    time_start: number,
+    time_end: number,
+    idSuffix: string,
+  ) => {
+    if (!spanOverlapsParent(time_start, time_end, parent.time_start, parent.time_end)) return
+    const [s, e] = clampRange(time_start, time_end, parent.time_start, parent.time_end)
+    const key = `${title}|${s}|${e}`
+    if (seen.has(key)) return
     seen.add(key)
-
     events.push({
-      id: `wd-${item.spec.pid}-${item.entityQid ?? time_start}`,
+      id: `wd-${spec.pid}-${idSuffix}-${s}`,
       title,
-      time_start,
-      time_end,
-      kind: item.spec.kind,
+      time_start: s,
+      time_end: e,
+      kind: spec.kind,
     })
+  }
+
+  for (const item of pendingTime) {
+    pushEvent(item.spec, item.spec.title(''), item.time_start, item.time_end, String(item.time_start))
+  }
+
+  for (const item of pendingEntities) {
+    const resolved = resolveEntityClaimYears(item.claim, related[item.entityQid])
+    if (!resolved) continue
+    const title = item.spec.title(labelFor(labels, item.entityQid))
+    pushEvent(item.spec, title, resolved.start, resolved.end, item.entityQid)
   }
 
   return events.sort((a, b) => a.time_start - b.time_start).slice(0, 24)

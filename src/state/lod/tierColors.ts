@@ -5,18 +5,34 @@ export interface TierColorRange {
   hueMax: number
 }
 
-/** Distinct hue band per LOD row (human = cool blue, galactic = violet). */
+/**
+ * Distinct hue bands per LOD row (reference palette: sky, lime, violet, pink, yellow, green).
+ * Galactic = violet; cultural = coral/pink — intentionally far apart.
+ */
 export const TIER_COLOR_RANGES: Record<LodTier, TierColorRange> = {
-  tier_5_human: { hueMin: 198, hueMax: 228 },
-  tier_6_science: { hueMin: 168, hueMax: 188 },
-  tier_4_cultural: { hueMin: 268, hueMax: 298 },
-  tier_3_era: { hueMin: 28, hueMax: 48 },
-  tier_2_geologic: { hueMin: 128, hueMax: 158 },
-  tier_1_galactic: { hueMin: 278, hueMax: 308 },
+  tier_5_human: { hueMin: 192, hueMax: 208 },
+  tier_7_economy: { hueMin: 22, hueMax: 38 },
+  tier_6_science: { hueMin: 98, hueMax: 128 },
+  tier_4_cultural: { hueMin: 2, hueMax: 22 },
+  tier_3_era: { hueMin: 32, hueMax: 52 },
+  tier_2_geologic: { hueMin: 132, hueMax: 158 },
+  tier_1_galactic: { hueMin: 262, hueMax: 282 },
+}
+
+/** Row band / sidebar accent anchor per tier. */
+export const TIER_ANCHOR_HUE: Record<LodTier, number> = {
+  tier_1_galactic: 272,
+  tier_2_geologic: 145,
+  tier_3_era: 42,
+  tier_4_cultural: 12,
+  tier_5_human: 200,
+  tier_7_economy: 30,
+  tier_6_science: 108,
 }
 
 export const TIER_BAND_TINT: Record<LodTier, string> = {
   tier_5_human: 'var(--tier-5-tint)',
+  tier_7_economy: 'var(--tier-7-tint)',
   tier_6_science: 'var(--tier-6-tint)',
   tier_4_cultural: 'var(--tier-4-tint)',
   tier_3_era: 'var(--tier-3-tint)',
@@ -49,7 +65,9 @@ export interface CanvasPalette {
   gridNow: string
   tick: string
   segmentLabel: string
+  /** Segment fill saturation (%). */
   sat: number
+  /** Segment fill lightness (%). */
   light: number
   strokeLight: number
 }
@@ -63,9 +81,9 @@ export function canvasPalette(theme: CanvasTheme): CanvasPalette {
       gridNow: 'rgba(255, 140, 110, 0.9)',
       tick: 'rgba(255,255,255,0.45)',
       segmentLabel: 'rgba(250,250,250,0.96)',
-      sat: 48,
-      light: 62,
-      strokeLight: 55,
+      sat: 62,
+      light: 58,
+      strokeLight: 62,
     }
   }
   return {
@@ -75,17 +93,18 @@ export function canvasPalette(theme: CanvasTheme): CanvasPalette {
     gridNow: 'rgba(200, 55, 45, 0.82)',
     tick: 'rgba(0,0,0,0.5)',
     segmentLabel: 'rgba(9,9,11,0.92)',
-    sat: 42,
-    light: 48,
-    strokeLight: 42,
+    sat: 58,
+    light: 74,
+    strokeLight: 48,
   }
 }
 
 export function tierBandFill(tier: LodTier, theme: CanvasTheme): string {
-  const alpha = theme === 'dark' ? 0.12 : 0.07
-  const mid = (TIER_COLOR_RANGES[tier].hueMin + TIER_COLOR_RANGES[tier].hueMax) / 2
-  const light = theme === 'dark' ? 18 : 94
-  return `hsla(${mid}, 55%, ${light}%, ${alpha})`
+  const hue = TIER_ANCHOR_HUE[tier]
+  if (theme === 'dark') {
+    return `hsla(${hue}, 52%, 28%, 0.22)`
+  }
+  return `hsla(${hue}, 55%, 88%, 0.35)`
 }
 
 export function segmentColor(
@@ -99,7 +118,7 @@ export function segmentColor(
   return `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`
 }
 
-/** Muted fill for timeline bars — visible hue, toned down for label contrast. */
+/** Vibrant pastel fills for timeline bars — readable dark labels on light theme. */
 export function segmentBarFill(
   tier: LodTier,
   category: string,
@@ -108,11 +127,11 @@ export function segmentBarFill(
 ): string {
   const hue = tierSegmentHue(tier, category)
   if (theme === 'dark') {
-    const alpha = options?.isDetail ? 0.8 : 0.88
-    return `hsla(${hue}, 36%, 52%, ${alpha})`
+    const alpha = options?.isDetail ? 0.82 : 0.9
+    return `hsla(${hue}, 58%, 48%, ${alpha})`
   }
-  const alpha = options?.isDetail ? 0.82 : 0.9
-  return `hsla(${hue}, 38%, 74%, ${alpha})`
+  const alpha = options?.isDetail ? 0.85 : 0.92
+  return `hsla(${hue}, 54%, 72%, ${alpha})`
 }
 
 export function segmentBarStroke(
@@ -122,14 +141,14 @@ export function segmentBarStroke(
   highlighted?: boolean,
 ): string {
   const hue = tierSegmentHue(tier, category)
-  const alpha = highlighted ? 0.95 : 0.5
+  const alpha = highlighted ? 0.95 : 0.55
   if (theme === 'dark') {
-    return `hsla(${hue}, 42%, 68%, ${alpha})`
+    return `hsla(${hue}, 62%, 62%, ${alpha})`
   }
-  return `hsla(${hue}, 44%, 42%, ${alpha})`
+  return `hsla(${hue}, 58%, 46%, ${alpha})`
 }
 
 export function segmentAccentCss(tier: LodTier, category: string): string {
   const hue = tierSegmentHue(tier, category)
-  return `hsl(${hue}, 42%, 48%)`
+  return `hsl(${hue}, 52%, 44%)`
 }

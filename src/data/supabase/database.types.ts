@@ -64,6 +64,7 @@ export type Database = {
         | 'tier_4_cultural'
         | 'tier_6_science'
         | 'tier_5_human'
+        | 'tier_7_economy'
       mesh_source: 'global' | 'personal'
     }
     CompositeTypes: Record<string, never>

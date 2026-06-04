@@ -43,11 +43,11 @@ export const GRANULARITY_CATALOG = [
   ['freud', 'person', 'Sigmund Freud', 1856, 1939, 'tier_5_human', 'person', 'Q9215', 'europe'],
   ['rosa-parks', 'person', 'Rosa Parks', 1913, 2005, 'tier_5_human', 'person', 'Q419', 'americas'],
   ['goodall', 'person', 'Jane Goodall', 1934, 2026, 'tier_5_human', 'person', 'Q184', 'global'],
-  // tier_5_human — events
-  ['waterloo-battle', 'event', 'Battle of Waterloo', 1815, 1815, 'tier_5_human', 'history', 'Q150684b', 'europe'],
-  ['d-day', 'event', 'D-Day landings', 1944, 1944, 'tier_5_human', 'history', 'Q130279', 'europe'],
-  ['cuban-missile', 'event', 'Cuban Missile Crisis', 1962, 1962, 'tier_5_human', 'history', 'Q12856', 'americas'],
-  ['arab-spring', 'event', 'Arab Spring', 2010, 2012, 'tier_5_human', 'history', 'Q337', 'africa'],
+  // tier_3_era — geopolitical events (moved from human lifespan row)
+  ['waterloo-battle', 'event', 'Battle of Waterloo', 1815, 1815, 'tier_3_era', 'geopolitics', 'Q150684b', 'europe'],
+  ['d-day', 'event', 'D-Day landings', 1944, 1944, 'tier_3_era', 'geopolitics', 'Q130279', 'europe'],
+  ['cuban-missile', 'event', 'Cuban Missile Crisis', 1962, 1962, 'tier_3_era', 'geopolitics', 'Q12856', 'americas'],
+  ['arab-spring', 'event', 'Arab Spring', 2010, 2012, 'tier_3_era', 'geopolitics', 'Q337', 'africa'],
   // tier_4_cultural
   ['impression-sunrise', 'event', 'Impression, Sunrise exhibited', 1872, 1872, 'tier_4_cultural', 'art', 'Q40415b', 'europe'],
   ['guernica', 'event', 'Guernica painted', 1937, 1937, 'tier_4_cultural', 'art', 'Q5593b', 'europe'],

@@ -40,6 +40,8 @@ export function TimelineShell() {
   const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null)
   const [timeWindow, setTimeWindow] = useState<TimeWindow | null>(null)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [wikipediaOfferParentId, setWikipediaOfferParentId] = useState<string | null>(null)
+  const [wikipediaUrl, setWikipediaUrl] = useState<string | null>(null)
 
   const applyTimeWindow = useCallback((window: TimeWindow) => {
     setTimeWindow(window)
@@ -56,12 +58,16 @@ export function TimelineShell() {
       if (!node) {
         setSelectedNodeId(null)
         setExpandedNodeId(null)
+        setWikipediaOfferParentId(null)
+        setWikipediaUrl(null)
         return
       }
       setSelectedNodeId(node.id)
       const parentKey = segmentParentId(node)
       if (expandedNodeId && expandedNodeId !== parentKey) {
         setExpandedNodeId(null)
+        setWikipediaOfferParentId(null)
+        setWikipediaUrl(null)
       }
     },
     [expandedNodeId],
@@ -73,25 +79,34 @@ export function TimelineShell() {
       const parentNode = resolveParent(node, nodes)
       setSelectedNodeId(node.metadata?.isDetail ? parentKey : node.id)
 
+      setWikipediaOfferParentId(null)
+      setWikipediaUrl(null)
       setExpandedNodeId(parentKey)
       void ensureDetails(parentNode)
     },
     [nodes, ensureDetails, resolveParent],
   )
 
-  const handleOpenSegmentArticle = useCallback(
+  const handleRequestWikipediaLink = useCallback(
     (node: TimelineNode) => {
       const parentKey = segmentParentId(node)
       const parentNode = resolveParent(node, nodes)
       if (expandedNodeId !== parentKey) return
       const qid = parentNode.wikidata_id
       if (!qid || !/^Q\d/i.test(qid)) return
+      setWikipediaOfferParentId(parentKey)
+      setWikipediaUrl(null)
       void fetchWikipediaArticleUrl(qid).then((url) => {
-        if (url) window.open(url, '_blank', 'noopener,noreferrer')
+        setWikipediaUrl(url)
       })
     },
     [nodes, expandedNodeId, resolveParent],
   )
+
+  const dismissWikipediaOffer = useCallback(() => {
+    setWikipediaOfferParentId(null)
+    setWikipediaUrl(null)
+  }, [])
 
   const statusSuffix = loading
     ? ' · loading'
@@ -146,7 +161,10 @@ export function TimelineShell() {
           onZoomAt={zoomAtPointer}
           onSelectSegment={handleSelectSegment}
           onExpandSegment={handleExpandSegment}
-          onOpenSegmentArticle={handleOpenSegmentArticle}
+          onRequestWikipediaLink={handleRequestWikipediaLink}
+          wikipediaOfferParentId={wikipediaOfferParentId}
+          wikipediaUrl={wikipediaUrl}
+          onDismissWikipediaOffer={dismissWikipediaOffer}
         />
       </div>
       <TimelineAboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />

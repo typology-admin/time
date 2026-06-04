@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+const WIKIPEDIA_DONATE_URL = 'https://donate.wikimedia.org/wiki/Special:LandingPage?uselang=en'
+
 export interface TimelineAboutModalProps {
   open: boolean
   onClose: () => void
@@ -44,21 +46,73 @@ export function TimelineAboutModal({ open, onClose }: TimelineAboutModalProps) {
           </button>
         </div>
         <div className="timeline-about-body">
-          <p>
-            Seamless zoom from deep (logarithmic) time to human (linear) history on{' '}
-            <a href="https://time.typology.network" target="_blank" rel="noopener noreferrer">
-              time.typology.network
-            </a>
-            .
+          <p className="timeline-about-lead">
+            <strong>time</strong> is an interactive timeline for typology — a single canvas that
+            moves from cosmic deep time to human lifespans without changing tools or context.
           </p>
-          <p>
-            Drag to pan, scroll to zoom between scales, and double-click a segment to expand
-            details. Double-click again on an expanded segment to open its Wikipedia article.
-          </p>
-          <p>
-            Data blends a global Wikidata mesh with demo catalog events. Five LOD tiers load
-            cumulatively as you zoom in.
-          </p>
+
+          <section className="timeline-about-section" aria-labelledby="about-use">
+            <h3 id="about-use" className="timeline-about-heading">
+              How to explore
+            </h3>
+            <p>
+              Drag to pan along the axis, scroll to zoom between scales, and use the tier sidebar
+              to focus rows (eras, culture, science, economy, and more). Double-click a segment to
+              expand details; use the Wikipedia link on an expanded segment when you want the full
+              article.
+            </p>
+          </section>
+
+          <section className="timeline-about-section" aria-labelledby="about-data">
+            <h3 id="about-data" className="timeline-about-heading">
+              Data &amp; sources
+            </h3>
+            <p>
+              Events combine a curated demo catalog with a global mesh backed by{' '}
+              <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">
+                Wikidata
+              </a>
+              . Summaries and media often trace to{' '}
+              <a href="https://www.wikipedia.org" target="_blank" rel="noopener noreferrer">
+                Wikipedia
+              </a>{' '}
+              — free knowledge maintained by volunteers worldwide.
+            </p>
+          </section>
+
+          <aside className="timeline-about-donate" aria-labelledby="about-wikipedia">
+            <h3 id="about-wikipedia" className="timeline-about-heading">
+              Support Wikipedia
+            </h3>
+            <p>
+              If this timeline sends you down worthwhile rabbit holes, consider supporting the
+              encyclopedia that makes much of it possible.
+            </p>
+            <p>
+              <a
+                href={WIKIPEDIA_DONATE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="timeline-about-donate-link"
+              >
+                Donate to the Wikimedia Foundation
+              </a>
+            </p>
+          </aside>
+
+          <section className="timeline-about-section" aria-labelledby="about-credits">
+            <h3 id="about-credits" className="timeline-about-heading">
+              Credits
+            </h3>
+            <p>
+              Concept and direction by{' '}
+              <strong>Christian Fiebig</strong> (ideator). Built for{' '}
+              <a href="https://time.typology.network" target="_blank" rel="noopener noreferrer">
+                time.typology.network
+              </a>
+              .
+            </p>
+          </section>
         </div>
       </div>
     </div>

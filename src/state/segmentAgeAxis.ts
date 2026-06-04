@@ -38,6 +38,37 @@ export function segmentAxisTicks(node: TimelineNode, maxTicks = 8): number[] {
   return computeTimeTicks(vp, 'linear', maxTicks)
 }
 
+export interface ExpandedGroupBounds {
+  parent: LaidOutNode
+  yTop: number
+  /** Bottom of detail sub-rows (before age axis). */
+  detailsBottom: number
+  /** Bottom including age axis strip. */
+  yBottom: number
+  x0: number
+  x1: number
+}
+
+export function expandedGroupBounds(
+  rows: LaidOutNode[],
+  expandedNodeId: string | null,
+  viewport: ViewportBounds,
+  plotWidth: number,
+  scaleMode: 'linear' | 'log',
+): ExpandedGroupBounds | null {
+  const group = expandedGroupBottom(rows, expandedNodeId)
+  if (!group) return null
+  const { x0, x1 } = segmentAxisXBounds(group.parent.node, viewport, plotWidth, scaleMode)
+  return {
+    parent: group.parent,
+    yTop: group.parent.y,
+    detailsBottom: group.bottom,
+    yBottom: group.bottom + SEGMENT_AXIS_GAP + SEGMENT_AXIS_HEIGHT,
+    x0: Math.min(x0, x1),
+    x1: Math.max(x0, x1),
+  }
+}
+
 export function expandedGroupBottom(
   rows: LaidOutNode[],
   expandedNodeId: string | null,

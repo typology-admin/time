@@ -6,6 +6,7 @@ export type LodTier =
   | 'tier_4_cultural'
   | 'tier_6_science'
   | 'tier_5_human'
+  | 'tier_7_economy'
 
 export type MeshSource = 'global' | 'personal'
 

@@ -42,12 +42,42 @@ export const TIER_FILTER_OPTIONS: Partial<Record<LodTier, TierFilterOption[]>> =
         { id: 'film', label: 'Film & TV' },
         { id: 'music', label: 'Music' },
         { id: 'literature', label: 'Literature & art' },
+        { id: 'design', label: 'Designers' },
       ],
     },
-    { id: 'history', label: 'Historical events' },
+    {
+      id: 'awards',
+      label: 'Award winners',
+      facets: [
+        { id: 'nobel', label: 'Nobel Prize' },
+        { id: 'pulitzer', label: 'Pulitzer & literature prizes' },
+        { id: 'oscars', label: 'Academy & major arts awards' },
+      ],
+    },
+    {
+      id: 'sports',
+      label: 'Sports figures',
+      facets: [
+        { id: 'football', label: 'Football / soccer' },
+        { id: 'basketball', label: 'Basketball' },
+        { id: 'boxing', label: 'Boxing' },
+        { id: 'chess', label: 'Chess' },
+        { id: 'tennis', label: 'Tennis & athletics' },
+      ],
+    },
+  ],
+  tier_7_economy: [
+    {
+      id: 'macro',
+      label: 'Economic eras',
+      facets: [{ id: 'era-naming', label: 'Named macro periods' }],
+    },
+    { id: 'crisis', label: 'Crises & financial shocks' },
+    { id: 'company', label: 'Companies & institutions' },
   ],
   tier_4_cultural: [
     { id: 'art', label: 'Art movements' },
+    { id: 'design', label: 'Design & graphic' },
     {
       id: 'music',
       label: 'Music',
@@ -156,6 +186,12 @@ export function nodeFacet(node: TimelineNode): string | null {
   return null
 }
 
+function nodeAward(node: TimelineNode): string | null {
+  const award = node.metadata?.award
+  if (typeof award === 'string' && award.length > 0) return award
+  return null
+}
+
 function tierFilterEnabled(state: TierFilterState, tier: LodTier, filterId: string): boolean {
   return state[tier]?.[filterId] !== false
 }
@@ -166,6 +202,16 @@ function categoryPasses(node: TimelineNode, state: TierFilterState, categoryId: 
   if (!tierFilterEnabled(state, tier, categoryId)) return false
   if (!facet) return true
   const facetKey = `${categoryId}:${facet}`
+  if (facetKey in (state[tier] ?? {})) return tierFilterEnabled(state, tier, facetKey)
+  return true
+}
+
+function awardPasses(node: TimelineNode, state: TierFilterState): boolean {
+  const tier = node.lod_tier
+  const award = nodeAward(node)
+  if (!award) return true
+  if (!tierFilterEnabled(state, tier, 'awards')) return false
+  const facetKey = `awards:${award}`
   if (facetKey in (state[tier] ?? {})) return tierFilterEnabled(state, tier, facetKey)
   return true
 }
@@ -182,6 +228,22 @@ export function nodePassesTierFilters(node: TimelineNode, state: TierFilterState
     if (hasRegion) return categoryPasses(node, state, 'region')
     if (cat === 'history') return categoryPasses(node, state, 'history')
     return true
+  }
+
+  if (node.lod_tier === 'tier_5_human') {
+    const award = nodeAward(node)
+    if (award && !awardPasses(node, state)) return false
+    if (cat === 'awards') return categoryPasses(node, state, 'awards')
+    if (cat === 'sports') return categoryPasses(node, state, 'sports')
+    if (cat === 'culture') {
+      const facet = nodeFacet(node)
+      if (facet === 'design') {
+        if (!tierFilterEnabled(state, node.lod_tier, 'culture')) return false
+        if ('culture:design' in (state[node.lod_tier] ?? {})) {
+          return tierFilterEnabled(state, node.lod_tier, 'culture:design')
+        }
+      }
+    }
   }
 
   const known = new Set(filterKeysForTier(node.lod_tier).map((k) => k.split(':')[0]))

@@ -18,7 +18,7 @@ export interface TimelineNavBarProps {
 }
 
 export const TIP_PAN_ZOOM =
-  'Drag to pan · scroll to zoom · double-click a segment to expand · double-click again for Wikipedia'
+  'Drag to pan · scroll to zoom · double-click a segment to expand · double-click again for a Wikipedia link'
 
 export function TimelineNavBar({
   hideTitle = false,
