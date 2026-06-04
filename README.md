@@ -7,7 +7,7 @@ Seamless zoom from deep (logarithmic) time to human (linear) history.
 
 ## Roadmap
 
-Milestone plan: [docs/ROADMAP.md](docs/ROADMAP.md) · Production env: [docs/DEPLOY.md](docs/DEPLOY.md)
+Milestone plan: [docs/ROADMAP.md](docs/ROADMAP.md) · Data at scale: [docs/DATA-AT-SCALE.md](docs/DATA-AT-SCALE.md) · Production env: [docs/DEPLOY.md](docs/DEPLOY.md)
 
 ## Architecture
 
@@ -35,7 +35,7 @@ Spatial queries use a generated `time_geom` LineString and GiST overlap via `fet
 
 ### LOD
 
-Five strict tiers at ingestion; the UI fetches cumulative tiers up to the current zoom band.
+Seven LOD tiers at ingestion; the UI fetches active tiers for the current viewport via PostGIS RPC.
 
 ## Setup
 

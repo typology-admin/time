@@ -71,7 +71,10 @@ Living plan for **time** (typology).
 
 **Goal:** Real content at scale (beyond demo seed).
 
-- [x] Expanded demo seed (~160 events, `npm run seed:generate`)
+**Agent / dev reference:** [DATA-AT-SCALE.md](./DATA-AT-SCALE.md)
+
+- [x] Expanded demo seed (`npm run seed:generate`, 600+ events)
+- [x] Ingest skeleton (`npm run ingest:wikidata -- --dry-run`)
 - [ ] Wikidata ingestion pipeline (entity → `timeline_nodes`, LOD assignment)
 - [ ] Ingestion validation for `time_start` / `time_end` / `lod_tier`
 - [ ] Category / entity-type lane grouping option

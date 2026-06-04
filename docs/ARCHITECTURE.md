@@ -1,6 +1,6 @@
 # Architecture · Phase 1–3
 
-See [ROADMAP.md](./ROADMAP.md) for milestones. Phase 3 adds `timeAxis` (signed log scale), pan/wheel navigation, and URL hash sync via `useTimelineNavigation`.
+See [ROADMAP.md](./ROADMAP.md) for milestones. Scaling data beyond the demo catalog: [DATA-AT-SCALE.md](./DATA-AT-SCALE.md). Phase 3 adds `timeAxis` (signed log scale), pan/wheel navigation, and URL hash sync via `useTimelineNavigation`.
 
 ## Layer separation
 
@@ -32,6 +32,6 @@ TimelineCanvas → drawGrid (time ticks) / drawTimelineNodes (lanes)
 
 ## LOD tiers
 
-1. Galactic · 2. Geologic · 3. Era · 4. Cultural · 5. Human
+Galactic · Geologic · Era · Cultural · Human · Economy · Science (`tier_1` … `tier_7` — see `src/state/lod/tiers.ts`).
 
 Assigned at ingestion; never inferred client-side except zoom→tier mapping for fetch.

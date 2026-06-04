@@ -1082,11 +1082,20 @@ body,
 }
 
 .timeline-about-panel {
+  --about-fade-h: 28px;
   width: min(94vw, 440px);
-  max-height: min(85vh, 560px);
+  height: fit-content;
+  max-height: calc(100dvh - var(--space-3) * 2);
   pointer-events: auto;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.timeline-about-panel--constrained .timeline-about-scroll--overflow {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(100dvh - var(--space-3) * 2 - 3.25rem);
 }
 
 .timeline-glass-panel-header {
@@ -1101,12 +1110,61 @@ body,
   margin: 0;
 }
 
+.timeline-about-scroll {
+  position: relative;
+}
+
+.timeline-about-scroll--overflow .timeline-about-body {
+  max-height: inherit;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.timeline-about-scroll--overflow .timeline-about-body::-webkit-scrollbar {
+  display: none;
+}
+
 .timeline-about-body {
   font-size: 13px;
   line-height: 1.55;
   color: var(--color-fg);
-  overflow-y: auto;
-  padding-right: 2px;
+}
+
+.timeline-about-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--about-fade-h);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.timeline-about-fade--top {
+  top: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--nav-modal-bg) 0%,
+    hsl(var(--background) / 0.72) 45%,
+    transparent 100%
+  );
+}
+
+.timeline-about-fade--bottom {
+  bottom: 0;
+  background: linear-gradient(
+    to top,
+    var(--nav-modal-bg) 0%,
+    hsl(var(--background) / 0.72) 45%,
+    transparent 100%
+  );
+}
+
+.timeline-about-scroll--fade-top .timeline-about-fade--top,
+.timeline-about-scroll--fade-bottom .timeline-about-fade--bottom {
+  opacity: 1;
 }
 
 .timeline-about-lead {
@@ -1116,6 +1174,10 @@ body,
 
 .timeline-about-section {
   margin-bottom: var(--space-3);
+}
+
+.timeline-about-body > :last-child {
+  margin-bottom: 0;
 }
 
 .timeline-about-heading {

@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "seed:generate": "node scripts/build-demo-catalog.mjs"
+    "seed:generate": "node scripts/build-demo-catalog.mjs",
+    "ingest:wikidata": "node scripts/wikidata-ingest.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.8",
