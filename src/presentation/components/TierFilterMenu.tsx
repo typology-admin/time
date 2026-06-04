@@ -47,17 +47,17 @@ export function TierFilterMenu({
   }, [anchorRect])
 
   useEffect(() => {
-    const onDoc = (e: MouseEvent) => {
+    const onDocPointer = (e: PointerEvent) => {
       if (panelRef.current?.contains(e.target as Node)) return
       onClose()
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    document.addEventListener('mousedown', onDoc)
+    document.addEventListener('pointerdown', onDocPointer)
     document.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('mousedown', onDoc)
+      document.removeEventListener('pointerdown', onDocPointer)
       document.removeEventListener('keydown', onKey)
     }
   }, [onClose])

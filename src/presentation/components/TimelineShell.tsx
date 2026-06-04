@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchWikipediaArticleUrl } from '../../data/fetchWikidataMedia'
 import { segmentParentId } from '../../data/segmentDetails'
 import { useSegmentDetails } from '../../state/hooks/useSegmentDetails'
@@ -8,7 +8,10 @@ import { useTierExpansion } from '../../state/hooks/useTierExpansion'
 import { useTierFilters } from '../../state/hooks/useTierFilters'
 import { useTierSidebar } from '../../state/hooks/useTierSidebar'
 import { filterTimelineNodes } from '../../state/tierFilters'
+import { usePersonalSegment } from '../../state/hooks/usePersonalSegment'
 import { useTheme } from '../../state/hooks/useTheme'
+import { buildAppShareUrl, serializeAppHash } from '../../state/viewportHash'
+import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode } from '../../data/types/timeline'
 import { TimelineCanvas } from '../canvas/TimelineCanvas'
@@ -16,6 +19,12 @@ import { TimelineAboutModal } from './TimelineAboutModal'
 import { TimelineNavDock } from './TimelineNavDock'
 import { ThemeToggle } from './ThemeToggle'
 import { VersionBadge } from './VersionBadge'
+import { WikipediaConfirmModal } from './WikipediaConfirmModal'
+
+interface WikipediaConfirmState {
+  title: string
+  qid: string
+}
 
 export function TimelineShell() {
   const { theme, toggleTheme } = useTheme()
@@ -24,6 +33,7 @@ export function TimelineShell() {
     setZoomLevel,
     panByPixels,
     zoomAtPointer,
+    pinchZoomAt,
     zoomToTimeRange,
     centerOnYear,
     jumpToNow,
@@ -39,9 +49,10 @@ export function TimelineShell() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null)
   const [timeWindow, setTimeWindow] = useState<TimeWindow | null>(null)
+  const { personalSegment, applyPersonalSegment, clearPersonalSegment } = usePersonalSegment()
   const [aboutOpen, setAboutOpen] = useState(false)
-  const [wikipediaOfferParentId, setWikipediaOfferParentId] = useState<string | null>(null)
-  const [wikipediaUrl, setWikipediaUrl] = useState<string | null>(null)
+  const [wikipediaConfirm, setWikipediaConfirm] = useState<WikipediaConfirmState | null>(null)
+  const [wikipediaOpening, setWikipediaOpening] = useState(false)
 
   const applyTimeWindow = useCallback((window: TimeWindow) => {
     setTimeWindow(window)
@@ -50,6 +61,38 @@ export function TimelineShell() {
   const clearTimeWindow = useCallback(() => {
     setTimeWindow(null)
   }, [])
+
+  const zoomToPersonalSegment = useCallback(
+    (segment: PersonalSegment) => {
+      const pad = Math.max(8, (segment.endYear - segment.birthYear) * 0.12)
+      zoomToTimeRange(segment.birthYear - pad, segment.endYear + pad)
+    },
+    [zoomToTimeRange],
+  )
+
+  const sharePersonalSegment = useCallback(
+    async (segment: PersonalSegment) => {
+      const url = buildAppShareUrl(zoom.level, zoom.viewport, segment)
+      try {
+        await navigator.clipboard.writeText(url)
+      } catch {
+        window.prompt('Copy this link:', url)
+      }
+    },
+    [zoom.level, zoom.viewport],
+  )
+
+  const hashReady = useRef(false)
+  useEffect(() => {
+    if (!hashReady.current) {
+      hashReady.current = true
+      return
+    }
+    const next = serializeAppHash(zoom.level, zoom.viewport, personalSegment)
+    if (window.location.hash !== next) {
+      window.history.replaceState(null, '', next)
+    }
+  }, [zoom.level, zoom.viewport, personalSegment])
   const { ensureDetails, detailsForParent, resolveParent, loadingParentId } = useSegmentDetails()
   const expandedDetails = detailsForParent(expandedNodeId)
 
@@ -58,16 +101,12 @@ export function TimelineShell() {
       if (!node) {
         setSelectedNodeId(null)
         setExpandedNodeId(null)
-        setWikipediaOfferParentId(null)
-        setWikipediaUrl(null)
         return
       }
       setSelectedNodeId(node.id)
       const parentKey = segmentParentId(node)
       if (expandedNodeId && expandedNodeId !== parentKey) {
         setExpandedNodeId(null)
-        setWikipediaOfferParentId(null)
-        setWikipediaUrl(null)
       }
     },
     [expandedNodeId],
@@ -78,35 +117,43 @@ export function TimelineShell() {
       const parentKey = segmentParentId(node)
       const parentNode = resolveParent(node, nodes)
       setSelectedNodeId(node.metadata?.isDetail ? parentKey : node.id)
-
-      setWikipediaOfferParentId(null)
-      setWikipediaUrl(null)
       setExpandedNodeId(parentKey)
       void ensureDetails(parentNode)
     },
     [nodes, ensureDetails, resolveParent],
   )
 
-  const handleRequestWikipediaLink = useCallback(
+  const handleRequestWikipediaConfirm = useCallback(
     (node: TimelineNode) => {
       const parentKey = segmentParentId(node)
       const parentNode = resolveParent(node, nodes)
       if (expandedNodeId !== parentKey) return
       const qid = parentNode.wikidata_id
       if (!qid || !/^Q\d/i.test(qid)) return
-      setWikipediaOfferParentId(parentKey)
-      setWikipediaUrl(null)
-      void fetchWikipediaArticleUrl(qid).then((url) => {
-        setWikipediaUrl(url)
-      })
+      setWikipediaConfirm({ title: parentNode.title, qid })
     },
     [nodes, expandedNodeId, resolveParent],
   )
 
-  const dismissWikipediaOffer = useCallback(() => {
-    setWikipediaOfferParentId(null)
-    setWikipediaUrl(null)
-  }, [])
+  const cancelWikipediaConfirm = useCallback(() => {
+    if (!wikipediaOpening) setWikipediaConfirm(null)
+  }, [wikipediaOpening])
+
+  const confirmWikipediaOpen = useCallback(async () => {
+    if (!wikipediaConfirm) return
+    setWikipediaOpening(true)
+    try {
+      const url = await fetchWikipediaArticleUrl(wikipediaConfirm.qid, {
+        expectedTitle: wikipediaConfirm.title,
+      })
+      if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer')
+      }
+    } finally {
+      setWikipediaOpening(false)
+      setWikipediaConfirm(null)
+    }
+  }, [wikipediaConfirm])
 
   const statusSuffix = loading
     ? ' · loading'
@@ -155,19 +202,25 @@ export function TimelineShell() {
           expandedNodeId={expandedNodeId}
           expandedDetails={expandedDetails}
           timeWindow={timeWindow}
+          personalSegment={personalSegment}
           emptyHint={emptyHint}
           onCycleTier={cycleTier}
           onPan={panByPixels}
           onZoomAt={zoomAtPointer}
+          onPinchZoomAt={pinchZoomAt}
           onSelectSegment={handleSelectSegment}
           onExpandSegment={handleExpandSegment}
-          onRequestWikipediaLink={handleRequestWikipediaLink}
-          wikipediaOfferParentId={wikipediaOfferParentId}
-          wikipediaUrl={wikipediaUrl}
-          onDismissWikipediaOffer={dismissWikipediaOffer}
+          onRequestWikipediaConfirm={handleRequestWikipediaConfirm}
         />
       </div>
       <TimelineAboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <WikipediaConfirmModal
+        open={wikipediaConfirm !== null}
+        title={wikipediaConfirm?.title ?? ''}
+        loading={wikipediaOpening}
+        onConfirm={() => void confirmWikipediaOpen()}
+        onCancel={cancelWikipediaConfirm}
+      />
       <TimelineNavDock
         nodes={rawNodes}
         zoom={zoom}
@@ -186,6 +239,11 @@ export function TimelineShell() {
         timeWindow={timeWindow}
         onApplyTimeWindow={applyTimeWindow}
         onClearTimeWindow={clearTimeWindow}
+        personalSegment={personalSegment}
+        onApplyPersonalSegment={applyPersonalSegment}
+        onClearPersonalSegment={clearPersonalSegment}
+        onZoomToPersonalSegment={zoomToPersonalSegment}
+        onSharePersonalSegment={sharePersonalSegment}
       />
     </div>
   )

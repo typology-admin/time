@@ -11,7 +11,7 @@ export interface TierColorRange {
  */
 export const TIER_COLOR_RANGES: Record<LodTier, TierColorRange> = {
   tier_5_human: { hueMin: 192, hueMax: 208 },
-  tier_7_economy: { hueMin: 22, hueMax: 38 },
+  tier_7_economy: { hueMin: 215, hueMax: 228 },
   tier_6_science: { hueMin: 98, hueMax: 128 },
   tier_4_cultural: { hueMin: 2, hueMax: 22 },
   tier_3_era: { hueMin: 32, hueMax: 52 },
@@ -26,7 +26,7 @@ export const TIER_ANCHOR_HUE: Record<LodTier, number> = {
   tier_3_era: 42,
   tier_4_cultural: 12,
   tier_5_human: 200,
-  tier_7_economy: 30,
+  tier_7_economy: 220,
   tier_6_science: 108,
 }
 
@@ -49,6 +49,23 @@ function hash01(text: string): number {
 export function tierSegmentHue(tier: LodTier, category: string): number {
   const { hueMin, hueMax } = TIER_COLOR_RANGES[tier]
   return hueMin + hash01(category) * (hueMax - hueMin)
+}
+
+/** Economy row uses low-saturation greys instead of a hue band. */
+function tierSegmentHsl(
+  tier: LodTier,
+  category: string,
+  theme: CanvasTheme,
+): { hue: number; sat: number; light: number } {
+  const hue = tierSegmentHue(tier, category)
+  if (tier === 'tier_7_economy') {
+    if (theme === 'dark') {
+      return { hue, sat: 10, light: 50 + hash01(category) * 8 }
+    }
+    return { hue, sat: 12, light: 62 + hash01(category) * 10 }
+  }
+  const { sat, light } = canvasPalette(theme)
+  return { hue, sat, light }
 }
 
 export type CanvasTheme = 'light' | 'dark'
@@ -101,6 +118,12 @@ export function canvasPalette(theme: CanvasTheme): CanvasPalette {
 
 export function tierBandFill(tier: LodTier, theme: CanvasTheme): string {
   const hue = TIER_ANCHOR_HUE[tier]
+  if (tier === 'tier_7_economy') {
+    if (theme === 'dark') {
+      return `hsla(${hue}, 8%, 26%, 0.28)`
+    }
+    return `hsla(${hue}, 10%, 82%, 0.4)`
+  }
   if (theme === 'dark') {
     return `hsla(${hue}, 52%, 28%, 0.22)`
   }
@@ -113,8 +136,7 @@ export function segmentColor(
   theme: CanvasTheme,
   alpha: number,
 ): string {
-  const hue = tierSegmentHue(tier, category)
-  const { sat, light } = canvasPalette(theme)
+  const { hue, sat, light } = tierSegmentHsl(tier, category, theme)
   return `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`
 }
 
@@ -125,7 +147,11 @@ export function segmentBarFill(
   theme: CanvasTheme,
   options?: { isDetail?: boolean },
 ): string {
-  const hue = tierSegmentHue(tier, category)
+  const { hue, sat, light } = tierSegmentHsl(tier, category, theme)
+  if (tier === 'tier_7_economy') {
+    const alpha = options?.isDetail ? 0.88 : 0.94
+    return `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`
+  }
   if (theme === 'dark') {
     const alpha = options?.isDetail ? 0.82 : 0.9
     return `hsla(${hue}, 58%, 48%, ${alpha})`
@@ -140,8 +166,12 @@ export function segmentBarStroke(
   theme: CanvasTheme,
   highlighted?: boolean,
 ): string {
-  const hue = tierSegmentHue(tier, category)
+  const { hue, sat, light } = tierSegmentHsl(tier, category, theme)
   const alpha = highlighted ? 0.95 : 0.55
+  if (tier === 'tier_7_economy') {
+    const strokeLight = theme === 'dark' ? light + 14 : light - 18
+    return `hsla(${hue}, ${sat + 4}%, ${strokeLight}%, ${alpha})`
+  }
   if (theme === 'dark') {
     return `hsla(${hue}, 62%, 62%, ${alpha})`
   }
@@ -149,6 +179,10 @@ export function segmentBarStroke(
 }
 
 export function segmentAccentCss(tier: LodTier, category: string): string {
-  const hue = tierSegmentHue(tier, category)
+  const theme = getCanvasTheme()
+  const { hue, sat, light } = tierSegmentHsl(tier, category, theme)
+  if (tier === 'tier_7_economy') {
+    return `hsl(${hue}, ${sat + 2}%, ${theme === 'dark' ? light + 6 : light - 14}%)`
+  }
   return `hsl(${hue}, 52%, 44%)`
 }

@@ -1,15 +1,15 @@
-import type { TimeWindow } from '../../data/types/timeWindow'
-import { TimeWindowControls } from './TimeWindowControls'
+import type { PersonalSegment } from '../../data/types/personalSegment'
+import { PersonalSegmentControls } from './PersonalSegmentControls'
+import { NavIconButton } from './NavIconButton'
 
 export interface TimelineNavBarProps {
   hideTitle?: boolean
-  timeWindowOpen?: boolean
-  onToggleTimeWindow?: () => void
-  timeWindow?: TimeWindow | null
-  viewportMin?: number
-  viewportMax?: number
-  onApplyTimeWindow?: (window: TimeWindow) => void
-  onClearTimeWindow?: () => void
+  rangesPanelOpen?: boolean
+  personalSegment?: PersonalSegment | null
+  onApplyPersonalSegment?: (segment: PersonalSegment) => void
+  onClearPersonalSegment?: () => void
+  onZoomToPersonalSegment?: (segment: PersonalSegment) => void
+  onSharePersonalSegment?: (segment: PersonalSegment) => void
   onJumpToNow: () => void
   onJumpToYear0: () => void
   onZoomOutFull: () => void
@@ -17,18 +17,14 @@ export interface TimelineNavBarProps {
   onZoomOut: () => void
 }
 
-export const TIP_PAN_ZOOM =
-  'Drag to pan · scroll to zoom · double-click a segment to expand · double-click again for a Wikipedia link'
-
 export function TimelineNavBar({
   hideTitle = false,
-  timeWindowOpen = false,
-  onToggleTimeWindow,
-  timeWindow = null,
-  viewportMin = 0,
-  viewportMax = 2026,
-  onApplyTimeWindow,
-  onClearTimeWindow,
+  rangesPanelOpen = false,
+  personalSegment = null,
+  onApplyPersonalSegment,
+  onClearPersonalSegment,
+  onZoomToPersonalSegment,
+  onSharePersonalSegment,
   onJumpToNow,
   onJumpToYear0,
   onZoomOutFull,
@@ -38,25 +34,14 @@ export function TimelineNavBar({
   return (
     <nav className="timeline-nav" aria-label="Timeline navigation">
       {hideTitle ? null : <p className="timeline-nav-title">Navigate time</p>}
-      {timeWindowOpen && onApplyTimeWindow && onClearTimeWindow ? (
-        <TimeWindowControls
-          timeWindow={timeWindow}
-          viewportMin={viewportMin}
-          viewportMax={viewportMax}
-          onApply={onApplyTimeWindow}
-          onClear={onClearTimeWindow}
+      {rangesPanelOpen && onApplyPersonalSegment && onClearPersonalSegment ? (
+        <PersonalSegmentControls
+          personalSegment={personalSegment}
+          onApply={onApplyPersonalSegment}
+          onClear={onClearPersonalSegment}
+          onZoomTo={onZoomToPersonalSegment}
+          onShare={onSharePersonalSegment}
         />
-      ) : null}
-      {onToggleTimeWindow ? (
-        <button
-          type="button"
-          className={`timeline-nav-btn timeline-nav-btn--window${timeWindowOpen ? ' is-active' : ''}${timeWindow ? ' has-value' : ''}`}
-          onClick={onToggleTimeWindow}
-          title="Highlight a year range on the timeline"
-          aria-expanded={timeWindowOpen}
-        >
-          Time window
-        </button>
       ) : null}
       <div className="timeline-nav-actions">
         <button
@@ -84,39 +69,14 @@ export function TimelineNavBar({
           >
             Now
           </button>
-          <button
-            type="button"
-            className="timeline-nav-btn timeline-nav-btn--icon"
-            onClick={onZoomOut}
-            title="Zoom out one scale step (e.g. years → tens)"
-            aria-label="Zoom out one scale"
-          >
+          <NavIconButton label="Zoom out one scale" onClick={onZoomOut}>
             −
-          </button>
-          <button
-            type="button"
-            className="timeline-nav-btn timeline-nav-btn--icon"
-            onClick={onZoomIn}
-            title="Zoom in one scale step (e.g. tens → years)"
-            aria-label="Zoom in one scale"
-          >
+          </NavIconButton>
+          <NavIconButton label="Zoom in one scale" onClick={onZoomIn}>
             +
-          </button>
+          </NavIconButton>
         </div>
       </div>
     </nav>
-  )
-}
-
-export function NavHelpButton() {
-  return (
-    <button
-      type="button"
-      className="timeline-nav-help"
-      title={TIP_PAN_ZOOM}
-      aria-label={TIP_PAN_ZOOM}
-    >
-      ?
-    </button>
   )
 }

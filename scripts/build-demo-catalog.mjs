@@ -3,6 +3,7 @@
  * Run: node scripts/build-demo-catalog.mjs
  * Writes src/data/demo-catalog.json and supabase/seed.sql
  */
+import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +14,7 @@ import { MORE_HISTORY_CULTURE_CATALOG } from './catalog-more-history-culture.mjs
 import { ECONOMY_CATALOG } from './catalog-economy.mjs'
 import { PEOPLE_AWARDS_SPORTS_CATALOG } from './catalog-people-awards-sports.mjs'
 import { DESIGN_CATALOG } from './catalog-design.mjs'
+import { SCIENCE_CATALOG } from './catalog-science.mjs'
 
 /** Slug → award facet for laureates already in the main catalog (no duplicate bars). */
 const AWARD_BY_SLUG = {
@@ -262,6 +264,7 @@ const CATALOG = [
   ...ECONOMY_CATALOG,
   ...PEOPLE_AWARDS_SPORTS_CATALOG,
   ...DESIGN_CATALOG,
+  ...SCIENCE_CATALOG,
   ...FUTURE_TIMELINE_CATALOG,
 ].map(normalizeCatalogRow)
 
@@ -352,3 +355,11 @@ writeFileSync(join(root, 'supabase/seed.sql'), sql)
 console.log(
   `[time] Wrote ${CATALOG.length} events → demo-catalog.json + seed.sql`,
 )
+
+const verify = spawnSync(process.execPath, ['scripts/verify-wikidata-ids.mjs'], {
+  cwd: root,
+  stdio: 'inherit',
+})
+if (verify.status !== 0) {
+  console.warn('[time] Wikidata verify reported mismatches (see above)')
+}

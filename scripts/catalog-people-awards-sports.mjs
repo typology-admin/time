@@ -18,6 +18,9 @@ const NOBEL_LAUREATES = [
   ['wangari-maathai', 'person', 'Wangari Maathai', 1940, 2011, 'tier_5_human', 'awards', 'Q122434', 'nobel'],
   ['liu-xiaobo', 'person', 'Liu Xiaobo', 1955, 2017, 'tier_5_human', 'awards', 'Q32389', 'nobel'],
   ['doris-lessing', 'person', 'Doris Lessing', 1919, 2013, 'tier_5_human', 'awards', 'Q379850', 'nobel'],
+  ['demis-hassabis', 'person', 'Demis Hassabis', 1976, 2026, 'tier_5_human', 'awards', 'Q3022141', 'nobel'],
+  ['john-jumper', 'person', 'John Jumper', 1985, 2026, 'tier_5_human', 'awards', 'Q89620738', 'nobel'],
+  ['david-baker-biochem', 'person', 'David Baker (biochemist)', 1962, 2026, 'tier_5_human', 'awards', 'Q946117', 'nobel'],
 ]
 
 const PULITZER_AND_LITERATURE = [

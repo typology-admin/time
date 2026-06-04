@@ -1,3 +1,4 @@
+import type { PersonalSegment } from '../data/types/personalSegment'
 import type { ViewportBounds } from '../data/types/timeline'
 import { DEEP_TIME_MIN, PRESENT_YEAR } from './lod/zoomToLod'
 
@@ -6,15 +7,31 @@ export interface HashNavigation {
   viewport?: ViewportBounds
 }
 
-export function parseViewportHash(hash: string): HashNavigation | null {
+export interface AppHashState extends HashNavigation {
+  timeframe?: PersonalSegment | null
+}
+
+function parseTimeframeParam(tf: string | null, tfl: string | null, tfv: string | null): PersonalSegment | null {
+  if (!tf) return null
+  const [a, b] = tf.split(',').map((s) => Number(s.trim()))
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return null
+  const birthYear = Math.round(a)
+  const endYear = Math.round(b)
+  if (birthYear < -500_000 || endYear > PRESENT_YEAR + 120) return null
+  const label = tfl?.trim().slice(0, 48) || undefined
+  const enabled = tfv !== '0'
+  return { birthYear, endYear, label, enabled }
+}
+
+export function parseAppHash(hash: string): AppHashState {
   const raw = hash.replace(/^#/, '').trim()
-  if (!raw) return null
+  if (!raw) return {}
   try {
     const params = new URLSearchParams(raw)
     const level = params.get('z')
     const min = params.get('min')
     const max = params.get('max')
-    const out: HashNavigation = {}
+    const out: AppHashState = {}
     if (level != null) {
       const z = Number(level)
       if (Number.isFinite(z)) out.level = Math.min(1, Math.max(0, z))
@@ -26,18 +43,51 @@ export function parseViewportHash(hash: string): HashNavigation | null {
         out.viewport = { timeMin, timeMax }
       }
     }
-    return Object.keys(out).length > 0 ? out : null
+    if (params.has('tf')) {
+      out.timeframe = parseTimeframeParam(params.get('tf'), params.get('tfl'), params.get('tfv'))
+    }
+    return Object.keys(out).length > 0 ? out : {}
   } catch {
-    return null
+    return {}
   }
 }
 
-export function serializeViewportHash(level: number, viewport: ViewportBounds): string {
+export function parseViewportHash(hash: string): HashNavigation | null {
+  const app = parseAppHash(hash)
+  if (!app.level && !app.viewport) return null
+  return { level: app.level, viewport: app.viewport }
+}
+
+export function serializeAppHash(
+  level: number,
+  viewport: ViewportBounds,
+  timeframe: PersonalSegment | null,
+): string {
   const params = new URLSearchParams()
   params.set('z', level.toFixed(3))
   params.set('min', String(Math.round(viewport.timeMin)))
   params.set('max', String(Math.round(viewport.timeMax)))
+  if (timeframe) {
+    params.set('tf', `${Math.round(timeframe.birthYear)},${Math.round(timeframe.endYear)}`)
+    if (timeframe.label) params.set('tfl', timeframe.label)
+    if (timeframe.enabled === false) params.set('tfv', '0')
+  }
   return `#${params.toString()}`
+}
+
+/** @deprecated Use serializeAppHash */
+export function serializeViewportHash(level: number, viewport: ViewportBounds): string {
+  return serializeAppHash(level, viewport, null)
+}
+
+export function buildAppShareUrl(
+  level: number,
+  viewport: ViewportBounds,
+  timeframe: PersonalSegment | null,
+): string {
+  const base =
+    typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : ''
+  return `${base}${serializeAppHash(level, viewport, timeframe)}`
 }
 
 export function clampViewport(viewport: ViewportBounds): ViewportBounds {

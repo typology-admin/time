@@ -6,6 +6,7 @@ function normalizeQid(wikidataId: string): string | null {
 }
 
 type WikidataEntity = {
+  labels?: Record<string, { value: string }>
   claims?: Record<
     string,
     Array<{
@@ -15,6 +16,47 @@ type WikidataEntity = {
     }>
   >
   sitelinks?: Record<string, { title: string }>
+}
+
+const NAME_STOP = new Set([
+  'the', 'of', 'and', 'de', 'di', 'von', 'van', 'le', 'la', 'great', 'saint', 'st',
+  'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x',
+])
+
+function significantNameWords(s: string): string[] {
+  return s
+    .replace(/\([^)]*\)/g, '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !NAME_STOP.has(w))
+}
+
+/** True when Wikidata label plausibly matches the timeline segment title. */
+export function wikidataLabelMatchesTitle(timelineTitle: string, wikidataLabel: string): boolean {
+  const normalize = (s: string) =>
+    s
+      .replace(/\([^)]*\)/g, '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .trim()
+
+  const title = normalize(timelineTitle)
+  const label = normalize(wikidataLabel)
+  if (!title || !label) return false
+  if (label.length >= 4 && title.includes(label)) return true
+  if (title.length >= 4 && label.includes(title)) return true
+
+  const tw = significantNameWords(timelineTitle)
+  const lw = significantNameWords(wikidataLabel)
+  if (tw.length === 0 || lw.length === 0) return false
+  const lset = new Set(lw)
+  return tw.some((w) => lset.has(w))
 }
 
 async function getEntity(qid: string, props: string): Promise<WikidataEntity | null> {
@@ -48,11 +90,22 @@ export async function fetchWikidataImageUrl(wikidataId: string): Promise<string 
   return commonsImageUrl(filename, 96)
 }
 
-export async function fetchWikipediaArticleUrl(wikidataId: string): Promise<string | null> {
+export async function fetchWikipediaArticleUrl(
+  wikidataId: string,
+  options?: { expectedTitle?: string },
+): Promise<string | null> {
   const qid = normalizeQid(wikidataId)
   if (!qid) return null
 
-  const entity = await getEntity(qid, 'sitelinks')
+  const entity = await getEntity(qid, 'labels|sitelinks')
+  const expected = options?.expectedTitle?.trim()
+  if (expected) {
+    const label = entity?.labels?.en?.value
+    if (!label || !wikidataLabelMatchesTitle(expected, label)) {
+      return `https://www.wikidata.org/wiki/${qid}`
+    }
+  }
+
   const title = entity?.sitelinks?.enwiki?.title
   if (title) {
     return `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`

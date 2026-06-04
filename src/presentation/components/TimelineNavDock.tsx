@@ -1,8 +1,11 @@
 import { useCallback, useRef, useState } from 'react'
+import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode, ZoomState } from '../../data/types/timeline'
+import { NavIconButton } from './NavIconButton'
+import { IconTimeframe } from './navIcons'
 import { TimelineDockMeta } from './TimelineDockMeta'
-import { TimelineNavBar, NavHelpButton, type TimelineNavBarProps } from './TimelineNavBar'
+import { TimelineNavBar, type TimelineNavBarProps } from './TimelineNavBar'
 import { TimelineSearch } from './TimelineSearch'
 
 const STORAGE_KEY = 'time-nav-collapsed'
@@ -24,6 +27,11 @@ export interface TimelineNavDockProps extends TimelineNavBarProps {
   timeWindow: TimeWindow | null
   onApplyTimeWindow: (window: TimeWindow) => void
   onClearTimeWindow: () => void
+  personalSegment: PersonalSegment | null
+  onApplyPersonalSegment: (segment: PersonalSegment) => void
+  onClearPersonalSegment: () => void
+  onZoomToPersonalSegment: (segment: PersonalSegment) => void
+  onSharePersonalSegment: (segment: PersonalSegment) => void
 }
 
 export function TimelineNavDock({
@@ -35,11 +43,16 @@ export function TimelineNavDock({
   timeWindow,
   onApplyTimeWindow,
   onClearTimeWindow,
+  personalSegment,
+  onApplyPersonalSegment,
+  onClearPersonalSegment,
+  onZoomToPersonalSegment,
+  onSharePersonalSegment,
   ...navProps
 }: TimelineNavDockProps) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [searchOpen, setSearchOpen] = useState(false)
-  const [timeWindowOpen, setTimeWindowOpen] = useState(false)
+  const [rangesPanelOpen, setRangesPanelOpen] = useState(false)
   const searchWrapRef = useRef<HTMLDivElement>(null)
 
   const expand = useCallback(() => {
@@ -54,7 +67,7 @@ export function TimelineNavDock({
   const collapse = useCallback(() => {
     setCollapsed(true)
     setSearchOpen(false)
-    setTimeWindowOpen(false)
+    setRangesPanelOpen(false)
     try {
       localStorage.setItem(STORAGE_KEY, '1')
     } catch {
@@ -65,7 +78,7 @@ export function TimelineNavDock({
   const toggleSearch = useCallback(() => {
     setSearchOpen((open) => {
       const next = !open
-      if (next) setTimeWindowOpen(false)
+      if (next) setRangesPanelOpen(false)
       if (next) {
         window.setTimeout(() => {
           searchWrapRef.current?.querySelector<HTMLInputElement>('input')?.focus()
@@ -75,8 +88,8 @@ export function TimelineNavDock({
     })
   }, [])
 
-  const toggleTimeWindow = useCallback(() => {
-    setTimeWindowOpen((open) => {
+  const toggleRangesPanel = useCallback(() => {
+    setRangesPanelOpen((open) => {
       const next = !open
       if (next) setSearchOpen(false)
       return next
@@ -109,28 +122,27 @@ export function TimelineNavDock({
           <div className="timeline-nav-dock-header">
             <p className="timeline-nav-title">Navigate time</p>
             <div className="timeline-nav-dock-header-end">
-              <button
-                type="button"
-                className={`timeline-nav-search-toggle${searchOpen ? ' is-active' : ''}`}
+              <NavIconButton
+                label="Search timeline"
+                active={searchOpen}
                 onClick={toggleSearch}
                 aria-expanded={searchOpen}
                 aria-controls="timeline-nav-search"
-                title="Search timeline"
-                aria-label="Search timeline"
               >
                 <SearchIcon />
-              </button>
-              <NavHelpButton />
-              <button
-                type="button"
-                className="timeline-nav-dock-collapse"
-                onClick={collapse}
-                aria-expanded
-                aria-label="Minimize navigation"
-                title="Minimize to button"
+              </NavIconButton>
+              <NavIconButton
+                label="Add or edit timeframe"
+                active={rangesPanelOpen}
+                highlight={!!personalSegment}
+                onClick={toggleRangesPanel}
+                aria-expanded={rangesPanelOpen}
               >
+                <IconTimeframe />
+              </NavIconButton>
+              <NavIconButton label="Minimize navigation" onClick={collapse} aria-expanded>
                 <MinimizeIcon />
-              </button>
+              </NavIconButton>
             </div>
           </div>
           {searchOpen ? (
@@ -142,13 +154,12 @@ export function TimelineNavDock({
           <TimelineNavBar
             {...navProps}
             hideTitle
-            timeWindowOpen={timeWindowOpen}
-            onToggleTimeWindow={toggleTimeWindow}
-            timeWindow={timeWindow}
-            viewportMin={zoom.viewport.timeMin}
-            viewportMax={zoom.viewport.timeMax}
-            onApplyTimeWindow={onApplyTimeWindow}
-            onClearTimeWindow={onClearTimeWindow}
+            rangesPanelOpen={rangesPanelOpen}
+            personalSegment={personalSegment}
+            onApplyPersonalSegment={onApplyPersonalSegment}
+            onClearPersonalSegment={onClearPersonalSegment}
+            onZoomToPersonalSegment={onZoomToPersonalSegment}
+            onSharePersonalSegment={onSharePersonalSegment}
           />
         </div>
       )}

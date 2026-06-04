@@ -84,7 +84,7 @@ const TECH_BUSINESS = [
   ['gates', 'person', 'Bill Gates', 1955, 2026, 'tier_5_human', 'economics', 'Q5284', 'americas'],
   ['musk', 'person', 'Elon Musk', 1971, 2026, 'tier_5_human', 'economics', 'Q317521', 'americas'],
   ['jobs', 'person', 'Steve Jobs', 1955, 2011, 'tier_5_human', 'economics', 'Q19837', 'americas'],
-  ['bezos', 'person', 'Jeff Bezos', 1964, 2026, 'tier_5_human', 'economics', 'Q238836', 'americas'],
+  ['bezos', 'person', 'Jeff Bezos', 1964, 2026, 'tier_5_human', 'economics', 'Q312556', 'americas'],
   ['zuckerberg', 'person', 'Mark Zuckerberg', 1984, 2026, 'tier_5_human', 'economics', 'Q36215', 'americas'],
   ['berners-lee', 'person', 'Tim Berners-Lee', 1955, 2026, 'tier_5_human', 'economics', 'Q80', 'europe'],
   ['oppenheimer', 'person', 'J. Robert Oppenheimer', 1904, 1967, 'tier_5_human', 'person', 'Q132537', 'americas'],

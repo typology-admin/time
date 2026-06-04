@@ -107,10 +107,9 @@ export function TimelineAboutModal({ open, onClose }: TimelineAboutModalProps) {
                 How to explore
               </h3>
               <p>
-                Drag to pan along the axis, scroll to zoom between scales, and use the tier sidebar
-                to focus rows (eras, culture, science, economy, and more). Double-click a segment to
-                expand details; use the Wikipedia link on an expanded segment when you want the full
-                article.
+              Drag to pan along the axis, pinch or scroll to zoom, and use the tier sidebar to focus
+              rows (eras, culture, science, economy, and more). Double-tap a segment to expand
+              details; double-tap again to open Wikipedia (you will be asked to confirm).
               </p>
             </section>
 

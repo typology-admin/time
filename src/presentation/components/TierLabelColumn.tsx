@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import { registerDoubleTap } from '../../state/doubleTap'
+import { useCoarsePointer } from '../../state/hooks/useCoarsePointer'
 import type { LodTier } from '../../data/types/timeline'
 import { LOD_LABELS } from '../../state/lod/tiers'
 import { TIER_FILTER_OPTIONS, type TierFilterState } from '../../state/tierFilters'
@@ -50,6 +52,7 @@ export function TierLabelColumn({
   onToggleFilter,
   onResetTierFilters,
 }: TierLabelColumnProps) {
+  const coarsePointer = useCoarsePointer()
   const [filterMenu, setFilterMenu] = useState<{
     tier: LodTier
     anchorRect: DOMRect
@@ -71,6 +74,7 @@ export function TierLabelColumn({
             sidebarCollapsed={sidebarCollapsed}
             hasFilters={hasFilters}
             filterOpen={filterMenu?.tier === band.tier}
+            coarsePointer={coarsePointer}
             onCycleTier={onCycleTier}
             onToggleFilterMenu={(rect) => {
               if (filterMenu?.tier === band.tier) setFilterMenu(null)
@@ -135,6 +139,7 @@ function TierLabelRow({
   sidebarCollapsed,
   hasFilters,
   filterOpen,
+  coarsePointer,
   onCycleTier,
   onToggleFilterMenu,
 }: {
@@ -142,10 +147,17 @@ function TierLabelRow({
   sidebarCollapsed: boolean
   hasFilters: boolean
   filterOpen: boolean
+  coarsePointer: boolean
   onCycleTier: (tier: LodTier) => void
   onToggleFilterMenu: (rect: DOMRect) => void
 }) {
   const btnRef = useRef<HTMLButtonElement>(null)
+  const lastTapRef = useRef({ time: 0, x: 0, y: 0 })
+
+  const openFilterMenu = () => {
+    const rect = btnRef.current?.getBoundingClientRect()
+    if (rect) onToggleFilterMenu(rect)
+  }
 
   return (
     <div
@@ -158,18 +170,37 @@ function TierLabelRow({
         className={`tier-label-btn ${TIER_ACCENT_CLASS[band.tier]} tier-label-btn--${band.expansion}${filterOpen ? ' is-filter-open' : ''}`}
         title={
           hasFilters && !sidebarCollapsed
-            ? 'Click to choose which segments appear · click ▾ to collapse row'
-            : 'Click to collapse or expand this row'
+            ? coarsePointer
+              ? 'Double-tap for segment filters · tap ▾ to collapse row'
+              : 'Click to choose which segments appear · click ▾ to collapse row'
+            : 'Tap to collapse or expand this row'
         }
         aria-expanded={band.expansion !== 'collapsed'}
         onClick={(e) => {
           e.stopPropagation()
+          if (coarsePointer) return
           if (sidebarCollapsed || !hasFilters) {
             onCycleTier(band.tier)
             return
           }
-          const rect = btnRef.current?.getBoundingClientRect()
-          if (rect) onToggleFilterMenu(rect)
+          openFilterMenu()
+        }}
+        onPointerUp={(e) => {
+          if (e.button !== 0 || sidebarCollapsed || !hasFilters || !coarsePointer) return
+          e.stopPropagation()
+          const { fired, next } = registerDoubleTap(
+            lastTapRef.current,
+            e.clientX,
+            e.clientY,
+            Date.now(),
+            { intervalMs: 520, slopPx: 40 },
+          )
+          lastTapRef.current = next
+          if (fired) {
+            openFilterMenu()
+            return
+          }
+          onCycleTier(band.tier)
         }}
       >
         <span

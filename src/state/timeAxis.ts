@@ -114,6 +114,29 @@ function niceStep(rough: number): number {
   return 10 * exp
 }
 
+/** Axis labels with minimum pixel spacing (avoids overlap on narrow screens). */
+export function computeAxisTicks(
+  viewport: ViewportBounds,
+  mode: TimeScaleMode,
+  plotWidth: number,
+  minSpacingPx = 56,
+): number[] {
+  const maxTicks = Math.max(3, Math.floor(plotWidth / minSpacingPx))
+  const ticks = computeTimeTicks(viewport, mode, maxTicks)
+  if (plotWidth <= 0 || ticks.length <= 1) return ticks
+
+  const kept: number[] = []
+  let lastX = -Infinity
+  for (const year of ticks) {
+    const x = yearToX(year, viewport, plotWidth, mode)
+    if (kept.length === 0 || x - lastX >= minSpacingPx) {
+      kept.push(year)
+      lastX = x
+    }
+  }
+  return kept
+}
+
 /** Tick years for the visible viewport (time-based grid). */
 export function computeTimeTicks(
   viewport: ViewportBounds,

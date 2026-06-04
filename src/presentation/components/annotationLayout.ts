@@ -4,6 +4,8 @@ const EXTERNAL_H = 40
 const GAP = 6
 /** Only stack labels on segments in the same vertical lane. */
 const ROW_BAND = 28
+/** Cap upward shift so labels stay near their bar. */
+const MAX_STACK_UP_PX = 88
 
 interface Box {
   l: number
@@ -24,8 +26,7 @@ export interface StackableExternalLabel {
 }
 
 /**
- * Shift external (narrow-segment) labels upward only when they collide
- * on the same row band — keeps wide-segment pill labels on their bars.
+ * Shift external (narrow-segment) labels upward when they collide on the same row band.
  */
 export function stackExternalLabelOffsets(items: StackableExternalLabel[]): Map<string, number> {
   const offsets = new Map<string, number>()
@@ -35,7 +36,11 @@ export function stackExternalLabelOffsets(items: StackableExternalLabel[]): Map<
   for (const item of sorted) {
     let dy = 0
 
-    for (let guard = 0; guard < 16; guard++) {
+    for (let guard = 0; guard < 14; guard++) {
+      if (dy < -MAX_STACK_UP_PX) {
+        dy = -MAX_STACK_UP_PX
+      }
+
       const centerY = item.top + dy
       const box: Box = {
         l: item.left,

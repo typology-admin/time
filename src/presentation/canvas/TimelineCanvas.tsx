@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
+import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { LodTier, TimelineNode, ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import type { Theme } from '../../state/hooks/useTheme'
@@ -8,6 +9,7 @@ import type { TierExpansionMode } from '../../state/tierExpansion'
 import { tierLabelWidth } from '../../state/tierSidebar'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
 import { SegmentThumbnails } from '../components/SegmentThumbnails'
+import { registerDoubleTap } from '../../state/doubleTap'
 import { segmentParentId } from '../../data/segmentDetails'
 import { TierLabelColumn } from '../components/TierLabelColumn'
 import { TimelineAxisBar } from './TimelineAxisBar'
@@ -15,9 +17,11 @@ import { drawTimelineGrid, drawTimelineNodes } from './drawGrid'
 import { hitTestSegment } from './segmentHitTest'
 import { layoutTimeline } from './tierLayout'
 
-const DOUBLE_TAP_MS = 400
-const DOUBLE_TAP_PX = 28
-const TAP_MOVE_CANCEL_PX = 8
+const DOUBLE_TAP_MS = 520
+const DOUBLE_TAP_PX = 36
+const TAP_MOVE_CANCEL_PX = 10
+/** Block Wikipedia right after expand (pointer double-tap + dblclick fire together). */
+const EXPAND_TO_WIKI_COOLDOWN_MS = 800
 
 export interface TimelineCanvasProps {
   theme: Theme
@@ -34,16 +38,15 @@ export interface TimelineCanvasProps {
   onResetTierFilters: (tier: LodTier) => void
   onPan: (deltaPx: number, width: number) => void
   onZoomAt: (x: number, width: number, wheelDelta: number) => void
+  onPinchZoomAt: (x: number, width: number, scaleFactor: number) => void
   selectedNodeId: string | null
   expandedNodeId: string | null
   expandedDetails: SegmentDetailEvent[]
   timeWindow: TimeWindow | null
+  personalSegment: PersonalSegment | null
   onSelectSegment: (node: TimelineNode | null) => void
   onExpandSegment: (node: TimelineNode) => void
-  onRequestWikipediaLink: (node: TimelineNode) => void
-  wikipediaOfferParentId: string | null
-  wikipediaUrl: string | null
-  onDismissWikipediaOffer: () => void
+  onRequestWikipediaConfirm: (node: TimelineNode) => void
 }
 
 export function TimelineCanvas({
@@ -61,16 +64,15 @@ export function TimelineCanvas({
   onResetTierFilters,
   onPan,
   onZoomAt,
+  onPinchZoomAt,
   selectedNodeId,
   expandedNodeId,
   expandedDetails,
   timeWindow,
+  personalSegment,
   onSelectSegment,
   onExpandSegment,
-  onRequestWikipediaLink,
-  wikipediaOfferParentId,
-  wikipediaUrl,
-  onDismissWikipediaOffer,
+  onRequestWikipediaConfirm,
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -81,9 +83,11 @@ export function TimelineCanvas({
     lastX: 0,
     startX: 0,
   })
-  const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(null)
+  const lastTapRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 })
   const pendingSelectRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const lastExpandAtRef = useRef(0)
+  const pinchRef = useRef<{ active: boolean; dist: number }>({ active: false, dist: 0 })
+  const lastExpandGestureRef = useRef<{ parentKey: string; at: number } | null>(null)
+  const pointerDoubleHandledAtRef = useRef(0)
   const [hostSize, setHostSize] = useState({ width: 0, height: 0 })
   const labelWidth = tierLabelWidth(sidebarCollapsed)
 
@@ -96,6 +100,10 @@ export function TimelineCanvas({
       }),
     [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails],
   )
+
+  useEffect(() => {
+    if (!expandedNodeId) lastExpandGestureRef.current = null
+  }, [expandedNodeId])
   const scrollAreaHeight = hostSize.height > 0 ? hostSize.height : 0
   const hasSegments = useMemo(
     () => nodes.some((n) => n.metadata?.isDetail !== true),
@@ -151,11 +159,23 @@ export function TimelineCanvas({
       }
       ctx.clearRect(0, 0, width, height)
       drawTimelineGrid(base)
-      drawTimelineNodes(base, layout, { expandedNodeId, timeWindow })
+      drawTimelineNodes(base, layout, { expandedNodeId, timeWindow, personalSegment })
     }
 
     paint()
-  }, [nodes, viewport, scaleMode, expansion, layout, hostSize.width, contentHeight, theme, expandedNodeId, timeWindow])
+  }, [
+    nodes,
+    viewport,
+    scaleMode,
+    expansion,
+    layout,
+    hostSize.width,
+    contentHeight,
+    theme,
+    expandedNodeId,
+    timeWindow,
+    personalSegment,
+  ])
 
   useEffect(() => {
     const el = plotRef.current
@@ -185,19 +205,29 @@ export function TimelineCanvas({
       return hitTestSegment(x, y, layout, viewport, scaleMode, width)
     }
 
-    const expandSegmentAt = (clientX: number, clientY: number) => {
-      const now = Date.now()
-      if (now - lastExpandAtRef.current < 450) return true
+    const handleSegmentDoubleTap = (clientX: number, clientY: number) => {
       const node = segmentAt(clientX, clientY)
       if (!node) return false
-      lastExpandAtRef.current = now
       clearPendingSelect()
       const parentKey = segmentParentId(node)
-      if (expandedNodeId && expandedNodeId === parentKey) {
-        onRequestWikipediaLink(node)
+      const now = Date.now()
+      pointerDoubleHandledAtRef.current = now
+
+      if (expandedNodeId === parentKey) {
+        const recent = lastExpandGestureRef.current
+        if (
+          recent &&
+          recent.parentKey === parentKey &&
+          now - recent.at < EXPAND_TO_WIKI_COOLDOWN_MS
+        ) {
+          return true
+        }
+        onRequestWikipediaConfirm(node)
         return true
       }
+
       onExpandSegment(node)
+      lastExpandGestureRef.current = { parentKey, at: now }
       return true
     }
 
@@ -215,10 +245,11 @@ export function TimelineCanvas({
       const target = e.target as HTMLElement
       if (
         target.closest(
-          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock',
+          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock, .segment-pill-label, .segment-annotation-external',
         )
       )
         return
+      if (pinchRef.current.active) return
       panRef.current = { active: true, lastX: e.clientX, startX: e.clientX }
       el.setPointerCapture(e.pointerId)
       el.classList.add('is-panning')
@@ -238,24 +269,27 @@ export function TimelineCanvas({
       el.classList.remove('is-panning')
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
 
+      if (
+        (e.target as HTMLElement).closest('.segment-pill-label, .segment-annotation-external')
+      ) {
+        return
+      }
+
       if (moved > TAP_MOVE_CANCEL_PX) {
-        lastTapRef.current = null
+        lastTapRef.current = { time: 0, x: 0, y: 0 }
         clearPendingSelect()
         return
       }
 
-      const now = Date.now()
-      const last = lastTapRef.current
       const { x, y } = plotPoint(e.clientX, e.clientY)
-      if (
-        last &&
-        now - last.time < DOUBLE_TAP_MS &&
-        Math.hypot(x - last.x, y - last.y) < DOUBLE_TAP_PX
-      ) {
-        lastTapRef.current = null
-        if (expandSegmentAt(e.clientX, e.clientY)) return
+      const { fired, next } = registerDoubleTap(lastTapRef.current, x, y, Date.now(), {
+        intervalMs: DOUBLE_TAP_MS,
+        slopPx: DOUBLE_TAP_PX,
+      })
+      lastTapRef.current = next
+      if (fired) {
+        if (handleSegmentDoubleTap(e.clientX, e.clientY)) return
       }
-      lastTapRef.current = { time: now, x, y }
       scheduleSelectAt(e.clientX, e.clientY)
     }
 
@@ -268,8 +302,52 @@ export function TimelineCanvas({
         return
       }
       e.preventDefault()
-      lastTapRef.current = null
-      expandSegmentAt(e.clientX, e.clientY)
+      if (Date.now() - pointerDoubleHandledAtRef.current < 500) return
+      clearPendingSelect()
+      lastTapRef.current = { time: 0, x: 0, y: 0 }
+      handleSegmentDoubleTap(e.clientX, e.clientY)
+    }
+
+    const touchDistance = (touches: TouchList) => {
+      if (touches.length < 2) return 0
+      const dx = touches[0].clientX - touches[1].clientX
+      const dy = touches[0].clientY - touches[1].clientY
+      return Math.hypot(dx, dy)
+    }
+
+    const touchCenterX = (touches: TouchList, rect: DOMRect) => {
+      if (touches.length < 2) return rect.width / 2
+      return (touches[0].clientX + touches[1].clientX) / 2 - rect.left
+    }
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        pinchRef.current = { active: true, dist: touchDistance(e.touches) }
+        panRef.current.active = false
+        clearPendingSelect()
+        e.preventDefault()
+      }
+    }
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!pinchRef.current.active || e.touches.length < 2) return
+      e.preventDefault()
+      const dist = touchDistance(e.touches)
+      if (pinchRef.current.dist <= 0 || dist <= 0) {
+        pinchRef.current.dist = dist
+        return
+      }
+      const rect = el.getBoundingClientRect()
+      const cx = touchCenterX(e.touches, rect)
+      const factor = pinchRef.current.dist / dist
+      onPinchZoomAt(cx, rect.width, factor)
+      pinchRef.current.dist = dist
+    }
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinchRef.current = { active: false, dist: 0 }
+      }
     }
 
     const canScrollVertically = () => scrollEl.scrollHeight > scrollEl.clientHeight + 2
@@ -311,6 +389,10 @@ export function TimelineCanvas({
     el.addEventListener('pointerup', endPan)
     el.addEventListener('pointercancel', endPan)
     el.addEventListener('dblclick', onDoubleClick)
+    el.addEventListener('touchstart', onTouchStart, { passive: false })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('touchend', onTouchEnd)
+    el.addEventListener('touchcancel', onTouchEnd)
     scrollEl.addEventListener('wheel', onWheel, { passive: false })
 
     return () => {
@@ -320,14 +402,19 @@ export function TimelineCanvas({
       el.removeEventListener('pointerup', endPan)
       el.removeEventListener('pointercancel', endPan)
       el.removeEventListener('dblclick', onDoubleClick)
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
       scrollEl.removeEventListener('wheel', onWheel)
     }
   }, [
     onPan,
     onZoomAt,
+    onPinchZoomAt,
     onSelectSegment,
     onExpandSegment,
-    onRequestWikipediaLink,
+    onRequestWikipediaConfirm,
     expandedNodeId,
     hostSize.width,
     layout,
@@ -348,7 +435,6 @@ export function TimelineCanvas({
             height: contentHeight,
             minHeight: hasSegments ? '100%' : undefined,
           }}
-          title="Drag to pan · click to select · double-click to expand · double-click again for Wikipedia link"
         >
           <canvas ref={canvasRef} aria-label="Timeline visualization" />
           <TierLabelColumn
@@ -368,9 +454,10 @@ export function TimelineCanvas({
             tierLabelWidth={labelWidth}
             selectedNodeId={selectedNodeId}
             expandedNodeId={expandedNodeId}
-            wikipediaOfferParentId={wikipediaOfferParentId}
-            wikipediaUrl={wikipediaUrl}
-            onDismissWikipediaOffer={onDismissWikipediaOffer}
+            onSelectSegment={(nodeId) => {
+              const node = nodes.find((n) => n.id === nodeId)
+              if (node) onSelectSegment(node)
+            }}
           />
           <SegmentThumbnails
             layout={layout}

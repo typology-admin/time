@@ -1,3 +1,4 @@
+import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import {
@@ -16,6 +17,7 @@ import {
 } from '../../state/lod/tierColors'
 import { PRESENT_YEAR } from '../../state/lod/zoomToLod'
 import {
+  computeAxisTicks,
   computeTimeTicks,
   formatAxisTickYear,
   yearToX,
@@ -85,6 +87,81 @@ function drawTierBandBackgrounds(
       ctx.fillRect(0, lastBottom, width, fillBottom - lastBottom)
     }
   }
+}
+
+export function drawPersonalSegmentHighlight(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  viewport: ViewportBounds,
+  scaleMode: TimeScaleMode,
+  segment: PersonalSegment | null,
+  theme: CanvasTheme = getCanvasTheme(),
+): void {
+  if (!segment || segment.enabled === false) return
+  const x0 = yearToX(segment.birthYear, viewport, width, scaleMode)
+  const x1 = yearToX(segment.endYear, viewport, width, scaleMode)
+  const left = Math.min(x0, x1)
+  const right = Math.max(x0, x1)
+  if (right < 0 || left > width) return
+
+  const bandLeft = Math.max(0, left)
+  const bandRight = Math.min(width, right)
+  const bandW = bandRight - bandLeft
+  if (bandW < 1) return
+
+  const dim = theme === 'dark' ? 'rgba(0, 0, 0, 0.35)' : 'rgba(0, 0, 0, 0.08)'
+  const tint =
+    theme === 'dark' ? 'hsla(38, 85%, 58%, 0.14)' : 'hsla(38, 92%, 48%, 0.16)'
+  const fadePx = Math.min(20, Math.max(8, bandW * 0.08))
+
+  ctx.save()
+
+  ctx.fillStyle = tint
+  ctx.fillRect(bandLeft, 0, bandW, height)
+
+  if (bandLeft > fadePx) {
+    ctx.fillStyle = dim
+    ctx.fillRect(0, 0, bandLeft - fadePx, height)
+  }
+
+  if (bandLeft > 0) {
+    const fadeLeft = Math.max(0, bandLeft - fadePx)
+    const g = ctx.createLinearGradient(fadeLeft, 0, bandLeft, 0)
+    g.addColorStop(0, dim)
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)')
+    ctx.fillStyle = g
+    ctx.fillRect(fadeLeft, 0, bandLeft - fadeLeft, height)
+  }
+
+  if (bandRight + fadePx < width) {
+    ctx.fillStyle = dim
+    ctx.fillRect(bandRight + fadePx, 0, width - bandRight - fadePx, height)
+  }
+
+  if (bandRight < width) {
+    const g = ctx.createLinearGradient(bandRight, 0, bandRight + fadePx, 0)
+    g.addColorStop(0, 'rgba(0, 0, 0, 0)')
+    g.addColorStop(1, dim)
+    ctx.fillStyle = g
+    ctx.fillRect(bandRight, 0, Math.min(fadePx, width - bandRight), height)
+  }
+
+  const label = (segment.label ?? 'My life').trim()
+  if (label && bandW > 48) {
+    const fontFamily =
+      typeof document !== 'undefined'
+        ? getComputedStyle(document.documentElement).fontFamily
+        : 'system-ui, sans-serif'
+    ctx.font = `600 11px ${fontFamily}`
+    ctx.fillStyle = theme === 'dark' ? 'hsla(38, 75%, 78%, 0.92)' : 'hsla(32, 70%, 32%, 0.9)'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'top'
+    ctx.fillText(label, bandLeft + bandW / 2, 10)
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'alphabetic'
+  }
+  ctx.restore()
 }
 
 export function drawTimeWindowHighlight(
@@ -227,7 +304,8 @@ export function drawTimelineAxis({
   theme = getCanvasTheme(),
 }: DrawAxisContext): void {
   const palette = canvasPalette(theme)
-  const ticks = computeTimeTicks(viewport, scaleMode)
+  const minSpacing = width < 480 ? 64 : width < 768 ? 56 : 48
+  const ticks = computeAxisTicks(viewport, scaleMode, width, minSpacing)
   const fontFamily =
     typeof document !== 'undefined'
       ? getComputedStyle(document.documentElement).fontFamily
@@ -251,8 +329,10 @@ export function drawTimelineAxis({
   for (const year of ticks) {
     if (year === YEAR_ZERO || year === PRESENT_YEAR) continue
     const x = yearToX(year, viewport, width, scaleMode)
-    if (x < 28 || x > width - 28) continue
-    ctx.fillText(formatAxisTickYear(year, viewport, scaleMode), x, 8)
+    const label = formatAxisTickYear(year, viewport, scaleMode)
+    const labelW = ctx.measureText(label).width
+    if (x < labelW / 2 + 6 || x > width - labelW / 2 - 6) continue
+    ctx.fillText(label, x, 8)
   }
 
   const { timeMin, timeMax } = viewport
@@ -271,12 +351,25 @@ export function drawTimelineAxis({
 export function drawTimelineNodes(
   { ctx, width, height, viewport, scaleMode, theme = getCanvasTheme() }: DrawContext,
   layout: TimelineLayout,
-  options?: { expandedNodeId?: string | null; timeWindow?: TimeWindow | null },
+  options?: {
+    expandedNodeId?: string | null
+    timeWindow?: TimeWindow | null
+    personalSegment?: PersonalSegment | null
+  },
 ): void {
   const { bands, rows } = layout
   if (bands.length === 0) return
 
   drawTierBandBackgrounds(ctx, bands, width, layout.plotHeight, height, theme)
+  drawPersonalSegmentHighlight(
+    ctx,
+    width,
+    height,
+    viewport,
+    scaleMode,
+    options?.personalSegment ?? null,
+    theme,
+  )
   drawTimeWindowHighlight(ctx, width, height, viewport, scaleMode, options?.timeWindow ?? null, theme)
 
   for (const row of rows) {

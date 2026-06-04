@@ -41,7 +41,7 @@
 
   /* LOD row tints — vibrant pastel (reference: sky, lime, violet, coral, yellow, green) */
   --tier-5-tint: hsla(200, 58%, 72%, 0.28);
-  --tier-7-tint: hsla(30, 62%, 72%, 0.28);
+  --tier-7-tint: hsla(220, 10%, 72%, 0.32);
   --tier-6-tint: hsla(108, 62%, 68%, 0.28);
   --tier-4-tint: hsla(12, 58%, 78%, 0.3);
   --tier-3-tint: hsla(42, 68%, 74%, 0.3);
@@ -49,7 +49,7 @@
   --tier-1-tint: hsla(272, 55%, 72%, 0.28);
 
   --tier-5-accent: hsl(200, 62%, 42%);
-  --tier-7-accent: hsl(30, 68%, 42%);
+  --tier-7-accent: hsl(220, 12%, 46%);
   --tier-6-accent: hsl(108, 65%, 38%);
   --tier-4-accent: hsl(12, 62%, 48%);
   --tier-3-accent: hsl(42, 72%, 44%);
@@ -95,7 +95,7 @@
   --segment-badge-border: hsl(var(--border));
 
   --tier-5-tint: hsla(200, 55%, 38%, 0.35);
-  --tier-7-tint: hsla(30, 58%, 34%, 0.35);
+  --tier-7-tint: hsla(220, 8%, 28%, 0.38);
   --tier-6-tint: hsla(108, 58%, 32%, 0.35);
   --tier-4-tint: hsla(12, 55%, 36%, 0.38);
   --tier-3-tint: hsla(42, 65%, 34%, 0.38);
@@ -103,7 +103,7 @@
   --tier-1-tint: hsla(272, 52%, 36%, 0.35);
 
   --tier-5-accent: hsl(200, 68%, 68%);
-  --tier-7-accent: hsl(30, 72%, 66%);
+  --tier-7-accent: hsl(220, 10%, 62%);
   --tier-6-accent: hsl(108, 70%, 62%);
   --tier-4-accent: hsl(12, 65%, 72%);
   --tier-3-accent: hsl(42, 75%, 68%);
