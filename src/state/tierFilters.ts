@@ -27,7 +27,7 @@ export const TIER_FILTER_OPTIONS: Partial<Record<LodTier, TierFilterOption[]>> =
     },
     {
       id: 'office',
-      label: 'National leaders (by term)',
+      label: 'National leaders (lifetime)',
       facets: [
         { id: 'us-president', label: 'US presidents' },
         { id: 'de-chancellor', label: 'German chancellors' },

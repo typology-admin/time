@@ -1,0 +1,1037 @@
+{
+  "renaissance-art": [
+    {
+      "id": "giotto-scrovegni",
+      "title": "Giotto — Scrovegni Chapel frescoes",
+      "time_start": 1303,
+      "time_end": 1305,
+      "kind": "work"
+    },
+    {
+      "id": "van-eyck-arnolfini",
+      "title": "Van Eyck — Arnolfini Portrait",
+      "time_start": 1434,
+      "time_end": 1434,
+      "kind": "work"
+    },
+    {
+      "id": "masaccio-trinity",
+      "title": "Masaccio — Holy Trinity",
+      "time_start": 1425,
+      "time_end": 1428,
+      "kind": "work"
+    },
+    {
+      "id": "botticelli-primavera",
+      "title": "Botticelli — Primavera",
+      "time_start": 1482,
+      "time_end": 1482,
+      "kind": "work"
+    },
+    {
+      "id": "botticelli-venus",
+      "title": "Botticelli — The Birth of Venus",
+      "time_start": 1485,
+      "time_end": 1485,
+      "kind": "work"
+    },
+    {
+      "id": "last-supper",
+      "title": "Leonardo — The Last Supper",
+      "time_start": 1495,
+      "time_end": 1498,
+      "kind": "work"
+    },
+    {
+      "id": "mona-lisa",
+      "title": "Leonardo — Mona Lisa",
+      "time_start": 1503,
+      "time_end": 1506,
+      "kind": "work"
+    },
+    {
+      "id": "sistine-ceiling",
+      "title": "Michelangelo — Sistine Chapel ceiling",
+      "time_start": 1508,
+      "time_end": 1512,
+      "kind": "work"
+    },
+    {
+      "id": "david",
+      "title": "Michelangelo — David",
+      "time_start": 1501,
+      "time_end": 1504,
+      "kind": "work"
+    },
+    {
+      "id": "school-athens",
+      "title": "Raphael — School of Athens",
+      "time_start": 1509,
+      "time_end": 1511,
+      "kind": "work"
+    },
+    {
+      "id": "titian-assumption",
+      "title": "Titian — Assumption of the Virgin",
+      "time_start": 1516,
+      "time_end": 1518,
+      "kind": "work"
+    }
+  ],
+  "baroque": [
+    {
+      "id": "caravaggio-calling",
+      "title": "Caravaggio — Calling of Saint Matthew",
+      "time_start": 1599,
+      "time_end": 1600,
+      "kind": "work"
+    },
+    {
+      "id": "bernini-ecstasy",
+      "title": "Bernini — Ecstasy of Saint Teresa",
+      "time_start": 1647,
+      "time_end": 1652,
+      "kind": "work"
+    },
+    {
+      "id": "rembrandt-night-watch",
+      "title": "Rembrandt — The Night Watch",
+      "time_start": 1642,
+      "time_end": 1642,
+      "kind": "work"
+    },
+    {
+      "id": "velazquez-las-meninas",
+      "title": "Velázquez — Las Meninas",
+      "time_start": 1656,
+      "time_end": 1656,
+      "kind": "work"
+    },
+    {
+      "id": "vermeer-view-delft",
+      "title": "Vermeer — View of Delft",
+      "time_start": 1660,
+      "time_end": 1661,
+      "kind": "work"
+    },
+    {
+      "id": "bach-brandenburg",
+      "title": "Bach — Brandenburg Concertos",
+      "time_start": 1721,
+      "time_end": 1721,
+      "kind": "work"
+    },
+    {
+      "id": "handel-messiah",
+      "title": "Handel — Messiah",
+      "time_start": 1741,
+      "time_end": 1741,
+      "kind": "work"
+    }
+  ],
+  "impressionism": [
+    {
+      "id": "salon-des-refuses",
+      "title": "Salon des Refusés (Paris)",
+      "time_start": 1863,
+      "time_end": 1863,
+      "kind": "event"
+    },
+    {
+      "id": "monet-impression",
+      "title": "Monet — Impression, Sunrise",
+      "time_start": 1872,
+      "time_end": 1872,
+      "kind": "work"
+    },
+    {
+      "id": "first-impressionist-exhibition",
+      "title": "First Impressionist exhibition",
+      "time_start": 1874,
+      "time_end": 1874,
+      "kind": "event"
+    },
+    {
+      "id": "degas-ballet",
+      "title": "Degas — ballet rehearsal paintings",
+      "time_start": 1874,
+      "time_end": 1885,
+      "kind": "work"
+    },
+    {
+      "id": "renoir-moulin",
+      "title": "Renoir — Bal du moulin de la Galette",
+      "time_start": 1876,
+      "time_end": 1876,
+      "kind": "work"
+    },
+    {
+      "id": "monet-giverny",
+      "title": "Monet settles at Giverny",
+      "time_start": 1883,
+      "time_end": 1883,
+      "kind": "location"
+    },
+    {
+      "id": "monet-water-lilies",
+      "title": "Monet — Water Lilies series",
+      "time_start": 1899,
+      "time_end": 1926,
+      "kind": "work"
+    },
+    {
+      "id": "manet-olympia",
+      "title": "Manet — Olympia",
+      "time_start": 1863,
+      "time_end": 1863,
+      "kind": "work"
+    }
+  ],
+  "post-impression": [
+    {
+      "id": "starry-night",
+      "title": "Van Gogh — The Starry Night",
+      "time_start": 1889,
+      "time_end": 1889,
+      "kind": "work"
+    },
+    {
+      "id": "sunflowers",
+      "title": "Van Gogh — Sunflowers series",
+      "time_start": 1888,
+      "time_end": 1889,
+      "kind": "work"
+    },
+    {
+      "id": "cezanne-mont-sainte",
+      "title": "Cézanne — Mont Sainte-Victoire series",
+      "time_start": 1885,
+      "time_end": 1906,
+      "kind": "work"
+    },
+    {
+      "id": "gauguin-tahiti",
+      "title": "Gauguin — Tahiti paintings",
+      "time_start": 1891,
+      "time_end": 1903,
+      "kind": "work"
+    },
+    {
+      "id": "seurat-sunday",
+      "title": "Seurat — A Sunday on La Grande Jatte",
+      "time_start": 1884,
+      "time_end": 1886,
+      "kind": "work"
+    }
+  ],
+  "cubism": [
+    {
+      "id": "les-demoiselles",
+      "title": "Picasso — Les Demoiselles d'Avignon",
+      "time_start": 1907,
+      "time_end": 1907,
+      "kind": "work"
+    },
+    {
+      "id": "braque-houses",
+      "title": "Braque — Houses at L'Estaque",
+      "time_start": 1908,
+      "time_end": 1908,
+      "kind": "work"
+    },
+    {
+      "id": "analytic-cubism",
+      "title": "Analytic Cubism (Picasso & Braque)",
+      "time_start": 1909,
+      "time_end": 1912,
+      "kind": "event"
+    },
+    {
+      "id": "synthetic-cubism",
+      "title": "Synthetic Cubism",
+      "time_start": 1912,
+      "time_end": 1914,
+      "kind": "event"
+    },
+    {
+      "id": "guernica",
+      "title": "Picasso — Guernica",
+      "time_start": 1937,
+      "time_end": 1937,
+      "kind": "work"
+    }
+  ],
+  "surrealism": [
+    {
+      "id": "manifesto",
+      "title": "Breton — Surrealist Manifesto",
+      "time_start": 1924,
+      "time_end": 1924,
+      "kind": "work"
+    },
+    {
+      "id": "persistence-memory",
+      "title": "Dalí — The Persistence of Memory",
+      "time_start": 1931,
+      "time_end": 1931,
+      "kind": "work"
+    },
+    {
+      "id": "magritte-treachery",
+      "title": "Magritte — The Treachery of Images",
+      "time_start": 1929,
+      "time_end": 1929,
+      "kind": "work"
+    },
+    {
+      "id": "ernst-forest",
+      "title": "Ernst — The Elephant Celebes",
+      "time_start": 1921,
+      "time_end": 1921,
+      "kind": "work"
+    },
+    {
+      "id": "miro-harlequin",
+      "title": "Miró — Harlequin's Carnival",
+      "time_start": 1924,
+      "time_end": 1925,
+      "kind": "work"
+    }
+  ],
+  "romantic": [
+    {
+      "id": "goya-third-may",
+      "title": "Goya — The Third of May 1808",
+      "time_start": 1814,
+      "time_end": 1814,
+      "kind": "work"
+    },
+    {
+      "id": "delacroix-liberty",
+      "title": "Delacroix — Liberty Leading the People",
+      "time_start": 1830,
+      "time_end": 1830,
+      "kind": "work"
+    },
+    {
+      "id": "friedrich-wanderer",
+      "title": "Friedrich — Wanderer above the Sea of Fog",
+      "time_start": 1818,
+      "time_end": 1818,
+      "kind": "work"
+    },
+    {
+      "id": "turner-fighting-temeraire",
+      "title": "Turner — The Fighting Temeraire",
+      "time_start": 1839,
+      "time_end": 1839,
+      "kind": "work"
+    }
+  ],
+  "ancient-philosophy": [
+    {
+      "id": "iliad-odyssey",
+      "title": "Homer — Iliad & Odyssey (oral → written)",
+      "time_start": -800,
+      "time_end": -700,
+      "kind": "work"
+    },
+    {
+      "id": "presocratics",
+      "title": "Presocratic philosophers",
+      "time_start": -600,
+      "time_end": -450,
+      "kind": "event"
+    },
+    {
+      "id": "socrates",
+      "title": "Socrates — Athenian inquiry",
+      "time_start": -470,
+      "time_end": -399,
+      "kind": "event"
+    },
+    {
+      "id": "plato-republic",
+      "title": "Plato — Republic",
+      "time_start": -380,
+      "time_end": -375,
+      "kind": "work"
+    },
+    {
+      "id": "aristotle-nicomachean",
+      "title": "Aristotle — Nicomachean Ethics",
+      "time_start": -335,
+      "time_end": -330,
+      "kind": "work"
+    },
+    {
+      "id": "hellenistic-academy",
+      "title": "Plato's Academy",
+      "time_start": -387,
+      "time_end": -86,
+      "kind": "location"
+    }
+  ],
+  "enlightenment-philosophy": [
+    {
+      "id": "locke-treatises",
+      "title": "Locke — Two Treatises of Government",
+      "time_start": 1689,
+      "time_end": 1689,
+      "kind": "work"
+    },
+    {
+      "id": "newton-principia",
+      "title": "Newton — Principia Mathematica",
+      "time_start": 1687,
+      "time_end": 1687,
+      "kind": "work"
+    },
+    {
+      "id": "voltaire-candide",
+      "title": "Voltaire — Candide",
+      "time_start": 1759,
+      "time_end": 1759,
+      "kind": "work"
+    },
+    {
+      "id": "rousseau-contract",
+      "title": "Rousseau — The Social Contract",
+      "time_start": 1762,
+      "time_end": 1762,
+      "kind": "work"
+    },
+    {
+      "id": "kant-critique",
+      "title": "Kant — Critique of Pure Reason",
+      "time_start": 1781,
+      "time_end": 1781,
+      "kind": "work"
+    },
+    {
+      "id": "smith-wealth",
+      "title": "Adam Smith — The Wealth of Nations",
+      "time_start": 1776,
+      "time_end": 1776,
+      "kind": "work"
+    },
+    {
+      "id": "encyclopedie",
+      "title": "Diderot & d'Alembert — Encyclopédie",
+      "time_start": 1751,
+      "time_end": 1772,
+      "kind": "work"
+    }
+  ],
+  "existentialism": [
+    {
+      "id": "kierkegaard-fear",
+      "title": "Kierkegaard — Fear and Trembling",
+      "time_start": 1843,
+      "time_end": 1843,
+      "kind": "work"
+    },
+    {
+      "id": "nietzsche-zarathustra",
+      "title": "Nietzsche — Thus Spoke Zarathustra",
+      "time_start": 1883,
+      "time_end": 1885,
+      "kind": "work"
+    },
+    {
+      "id": "heidegger-being",
+      "title": "Heidegger — Being and Time",
+      "time_start": 1927,
+      "time_end": 1927,
+      "kind": "work"
+    },
+    {
+      "id": "sartre-nausea",
+      "title": "Sartre — Nausea",
+      "time_start": 1938,
+      "time_end": 1938,
+      "kind": "work"
+    },
+    {
+      "id": "sartre-existentialism",
+      "title": "Sartre — Existentialism Is a Humanism",
+      "time_start": 1946,
+      "time_end": 1946,
+      "kind": "work"
+    },
+    {
+      "id": "camus-stranger",
+      "title": "Camus — The Stranger",
+      "time_start": 1942,
+      "time_end": 1942,
+      "kind": "work"
+    },
+    {
+      "id": "beauvoir-second-sex",
+      "title": "de Beauvoir — The Second Sex",
+      "time_start": 1949,
+      "time_end": 1949,
+      "kind": "work"
+    }
+  ],
+  "stoicism": [
+    {
+      "id": "zeno-stoa",
+      "title": "Zeno of Citium founds the Stoa",
+      "time_start": -300,
+      "time_end": -300,
+      "kind": "event"
+    },
+    {
+      "id": "epictetus-discourses",
+      "title": "Epictetus — Discourses (recorded by Arrian)",
+      "time_start": 108,
+      "time_end": 108,
+      "kind": "work"
+    },
+    {
+      "id": "seneca-letters",
+      "title": "Seneca — Letters from a Stoic",
+      "time_start": 63,
+      "time_end": 65,
+      "kind": "work"
+    },
+    {
+      "id": "marcus-meditations",
+      "title": "Marcus Aurelius — Meditations",
+      "time_start": 170,
+      "time_end": 180,
+      "kind": "work"
+    }
+  ],
+  "scholasticism": [
+    {
+      "id": "anselm-ontological",
+      "title": "Anselm — ontological argument",
+      "time_start": 1078,
+      "time_end": 1078,
+      "kind": "work"
+    },
+    {
+      "id": "abelard-sic",
+      "title": "Abelard — Sic et Non",
+      "time_start": 1122,
+      "time_end": 1122,
+      "kind": "work"
+    },
+    {
+      "id": "aquinas-summa",
+      "title": "Aquinas — Summa Theologica",
+      "time_start": 1265,
+      "time_end": 1274,
+      "kind": "work"
+    },
+    {
+      "id": "ockham-razor",
+      "title": "William of Ockham — nominalism & parsimony",
+      "time_start": 1320,
+      "time_end": 1347,
+      "kind": "work"
+    }
+  ],
+  "renaissance-era": [
+    {
+      "id": "gutenberg-bible",
+      "title": "Gutenberg Bible printed",
+      "time_start": 1455,
+      "time_end": 1455,
+      "kind": "event"
+    },
+    {
+      "id": "columbus-1492",
+      "title": "Columbus reaches the Americas",
+      "time_start": 1492,
+      "time_end": 1492,
+      "kind": "event"
+    },
+    {
+      "id": "da-vinci-notebooks",
+      "title": "Leonardo — scientific & artistic notebooks",
+      "time_start": 1490,
+      "time_end": 1510,
+      "kind": "work"
+    },
+    {
+      "id": "copernicus-revolutionibus",
+      "title": "Copernicus — De revolutionibus",
+      "time_start": 1543,
+      "time_end": 1543,
+      "kind": "work"
+    },
+    {
+      "id": "shakespeare-plays",
+      "title": "Shakespeare — major tragedies & histories",
+      "time_start": 1599,
+      "time_end": 1611,
+      "kind": "work"
+    }
+  ],
+  "enlightenment": [
+    {
+      "id": "encyclopedie",
+      "title": "Encyclopédie published (Diderot)",
+      "time_start": 1751,
+      "time_end": 1772,
+      "kind": "work"
+    },
+    {
+      "id": "us-independence",
+      "title": "American Declaration of Independence",
+      "time_start": 1776,
+      "time_end": 1776,
+      "kind": "event"
+    },
+    {
+      "id": "wealth-of-nations",
+      "title": "Adam Smith — Wealth of Nations",
+      "time_start": 1776,
+      "time_end": 1776,
+      "kind": "work"
+    },
+    {
+      "id": "french-revolution",
+      "title": "French Revolution begins",
+      "time_start": 1789,
+      "time_end": 1789,
+      "kind": "event"
+    },
+    {
+      "id": "rights-of-man",
+      "title": "Paine — Rights of Man",
+      "time_start": 1791,
+      "time_end": 1791,
+      "kind": "work"
+    },
+    {
+      "id": "kant-critique",
+      "title": "Kant — Critique of Pure Reason",
+      "time_start": 1781,
+      "time_end": 1781,
+      "kind": "work"
+    }
+  ],
+  "ww1": [
+    {
+      "id": "sarajevo",
+      "title": "Assassination of Archduke Franz Ferdinand",
+      "time_start": 1914,
+      "time_end": 1914,
+      "kind": "event"
+    },
+    {
+      "id": "marne",
+      "title": "First Battle of the Marne",
+      "time_start": 1914,
+      "time_end": 1914,
+      "kind": "event"
+    },
+    {
+      "id": "gallipoli",
+      "title": "Gallipoli campaign",
+      "time_start": 1915,
+      "time_end": 1916,
+      "kind": "event"
+    },
+    {
+      "id": "somme",
+      "title": "Battle of the Somme",
+      "time_start": 1916,
+      "time_end": 1916,
+      "kind": "event"
+    },
+    {
+      "id": "us-entry",
+      "title": "United States enters the war",
+      "time_start": 1917,
+      "time_end": 1917,
+      "kind": "event"
+    },
+    {
+      "id": "armistice",
+      "title": "Armistice of 11 November",
+      "time_start": 1918,
+      "time_end": 1918,
+      "kind": "event"
+    },
+    {
+      "id": "versailles",
+      "title": "Treaty of Versailles signed",
+      "time_start": 1919,
+      "time_end": 1919,
+      "kind": "event"
+    }
+  ],
+  "ww2": [
+    {
+      "id": "invasion-poland",
+      "title": "Germany invades Poland",
+      "time_start": 1939,
+      "time_end": 1939,
+      "kind": "event"
+    },
+    {
+      "id": "battle-britain",
+      "title": "Battle of Britain",
+      "time_start": 1940,
+      "time_end": 1940,
+      "kind": "event"
+    },
+    {
+      "id": "pearl-harbor",
+      "title": "Attack on Pearl Harbor",
+      "time_start": 1941,
+      "time_end": 1941,
+      "kind": "event"
+    },
+    {
+      "id": "stalingrad",
+      "title": "Battle of Stalingrad",
+      "time_start": 1942,
+      "time_end": 1943,
+      "kind": "event"
+    },
+    {
+      "id": "d-day",
+      "title": "D-Day — Normandy landings",
+      "time_start": 1944,
+      "time_end": 1944,
+      "kind": "event"
+    },
+    {
+      "id": "holocaust-liberation",
+      "title": "Liberation of Auschwitz",
+      "time_start": 1945,
+      "time_end": 1945,
+      "kind": "event"
+    },
+    {
+      "id": "hiroshima",
+      "title": "Atomic bombing of Hiroshima",
+      "time_start": 1945,
+      "time_end": 1945,
+      "kind": "event"
+    },
+    {
+      "id": "v-e-day",
+      "title": "Victory in Europe (VE Day)",
+      "time_start": 1945,
+      "time_end": 1945,
+      "kind": "event"
+    }
+  ],
+  "cold-war": [
+    {
+      "id": "truman-doctrine",
+      "title": "Truman Doctrine announced",
+      "time_start": 1947,
+      "time_end": 1947,
+      "kind": "event"
+    },
+    {
+      "id": "berlin-airlift",
+      "title": "Berlin Blockade & Airlift",
+      "time_start": 1948,
+      "time_end": 1949,
+      "kind": "event"
+    },
+    {
+      "id": "nato-founded",
+      "title": "NATO founded",
+      "time_start": 1949,
+      "time_end": 1949,
+      "kind": "event"
+    },
+    {
+      "id": "korean-war",
+      "title": "Korean War",
+      "time_start": 1950,
+      "time_end": 1953,
+      "kind": "event"
+    },
+    {
+      "id": "sputnik",
+      "title": "Sputnik 1 launched",
+      "time_start": 1957,
+      "time_end": 1957,
+      "kind": "event"
+    },
+    {
+      "id": "cuban-missile",
+      "title": "Cuban Missile Crisis",
+      "time_start": 1962,
+      "time_end": 1962,
+      "kind": "event"
+    },
+    {
+      "id": "apollo-11",
+      "title": "Apollo 11 Moon landing",
+      "time_start": 1969,
+      "time_end": 1969,
+      "kind": "event"
+    },
+    {
+      "id": "berlin-wall-falls",
+      "title": "Berlin Wall falls",
+      "time_start": 1989,
+      "time_end": 1989,
+      "kind": "event"
+    },
+    {
+      "id": "ussr-dissolves",
+      "title": "Dissolution of the Soviet Union",
+      "time_start": 1991,
+      "time_end": 1991,
+      "kind": "event"
+    }
+  ],
+  "industrial": [
+    {
+      "id": "spinning-jenny",
+      "title": "Spinning jenny (Hargreaves)",
+      "time_start": 1764,
+      "time_end": 1764,
+      "kind": "event"
+    },
+    {
+      "id": "steam-engine-watt",
+      "title": "Watt — improved steam engine",
+      "time_start": 1769,
+      "time_end": 1769,
+      "kind": "event"
+    },
+    {
+      "id": "crystal-palace",
+      "title": "Great Exhibition, Crystal Palace",
+      "time_start": 1851,
+      "time_end": 1851,
+      "kind": "event"
+    },
+    {
+      "id": "bessemer-steel",
+      "title": "Bessemer steel process",
+      "time_start": 1856,
+      "time_end": 1856,
+      "kind": "event"
+    },
+    {
+      "id": "transcontinental-rail",
+      "title": "US transcontinental railroad completed",
+      "time_start": 1869,
+      "time_end": 1869,
+      "kind": "event"
+    }
+  ],
+  "greece": [
+    {
+      "id": "marathon",
+      "title": "Battle of Marathon",
+      "time_start": -490,
+      "time_end": -490,
+      "kind": "event"
+    },
+    {
+      "id": "parthenon",
+      "title": "Parthenon built (Athens)",
+      "time_start": -447,
+      "time_end": -432,
+      "kind": "work"
+    },
+    {
+      "id": "peloponnesian-war",
+      "title": "Peloponnesian War",
+      "time_start": -431,
+      "time_end": -404,
+      "kind": "event"
+    },
+    {
+      "id": "plato-academy",
+      "title": "Plato founds the Academy",
+      "time_start": -387,
+      "time_end": -387,
+      "kind": "event"
+    },
+    {
+      "id": "aristotle-lyceum",
+      "title": "Aristotle — Lyceum",
+      "time_start": -335,
+      "time_end": -335,
+      "kind": "location"
+    },
+    {
+      "id": "alexander-conquests",
+      "title": "Alexander the Great — conquests",
+      "time_start": -334,
+      "time_end": -323,
+      "kind": "event"
+    }
+  ],
+  "medieval": [
+    {
+      "id": "charlemagne-crowned",
+      "title": "Charlemagne crowned emperor",
+      "time_start": 800,
+      "time_end": 800,
+      "kind": "event"
+    },
+    {
+      "id": "first-crusade",
+      "title": "First Crusade",
+      "time_start": 1096,
+      "time_end": 1099,
+      "kind": "event"
+    },
+    {
+      "id": "magna-carta",
+      "title": "Magna Carta sealed",
+      "time_start": 1215,
+      "time_end": 1215,
+      "kind": "event"
+    },
+    {
+      "id": "black-death",
+      "title": "Black Death in Europe",
+      "time_start": 1347,
+      "time_end": 1351,
+      "kind": "event"
+    },
+    {
+      "id": "gutenberg-press",
+      "title": "Gutenberg printing press",
+      "time_start": 1440,
+      "time_end": 1450,
+      "kind": "event"
+    },
+    {
+      "id": "fall-constantinople",
+      "title": "Fall of Constantinople",
+      "time_start": 1453,
+      "time_end": 1453,
+      "kind": "event"
+    }
+  ],
+  "harlem-renaissance": [
+    {
+      "id": "cotton-club",
+      "title": "Cotton Club opens (Harlem)",
+      "time_start": 1923,
+      "time_end": 1923,
+      "kind": "location"
+    },
+    {
+      "id": "hughes-weary-blues",
+      "title": "Langston Hughes — The Weary Blues",
+      "time_start": 1926,
+      "time_end": 1926,
+      "kind": "work"
+    },
+    {
+      "id": "gospel-songs",
+      "title": "James Weldon Johnson — God's Trombones",
+      "time_start": 1927,
+      "time_end": 1927,
+      "kind": "work"
+    },
+    {
+      "id": "guggenheim-fellowship",
+      "title": "Zora Neale Hurston — anthropological fieldwork",
+      "time_start": 1927,
+      "time_end": 1932,
+      "kind": "event"
+    },
+    {
+      "id": "their-eyes",
+      "title": "Zora Neale Hurston — Their Eyes Were Watching God",
+      "time_start": 1937,
+      "time_end": 1937,
+      "kind": "work"
+    }
+  ],
+  "jazz": [
+    {
+      "id": "armstrong-hot-five",
+      "title": "Louis Armstrong — Hot Five recordings",
+      "time_start": 1925,
+      "time_end": 1928,
+      "kind": "work"
+    },
+    {
+      "id": "ellington-cotton-club",
+      "title": "Duke Ellington — Cotton Club residency",
+      "time_start": 1927,
+      "time_end": 1931,
+      "kind": "event"
+    },
+    {
+      "id": "kind-of-blue",
+      "title": "Miles Davis — Kind of Blue",
+      "time_start": 1959,
+      "time_end": 1959,
+      "kind": "work"
+    }
+  ],
+  "baroque-music": [
+    {
+      "id": "monteverdi-orpheus",
+      "title": "Monteverdi — L'Orfeo",
+      "time_start": 1607,
+      "time_end": 1607,
+      "kind": "work"
+    },
+    {
+      "id": "bach-bwv",
+      "title": "Bach — major cantatas & passions",
+      "time_start": 1723,
+      "time_end": 1750,
+      "kind": "work"
+    },
+    {
+      "id": "vivaldi-four-seasons",
+      "title": "Vivaldi — The Four Seasons",
+      "time_start": 1723,
+      "time_end": 1725,
+      "kind": "work"
+    },
+    {
+      "id": "handel-water-music",
+      "title": "Handel — Water Music",
+      "time_start": 1717,
+      "time_end": 1717,
+      "kind": "work"
+    }
+  ],
+  "classical-music": [
+    {
+      "id": "haydn-london",
+      "title": "Haydn — London symphonies",
+      "time_start": 1791,
+      "time_end": 1795,
+      "kind": "work"
+    },
+    {
+      "id": "mozart-figaro",
+      "title": "Mozart — The Marriage of Figaro",
+      "time_start": 1786,
+      "time_end": 1786,
+      "kind": "work"
+    },
+    {
+      "id": "beethoven-third",
+      "title": "Beethoven — Symphony No. 3 “Eroica”",
+      "time_start": 1805,
+      "time_end": 1805,
+      "kind": "work"
+    },
+    {
+      "id": "beethoven-ninth",
+      "title": "Beethoven — Symphony No. 9",
+      "time_start": 1824,
+      "time_end": 1824,
+      "kind": "work"
+    }
+  ]
+}

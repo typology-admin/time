@@ -1,5 +1,7 @@
 import type { LodTier, TimelineNode, ViewportBounds } from './types/timeline'
 import catalog from './demo-catalog.json'
+import officeTermsBySlug from './office-terms-by-slug.json'
+import segmentDetailsBySlug from './segment-details-by-slug.json'
 
 type CatalogRow = [
   slug: string,
@@ -28,6 +30,10 @@ export const DEMO_TIMELINE_NODES: TimelineNode[] = (catalog as CatalogRow[]).map
       category,
       demo: true,
       ...(facet ? { facet } : {}),
+      ...(slug in officeTermsBySlug ? { terms: officeTermsBySlug[slug as keyof typeof officeTermsBySlug] } : {}),
+      ...(slug in segmentDetailsBySlug
+        ? { details: segmentDetailsBySlug[slug as keyof typeof segmentDetailsBySlug] }
+        : {}),
       ...(wikidataId.startsWith('FT:')
         ? {
             source: 'futuretimeline.net',

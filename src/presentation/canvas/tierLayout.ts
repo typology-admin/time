@@ -7,6 +7,11 @@ import {
 } from '../../state/segmentAgeAxis'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
 import { detailNodesForParent } from '../../data/segmentDetails'
+import {
+  buildSegmentHighlightState,
+  emphasisForNode,
+  type SegmentEmphasis,
+} from '../../state/segmentHighlight'
 import { DISPLAY_TIERS_TOP_TO_BOTTOM } from '../../state/lod/displayTiers'
 import type { TierExpansionMode } from '../../state/tierExpansion'
 
@@ -40,12 +45,15 @@ export interface LaidOutNode {
   isDetail?: boolean
   isSelected?: boolean
   isExpandedParent?: boolean
+  emphasis?: SegmentEmphasis
 }
 
 export interface TimelineLayoutOptions {
   expandedNodeId?: string | null
   selectedNodeId?: string | null
   expandedDetails?: SegmentDetailEvent[]
+  activeThemeId?: string | null
+  allLayoutNodes?: TimelineNode[]
 }
 
 /**
@@ -153,7 +161,13 @@ function placeNodesInBand(
 ): LaidOutNode[] {
   if (band.expansion === 'collapsed' || tierNodes.length === 0) return []
 
-  const { expandedNodeId = null, selectedNodeId = null } = layoutOptions
+  const { expandedNodeId = null, selectedNodeId = null, activeThemeId = null, allLayoutNodes } =
+    layoutOptions
+  const highlightState = buildSegmentHighlightState(allLayoutNodes ?? tierNodes, {
+    selectedNodeId,
+    expandedNodeId,
+    activeThemeId,
+  })
   const { mainNodes, detailNodes } = splitTierNodes(tierNodes)
   const packed = packTierWithDetailsBelowParent(mainNodes, detailNodes, expandedNodeId)
   const innerTop = band.yTop + LANE_PAD_TOP
@@ -175,6 +189,7 @@ function placeNodesInBand(
       isDetail,
       isSelected: node.id === selectedNodeId,
       isExpandedParent: node.id === expandedNodeId && !isDetail,
+      emphasis: emphasisForNode(node.id, highlightState),
     }
   })
 }
@@ -205,6 +220,10 @@ export function layoutTimeline(
   const expandedNodeId = layoutOptions.expandedNodeId ?? null
   const expandedDetails = layoutOptions.expandedDetails ?? []
   const layoutNodes = nodesForLayout(nodes, expandedNodeId, expandedDetails)
+  const layoutOptionsWithNodes: TimelineLayoutOptions = {
+    ...layoutOptions,
+    allLayoutNodes: layoutNodes,
+  }
 
   const byTier = new Map<LodTier, TimelineNode[]>()
   for (const node of layoutNodes) {
@@ -243,7 +262,7 @@ export function layoutTimeline(
 
   const rows: LaidOutNode[] = []
   for (const band of bands) {
-    rows.push(...placeNodesInBand(band, byTier.get(band.tier) ?? [], layoutOptions))
+    rows.push(...placeNodesInBand(band, byTier.get(band.tier) ?? [], layoutOptionsWithNodes))
   }
 
   const expanded = layoutOptions.expandedNodeId ?? null

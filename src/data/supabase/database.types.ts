@@ -9,6 +9,54 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          id: string
+          email: string | null
+          display_name: string | null
+          role: Database['public']['Enums']['user_role']
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          email?: string | null
+          display_name?: string | null
+          role?: Database['public']['Enums']['user_role']
+          created_at?: string
+          updated_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['profiles']['Insert']>
+        Relationships: []
+      }
+      segment_suggestions: {
+        Row: {
+          id: string
+          submitted_by: string
+          status: Database['public']['Enums']['suggestion_status']
+          kind: Database['public']['Enums']['suggestion_kind']
+          title: string
+          payload: Json
+          reviewer_id: string | null
+          review_note: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          submitted_by: string
+          status?: Database['public']['Enums']['suggestion_status']
+          kind: Database['public']['Enums']['suggestion_kind']
+          title: string
+          payload?: Json
+          reviewer_id?: string | null
+          review_note?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['segment_suggestions']['Insert']>
+        Relationships: []
+      }
       timeline_nodes: {
         Row: {
           id: string
@@ -57,6 +105,9 @@ export type Database = {
       }
     }
     Enums: {
+      user_role: 'viewer' | 'editor' | 'admin'
+      suggestion_status: 'pending' | 'approved' | 'rejected'
+      suggestion_kind: 'segment' | 'detail' | 'edit'
       lod_tier:
         | 'tier_1_galactic'
         | 'tier_2_geologic'

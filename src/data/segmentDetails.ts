@@ -1,4 +1,5 @@
 import { fetchWikidataSegmentDetails } from './fetchWikidataDetails'
+import segmentDetailsBySlug from './segment-details-by-slug.json'
 import type { TimelineNode } from './types/timeline'
 
 export type SegmentDetailKind = 'location' | 'work' | 'family' | 'relationship' | 'event'
@@ -334,27 +335,127 @@ const WIKIDATA_TO_SLUG: Record<string, string> = {
   Q517: 'napoleon',
   Q692: 'shakespeare',
   Q8102: 'churchill',
+  Q4692: 'renaissance-art',
+  Q40415: 'impressionism',
+  Q40416: 'post-impression',
+  Q42944: 'cubism',
+  Q42945: 'surrealism',
+  Q37068: 'romantic',
+  Q5131: 'ancient-philosophy',
+  Q8974: 'enlightenment-philosophy',
+  Q8366: 'existentialism',
+  Q48235: 'stoicism',
+  Q7332: 'scholasticism',
+  Q12564: 'enlightenment',
+  Q361: 'ww1',
+  Q362: 'ww2',
+  Q8683: 'cold-war',
+  Q2269: 'industrial',
+  Q11772: 'greece',
+  Q12554: 'medieval',
+  Q8368: 'harlem-renaissance',
+  Q188539: 'jazz',
+  Q8361: 'baroque-music',
+  Q8362: 'classical-music',
+  Q37853: 'baroque',
+}
+
+type OfficeTermMeta = { start: number; end: number; label?: string; title?: string }
+type CuratedDetailMeta = {
+  id?: string
+  start?: number
+  end?: number
+  time_start?: number
+  time_end?: number
+  label?: string
+  title?: string
+  kind?: string
+}
+
+const DETAIL_KINDS = new Set<SegmentDetailKind>([
+  'location',
+  'work',
+  'family',
+  'relationship',
+  'event',
+])
+
+function normalizeCuratedDetails(raw: unknown): SegmentDetailEvent[] {
+  if (!Array.isArray(raw)) return []
+  const events: SegmentDetailEvent[] = []
+  raw.forEach((entry, index) => {
+    if (entry == null || typeof entry !== 'object') return
+    const row = entry as CuratedDetailMeta & { id?: string }
+    const start = row.time_start ?? row.start
+    const end = row.time_end ?? row.end
+    if (typeof start !== 'number' || typeof end !== 'number') return
+    const label = row.title ?? row.label
+    const kindRaw = row.kind
+    const kind: SegmentDetailKind =
+      typeof kindRaw === 'string' && DETAIL_KINDS.has(kindRaw as SegmentDetailKind)
+        ? (kindRaw as SegmentDetailKind)
+        : 'event'
+    events.push({
+      id: typeof row.id === 'string' ? row.id : `detail-${index}`,
+      title: typeof label === 'string' && label.length > 0 ? label : 'Notable event',
+      time_start: start,
+      time_end: end,
+      kind,
+    })
+  })
+  return events
+}
+
+function curatedDetailsForSlug(slug: string): SegmentDetailEvent[] {
+  const fromFile = (segmentDetailsBySlug as Record<string, unknown>)[slug]
+  const normalized = normalizeCuratedDetails(fromFile)
+  if (normalized.length > 0) return normalized
+  return DETAIL_BY_SLUG[slug] ?? []
 }
 
 /** Resolve catalog slug for API UUID nodes, demo nodes, or legacy demo-* ids. */
 export function segmentDetailSlug(node: TimelineNode): string | null {
-  if (node.id.startsWith('demo-')) {
-    const slug = node.id.slice(5)
-    if (slug in DETAIL_BY_SLUG) return slug
-  }
-  if (node.wikidata_id && node.wikidata_id in WIKIDATA_TO_SLUG) {
-    return WIKIDATA_TO_SLUG[node.wikidata_id]
+  if (node.id.startsWith('demo-')) return node.id.slice(5)
+  if (node.wikidata_id) {
+    const base = node.wikidata_id.replace(/b$/i, '')
+    if (base in WIKIDATA_TO_SLUG) return WIKIDATA_TO_SLUG[base]
   }
   return null
 }
 
 export function getStaticSegmentDetails(node: TimelineNode): SegmentDetailEvent[] {
   const slug = segmentDetailSlug(node)
-  return slug ? (DETAIL_BY_SLUG[slug] ?? []) : []
+  return slug ? curatedDetailsForSlug(slug) : []
 }
 
 function isWikidataQid(id: string | null): boolean {
   return id != null && /^Q\d+/i.test(id)
+}
+
+function termsFromMetadata(node: TimelineNode): SegmentDetailEvent[] {
+  const raw = node.metadata?.terms
+  if (!Array.isArray(raw)) return []
+  const events: SegmentDetailEvent[] = []
+  raw.forEach((entry, index) => {
+    if (entry == null || typeof entry !== 'object') return
+    const term = entry as OfficeTermMeta
+    const start = term.start
+    const end = term.end
+    if (typeof start !== 'number' || typeof end !== 'number') return
+    const label = term.label ?? term.title
+    events.push({
+      id: `term-${index}`,
+      title: typeof label === 'string' && label.length > 0 ? label : 'Term in office',
+      time_start: start,
+      time_end: end,
+      kind: 'event',
+    })
+  })
+  return events
+}
+
+function detailsFromMetadata(node: TimelineNode): SegmentDetailEvent[] {
+  return normalizeCuratedDetails(node.metadata?.details)
 }
 
 function fallbackDetails(node: TimelineNode): SegmentDetailEvent[] {
@@ -391,6 +492,12 @@ function fallbackDetails(node: TimelineNode): SegmentDetailEvent[] {
 /** Load sub-events: static catalog → Wikidata → minimal fallback. */
 export async function loadSegmentDetails(node: TimelineNode): Promise<SegmentDetailEvent[]> {
   if (node.metadata?.isDetail === true) return []
+
+  const termDetails = termsFromMetadata(node)
+  if (termDetails.length > 0) return termDetails
+
+  const metaDetails = detailsFromMetadata(node)
+  if (metaDetails.length > 0) return metaDetails
 
   const staticDetails = getStaticSegmentDetails(node)
   if (staticDetails.length > 0) return staticDetails

@@ -20,6 +20,7 @@ const PROPERTY_SPECS: PropertySpec[] = [
   { pid: 'P25', kind: 'family', title: (l) => `Mother: ${l}`, mode: 'entity' },
   { pid: 'P40', kind: 'family', title: (l) => `Child: ${l}`, mode: 'entity' },
   { pid: 'P800', kind: 'work', title: (l) => l, mode: 'entity' },
+  { pid: 'P527', kind: 'work', title: (l) => l, mode: 'entity-range' },
   { pid: 'P39', kind: 'event', title: (l) => l, mode: 'entity-range' },
   { pid: 'P112', kind: 'event', title: (l) => `Founded by ${l}`, mode: 'entity' },
   { pid: 'P571', kind: 'event', title: () => 'Inception', mode: 'time' },

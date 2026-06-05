@@ -13,17 +13,23 @@ export const PARENT_THUMB_SIZE = 36
 const THUMB_INSET = 6
 
 const CLUSTER_MAX_ITEMS = 14
-const CLUSTER_MAX_WIDTH = 168
-const CLUSTER_LINE_H = 15
-const CLUSTER_HEADER_H = 16
-const CLUSTER_PAD = 6
+const CLUSTER_MAX_WIDTH = 200
+/** Vertical padding on `.segment-detail-cluster` (8px top + 8px bottom). */
+const CLUSTER_PAD_V = 16
+/** Header row + border + gaps (includes dismiss control). */
+const CLUSTER_HEADER_BLOCK = 30
+const CLUSTER_ITEM_H = 16
+const CLUSTER_ITEM_GAP = 6
+const CLUSTER_BAR_GAP = 3
 const SEGMENT_START_VISIBLE_PAD = 8
 
 export interface DetailClusterItem {
   id: string
+  nodeId: string
   title: string
   short: string
   kind: SegmentDetailKind | 'event'
+  wikidataId: string | null
 }
 
 export interface DetailClusterAnnotation {
@@ -35,6 +41,10 @@ export interface DetailClusterAnnotation {
   maxHeight: number
   items: DetailClusterItem[]
   overflow: number
+  /** Bar anchor in plot coordinates (for connector curve). */
+  anchorX: number
+  anchorY: number
+  placement: 'above' | 'below'
 }
 
 export interface ParentChromeLayout {
@@ -69,7 +79,8 @@ function shortTitle(title: string, maxLen = 32): string {
 
 function clusterHeight(itemCount: number): number {
   const lines = Math.min(itemCount, CLUSTER_MAX_ITEMS)
-  return CLUSTER_HEADER_H + lines * CLUSTER_LINE_H + CLUSTER_PAD * 2
+  const listGaps = Math.max(0, lines - 1) * CLUSTER_ITEM_GAP
+  return CLUSTER_PAD_V + CLUSTER_HEADER_BLOCK + lines * CLUSTER_ITEM_H + listGaps
 }
 
 /** Match canvas bar geometry (see drawSegments / hitTestSegment). */
@@ -215,9 +226,11 @@ export function layoutDetailClusters(
     const sorted = [...rows].sort((a, b) => a.node.title.localeCompare(b.node.title))
     const items: DetailClusterItem[] = sorted.map((r) => ({
       id: r.node.id,
+      nodeId: r.node.id,
       title: r.node.title,
       short: shortTitle(`${detailLabelPrefix(r.node)}${r.node.title}`, 36),
       kind: (r.node.metadata?.detailKind as SegmentDetailKind) ?? 'event',
+      wikidataId: r.node.wikidata_id,
     }))
     const overflow = Math.max(0, items.length - CLUSTER_MAX_ITEMS)
     const visible = items.slice(0, CLUSTER_MAX_ITEMS)
@@ -229,6 +242,7 @@ export function layoutDetailClusters(
       timeLabel: clusterTimeLabel(rows),
       anchorX,
       bandTop,
+      bandBottom,
       bandH,
       maxWidth,
       maxHeight: h,
@@ -246,14 +260,22 @@ export function layoutDetailClusters(
     const w = d.maxWidth
     const h = d.maxHeight
     let left = Math.max(innerLeft, Math.min(d.anchorX - w / 2, innerRight - w))
-    let top =
-      d.bandH >= h ? d.bandTop + (d.bandH - h) / 2 : d.bandTop
+    let placement: 'above' | 'below' = 'below'
+    let top = d.bandBottom + CLUSTER_BAR_GAP
+    let anchorY = d.bandBottom
+
+    const fitsBelow = top + h <= zoneBottom + 2
+    if (!fitsBelow) {
+      placement = 'above'
+      top = d.bandTop - h - CLUSTER_BAR_GAP
+      anchorY = d.bandTop
+    }
 
     top = Math.max(zoneTop, Math.min(top, zoneBottom - h))
 
-    for (let guard = 0; guard < 24; guard++) {
+    for (let guard = 0; guard < 20; guard++) {
       const box: Box = { l: left, t: top, r: left + w, b: top + h }
-      if (!placed.some((p) => overlaps(p, box))) {
+      if (!placed.some((p) => overlaps(p, box, 2))) {
         placed.push(box)
         out.push({
           key: d.key,
@@ -264,13 +286,20 @@ export function layoutDetailClusters(
           maxHeight: h,
           items: d.items,
           overflow: d.overflow,
+          anchorX: d.anchorX,
+          anchorY,
+          placement,
         })
         break
       }
-      top += h + 2
-      left = Math.max(innerLeft, Math.min(d.anchorX - w / 2, innerRight - w))
-      if (top + h > zoneBottom) {
-        top = zoneTop
+      // Nudge horizontally first (stay tight to bar)
+      const nudge = (guard % 2 === 0 ? 1 : -1) * (6 + Math.floor(guard / 2) * 5)
+      left = Math.max(innerLeft, Math.min(left + nudge, innerRight - w))
+      if (guard > 6 && placement === 'below') {
+        placement = 'above'
+        top = d.bandTop - h - CLUSTER_BAR_GAP
+        anchorY = d.bandTop
+        top = Math.max(zoneTop, top)
       }
     }
   }

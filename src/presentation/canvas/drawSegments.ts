@@ -5,6 +5,7 @@ import {
   segmentBarStroke,
   segmentColor,
   type CanvasTheme,
+  type SegmentBarEmphasis,
 } from '../../state/lod/tierColors'
 
 /** Bars wider than this use a compact anchored label, not a full-width overlay. */
@@ -31,7 +32,12 @@ export function drawTimeSegment(
   scaleMode: TimeScaleMode,
   width: number,
   theme: CanvasTheme = getCanvasTheme(),
-  options?: { drawExternalStub?: boolean; highlighted?: boolean; isDetail?: boolean },
+  options?: {
+    drawExternalStub?: boolean
+    highlighted?: boolean
+    isDetail?: boolean
+    emphasis?: SegmentBarEmphasis
+  },
 ): void {
   const barW = Math.max(x1 - x0, height)
   const radius = height / 2
@@ -49,10 +55,14 @@ export function drawTimeSegment(
 
   ctx.beginPath()
   ctx.roundRect(left, top, barW, height, radius)
-  ctx.fillStyle = segmentBarFill(tier, category, theme, { isDetail: options?.isDetail })
+  const emphasis = options?.emphasis ?? (options?.highlighted ? 'emphasized' : 'normal')
+  ctx.fillStyle = segmentBarFill(tier, category, theme, {
+    isDetail: options?.isDetail,
+    emphasis,
+  })
   ctx.fill()
 
-  if (options?.highlighted) {
+  if (options?.highlighted || emphasis === 'emphasized') {
     ctx.strokeStyle = segmentBarStroke(tier, category, theme, true)
     ctx.lineWidth = 2
     ctx.beginPath()

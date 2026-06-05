@@ -1,0 +1,120 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Session, User } from '@supabase/supabase-js'
+import { getSupabase } from '../../data/supabase/bootstrap'
+
+export type UserRole = 'viewer' | 'editor' | 'admin'
+
+export interface UserProfile {
+  id: string
+  email: string | null
+  displayName: string | null
+  role: UserRole
+}
+
+interface AuthState {
+  session: Session | null
+  user: User | null
+  profile: UserProfile | null
+  loading: boolean
+}
+
+export function useAuth() {
+  const [state, setState] = useState<AuthState>({
+    session: null,
+    user: null,
+    profile: null,
+    loading: true,
+  })
+
+  const loadProfile = useCallback(async (userId: string) => {
+    const supabase = getSupabase()
+    if (!supabase) return null
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, email, display_name, role')
+      .eq('id', userId)
+      .maybeSingle()
+    if (error || !data) return null
+    return {
+      id: data.id,
+      email: data.email,
+      displayName: data.display_name,
+      role: data.role as UserRole,
+    }
+  }, [])
+
+  useEffect(() => {
+    const supabase = getSupabase()
+    if (!supabase) {
+      setState((s) => ({ ...s, loading: false }))
+      return
+    }
+
+    let cancelled = false
+
+    const applySession = async (session: Session | null) => {
+      if (cancelled) return
+      if (!session?.user) {
+        setState({ session: null, user: null, profile: null, loading: false })
+        return
+      }
+      const profile = await loadProfile(session.user.id)
+      if (cancelled) return
+      setState({
+        session,
+        user: session.user,
+        profile,
+        loading: false,
+      })
+    }
+
+    void supabase.auth.getSession().then(({ data }) => applySession(data.session))
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      void applySession(session)
+    })
+
+    return () => {
+      cancelled = true
+      sub.subscription.unsubscribe()
+    }
+  }, [loadProfile])
+
+  const signInWithPassword = useCallback(async (email: string, password: string) => {
+    const supabase = getSupabase()
+    if (!supabase) throw new Error('Supabase not configured')
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) throw error
+  }, [])
+
+  const signUpWithPassword = useCallback(async (email: string, password: string) => {
+    const supabase = getSupabase()
+    if (!supabase) throw new Error('Supabase not configured')
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: window.location.origin },
+    })
+    if (error) throw error
+    return { needsConfirmation: !data.session }
+  }, [])
+
+  const signOut = useCallback(async () => {
+    const supabase = getSupabase()
+    if (!supabase) return
+    await supabase.auth.signOut()
+  }, [])
+
+  const canEditGlobal = state.profile?.role === 'editor' || state.profile?.role === 'admin'
+  const canReview = canEditGlobal
+
+  return {
+    ...state,
+    signInWithPassword,
+    signUpWithPassword,
+    signOut,
+    canEditGlobal,
+    canReview,
+    isAuthenticated: !!state.user,
+  }
+}

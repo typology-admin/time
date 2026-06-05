@@ -17,6 +17,8 @@ import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode } from '../../data/types/timeline'
 import { TimelineCanvas } from '../canvas/TimelineCanvas'
+import { useAuth } from '../../state/hooks/useAuth'
+import { AuthLoginModal } from './AuthLoginModal'
 import { TimelineAboutModal } from './TimelineAboutModal'
 import { TimelineNavDock } from './TimelineNavDock'
 import { ThemeToggle } from './ThemeToggle'
@@ -25,7 +27,7 @@ import { WikipediaConfirmModal } from './WikipediaConfirmModal'
 
 interface WikipediaConfirmState {
   title: string
-  qid: string
+  qid: string | null
 }
 
 export function TimelineShell() {
@@ -46,10 +48,19 @@ export function TimelineShell() {
   const { expansion, cycleTier } = useTierExpansion()
   const { sidebarCollapsed, toggleSidebar } = useTierSidebar()
   const { filters, toggleFilter, resetTierFilters } = useTierFilters()
-  const { nodes: rawNodes, loading, error } = useTimelineData(zoom)
+  const auth = useAuth()
+  const [meshRefreshKey, setMeshRefreshKey] = useState(0)
+  const { nodes: rawNodes, loading, error } = useTimelineData(
+    zoom,
+    auth.user?.id ?? null,
+    meshRefreshKey,
+  )
   const nodes = useMemo(() => filterTimelineNodes(rawNodes, filters), [rawNodes, filters])
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null)
+  const [subSegmentRevealKey, setSubSegmentRevealKey] = useState(0)
+  const [activeThemeId, setActiveThemeId] = useState<string | null>(null)
+  const [authOpen, setAuthOpen] = useState(false)
   const [timeWindow, setTimeWindow] = useState<TimeWindow | null>(null)
   const { personalSegment, applyPersonalSegment, clearPersonalSegment } = usePersonalSegment()
   const { annotationsVisible, toggleAnnotationsVisible } = useSegmentAnnotationsVisible()
@@ -116,6 +127,11 @@ export function TimelineShell() {
   }, [zoom.level, zoom.viewport, personalSegment])
   const { ensureDetails, detailsForParent, resolveParent, loadingParentId } = useSegmentDetails()
   const expandedDetails = detailsForParent(expandedNodeId)
+  const selectedNode = useMemo(
+    () => (selectedNodeId ? nodes.find((n) => n.id === selectedNodeId) ?? null : null),
+    [nodes, selectedNodeId],
+  )
+  const bumpMesh = useCallback(() => setMeshRefreshKey((k) => k + 1), [])
 
   const handleSelectSegment = useCallback(
     (node: TimelineNode | null) => {
@@ -124,9 +140,25 @@ export function TimelineShell() {
         setExpandedNodeId(null)
         return
       }
+
+      const isDetailChild =
+        node.metadata?.isDetail === true &&
+        typeof node.metadata?.parentId === 'string'
+      const isDetailOfExpanded =
+        isDetailChild && expandedNodeId === node.metadata!.parentId
+
+      if (expandedNodeId && !isDetailChild && node.id === expandedNodeId) {
+        setExpandedNodeId(null)
+        setSelectedNodeId(node.id)
+        return
+      }
+
       setSelectedNodeId(node.id)
-      const parentKey = segmentParentId(node)
-      if (expandedNodeId && expandedNodeId !== parentKey) {
+      if (isDetailOfExpanded) {
+        setSubSegmentRevealKey((k) => k + 1)
+      }
+
+      if (expandedNodeId && !isDetailOfExpanded && node.id !== expandedNodeId) {
         setExpandedNodeId(null)
       }
     },
@@ -156,20 +188,55 @@ export function TimelineShell() {
     [nodes, expandedNodeId, resolveParent],
   )
 
+  const handleRequestDetailWikipedia = useCallback(
+    (title: string, wikidataId: string | null, fallbackQid?: string | null) => {
+      const qid =
+        wikidataId && /^Q\d/i.test(wikidataId)
+          ? wikidataId
+          : fallbackQid && /^Q\d/i.test(fallbackQid)
+            ? fallbackQid
+            : null
+      setWikipediaConfirm({ title, qid })
+    },
+    [],
+  )
+
   const cancelWikipediaConfirm = useCallback(() => {
     if (!wikipediaOpening) setWikipediaConfirm(null)
   }, [wikipediaOpening])
+
+  const handleZoomToSegment = useCallback(
+    (node: TimelineNode) => {
+      const parentKey = segmentParentId(node)
+      const target =
+        node.metadata?.isDetail === true
+          ? rawNodes.find((n) => n.id === parentKey) ?? node
+          : node
+      const span = target.time_end - target.time_start
+      const pad = Math.max(2, span * 0.15)
+      if (span < 0.5) {
+        zoomToTimeRange(target.time_start - 10, target.time_end + 10)
+      } else {
+        zoomToTimeRange(target.time_start - pad, target.time_end + pad)
+      }
+      setSelectedNodeId(target.id)
+    },
+    [rawNodes, zoomToTimeRange],
+  )
 
   const confirmWikipediaOpen = useCallback(async () => {
     if (!wikipediaConfirm) return
     setWikipediaOpening(true)
     try {
-      const url = await fetchWikipediaArticleUrl(wikipediaConfirm.qid, {
-        expectedTitle: wikipediaConfirm.title,
-      })
-      if (url) {
-        window.open(url, '_blank', 'noopener,noreferrer')
+      let url: string | null = null
+      if (wikipediaConfirm.qid) {
+        url = await fetchWikipediaArticleUrl(wikipediaConfirm.qid, {
+          expectedTitle: wikipediaConfirm.title,
+        })
+      } else {
+        url = `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(wikipediaConfirm.title)}`
       }
+      if (url) window.open(url, '_blank', 'noopener,noreferrer')
     } finally {
       setWikipediaOpening(false)
       setWikipediaConfirm(null)
@@ -198,6 +265,13 @@ export function TimelineShell() {
             <button
               type="button"
               className="timeline-chrome-btn"
+              onClick={() => setAuthOpen(true)}
+            >
+              {auth.profile ? auth.profile.displayName ?? 'Account' : 'Sign in'}
+            </button>
+            <button
+              type="button"
+              className="timeline-chrome-btn"
               onClick={() => setAboutOpen(true)}
             >
               About
@@ -222,6 +296,7 @@ export function TimelineShell() {
           selectedNodeId={selectedNodeId}
           expandedNodeId={expandedNodeId}
           expandedDetails={expandedDetails}
+          activeThemeId={activeThemeId}
           timeWindow={timeWindow}
           personalSegment={personalSegment}
           emptyHint={emptyHint}
@@ -232,9 +307,20 @@ export function TimelineShell() {
           onSelectSegment={handleSelectSegment}
           onExpandSegment={handleExpandSegment}
           onRequestWikipediaConfirm={handleRequestWikipediaConfirm}
+          onRequestDetailWikipedia={handleRequestDetailWikipedia}
+          onZoomToSegment={handleZoomToSegment}
+          subSegmentRevealKey={subSegmentRevealKey}
           annotationsVisible={annotationsVisible}
         />
       </div>
+      <AuthLoginModal
+        open={authOpen}
+        profile={auth.profile}
+        onClose={() => setAuthOpen(false)}
+        onSignIn={auth.signInWithPassword}
+        onSignUp={auth.signUpWithPassword}
+        onSignOut={auth.signOut}
+      />
       <TimelineAboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <WikipediaConfirmModal
         open={wikipediaConfirm !== null}
@@ -268,6 +354,11 @@ export function TimelineShell() {
         onSharePersonalSegment={sharePersonalSegment}
         annotationsVisible={annotationsVisible}
         onToggleAnnotationsVisible={toggleAnnotationsVisible}
+        activeThemeId={activeThemeId}
+        onSelectTheme={setActiveThemeId}
+        auth={auth}
+        selectedNode={selectedNode}
+        onMeshRefresh={bumpMesh}
       />
     </div>
   )

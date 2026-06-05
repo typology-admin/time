@@ -9,7 +9,13 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FUTURE_TIMELINE_CATALOG } from './futuretimeline-catalog.mjs'
 import { GRANULARITY_CATALOG } from './catalog-granularity.mjs'
-import { EXPANDED_PEOPLE_CATALOG } from './catalog-expanded-people.mjs'
+import { EXPANDED_PEOPLE_CATALOG, OFFICE_TERMS_BY_SLUG } from './catalog-expanded-people.mjs'
+import {
+  DE_CHANCELLORS_DATA,
+  UK_PMS_DATA,
+  US_PRESIDENTS_DATA,
+} from './office-leaders-data.mjs'
+import { SEGMENT_DETAILS_BY_SLUG } from './segment-details-data.mjs'
 import { MORE_HISTORY_CULTURE_CATALOG } from './catalog-more-history-culture.mjs'
 import { ECONOMY_CATALOG } from './catalog-economy.mjs'
 import { PEOPLE_AWARDS_SPORTS_CATALOG } from './catalog-people-awards-sports.mjs'
@@ -22,7 +28,7 @@ const AWARD_BY_SLUG = {
   einstein: 'nobel',
   mlk: 'nobel',
   mandela: 'nobel',
-  churchill: 'nobel',
+  'uk-pm-churchill': 'nobel',
   'bob-dylan': 'nobel',
 }
 
@@ -256,17 +262,36 @@ function normalizeCatalogRow(row) {
   return row
 }
 
-const CATALOG = [
-  ...HISTORICAL_CATALOG,
-  ...GRANULARITY_CATALOG,
-  ...EXPANDED_PEOPLE_CATALOG,
-  ...MORE_HISTORY_CULTURE_CATALOG,
-  ...ECONOMY_CATALOG,
-  ...PEOPLE_AWARDS_SPORTS_CATALOG,
-  ...DESIGN_CATALOG,
-  ...SCIENCE_CATALOG,
-  ...FUTURE_TIMELINE_CATALOG,
-].map(normalizeCatalogRow)
+/** Wikidata ids already represented as National leaders (office) rows — drop duplicate person bars. */
+const OFFICE_HOLDER_QIDS = new Set(
+  [...US_PRESIDENTS_DATA, ...DE_CHANCELLORS_DATA, ...UK_PMS_DATA].map((row) =>
+    String(row[4]).replace(/b$/, ''),
+  ),
+)
+
+function dedupeOfficeHolders(rows) {
+  return rows.filter((row) => {
+    const [, entityType, , , , tier, category, wid] = row
+    if (category === 'office') return true
+    if (entityType !== 'person' || tier !== 'tier_5_human') return true
+    const baseQid = String(wid).replace(/b$/, '')
+    return !OFFICE_HOLDER_QIDS.has(baseQid)
+  })
+}
+
+const CATALOG = dedupeOfficeHolders(
+  [
+    ...HISTORICAL_CATALOG,
+    ...GRANULARITY_CATALOG,
+    ...EXPANDED_PEOPLE_CATALOG,
+    ...MORE_HISTORY_CULTURE_CATALOG,
+    ...ECONOMY_CATALOG,
+    ...PEOPLE_AWARDS_SPORTS_CATALOG,
+    ...DESIGN_CATALOG,
+    ...SCIENCE_CATALOG,
+    ...FUTURE_TIMELINE_CATALOG,
+  ].map(normalizeCatalogRow),
+)
 
 function sqlEscape(s) {
   return s.replace(/'/g, "''")
@@ -300,6 +325,10 @@ function metadataJson(category, wid, slug, facet) {
   const award = AWARD_BY_SLUG[slug]
   if (award) base.award = award
   if (category === 'awards' && facet) base.award = facet
+  const terms = OFFICE_TERMS_BY_SLUG[slug]
+  if (terms?.length) base.terms = terms
+  const details = SEGMENT_DETAILS_BY_SLUG[slug]
+  if (details?.length) base.details = details
   if (String(wid).startsWith('FT:')) {
     base.source = 'futuretimeline.net'
     base.sourceUrl = SOURCE_FT
@@ -309,6 +338,25 @@ function metadataJson(category, wid, slug, facet) {
 
 const jsonPath = join(root, 'src/data/demo-catalog.json')
 writeFileSync(jsonPath, JSON.stringify(CATALOG, null, 2) + '\n')
+
+const officeTermsPath = join(root, 'src/data/office-terms-by-slug.json')
+writeFileSync(officeTermsPath, JSON.stringify(OFFICE_TERMS_BY_SLUG, null, 2) + '\n')
+
+/** Client shape matches SegmentDetailEvent (time_start / time_end). */
+const segmentDetailsForClient = Object.fromEntries(
+  Object.entries(SEGMENT_DETAILS_BY_SLUG).map(([slug, rows]) => [
+    slug,
+    rows.map((d) => ({
+      id: d.id,
+      title: d.title,
+      time_start: d.start,
+      time_end: d.end,
+      kind: d.kind,
+    })),
+  ]),
+)
+const segmentDetailsPath = join(root, 'src/data/segment-details-by-slug.json')
+writeFileSync(segmentDetailsPath, JSON.stringify(segmentDetailsForClient, null, 2) + '\n')
 
 const values = CATALOG.map(
   ([slug, entityType, title, start, end, tier, category, wid, facet]) =>

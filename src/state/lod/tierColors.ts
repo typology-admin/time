@@ -140,17 +140,44 @@ export function segmentColor(
   return `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`
 }
 
+export type SegmentBarEmphasis = 'normal' | 'emphasized' | 'dimmed'
+
 /** Vibrant pastel fills for timeline bars — readable dark labels on light theme. */
 export function segmentBarFill(
   tier: LodTier,
   category: string,
   theme: CanvasTheme,
-  options?: { isDetail?: boolean },
+  options?: { isDetail?: boolean; emphasis?: SegmentBarEmphasis },
 ): string {
   const { hue, sat, light } = tierSegmentHsl(tier, category, theme)
+  const emphasis = options?.emphasis ?? 'normal'
   if (tier === 'tier_7_economy') {
-    const alpha = options?.isDetail ? 0.88 : 0.94
-    return `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`
+    let alpha = options?.isDetail ? 0.88 : 0.94
+    let effSat = sat
+    let effLight = light
+    if (emphasis === 'emphasized') {
+      effSat = Math.min(sat + 18, 42)
+      effLight = theme === 'dark' ? light + 8 : light - 6
+      alpha = 0.98
+    } else if (emphasis === 'dimmed') {
+      effSat = Math.max(sat - 6, 4)
+      alpha = options?.isDetail ? 0.5 : 0.58
+    }
+    return `hsla(${hue}, ${effSat}%, ${effLight}%, ${alpha})`
+  }
+  if (emphasis === 'emphasized') {
+    const alpha = options?.isDetail ? 0.92 : 0.98
+    if (theme === 'dark') {
+      return `hsla(${hue}, 82%, 44%, ${alpha})`
+    }
+    return `hsla(${hue}, 78%, 58%, ${alpha})`
+  }
+  if (emphasis === 'dimmed') {
+    const alpha = options?.isDetail ? 0.42 : 0.48
+    if (theme === 'dark') {
+      return `hsla(${hue}, 28%, 38%, ${alpha})`
+    }
+    return `hsla(${hue}, 24%, 78%, ${alpha})`
   }
   if (theme === 'dark') {
     const alpha = options?.isDetail ? 0.82 : 0.9

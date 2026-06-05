@@ -9,7 +9,7 @@ import type { TierExpansionMode } from '../../state/tierExpansion'
 import { tierLabelWidth } from '../../state/tierSidebar'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
 import { SegmentThumbnails } from '../components/SegmentThumbnails'
-import { registerDoubleTap } from '../../state/doubleTap'
+import { EMPTY_MULTI_TAP, registerMultiTap, type MultiTapState } from '../../state/doubleTap'
 import { segmentParentId } from '../../data/segmentDetails'
 import { TierLabelColumn } from '../components/TierLabelColumn'
 import { TimeframeFocusVeil } from '../components/TimeframeFocusOverlay'
@@ -43,11 +43,19 @@ export interface TimelineCanvasProps {
   selectedNodeId: string | null
   expandedNodeId: string | null
   expandedDetails: SegmentDetailEvent[]
+  activeThemeId?: string | null
   timeWindow: TimeWindow | null
   personalSegment: PersonalSegment | null
   onSelectSegment: (node: TimelineNode | null) => void
   onExpandSegment: (node: TimelineNode) => void
   onRequestWikipediaConfirm: (node: TimelineNode) => void
+  onRequestDetailWikipedia?: (
+    title: string,
+    wikidataId: string | null,
+    fallbackQid?: string | null,
+  ) => void
+  onZoomToSegment?: (node: TimelineNode) => void
+  subSegmentRevealKey?: number
   annotationsVisible?: boolean
 }
 
@@ -70,11 +78,15 @@ export function TimelineCanvas({
   selectedNodeId,
   expandedNodeId,
   expandedDetails,
+  activeThemeId = null,
   timeWindow,
   personalSegment,
   onSelectSegment,
   onExpandSegment,
   onRequestWikipediaConfirm,
+  onRequestDetailWikipedia,
+  onZoomToSegment,
+  subSegmentRevealKey = 0,
   annotationsVisible = true,
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -86,7 +98,7 @@ export function TimelineCanvas({
     lastX: 0,
     startX: 0,
   })
-  const lastTapRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 })
+  const lastTapRef = useRef<MultiTapState>(EMPTY_MULTI_TAP)
   const pendingSelectRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pinchRef = useRef<{ active: boolean; dist: number }>({ active: false, dist: 0 })
   const lastExpandGestureRef = useRef<{ parentKey: string; at: number } | null>(null)
@@ -100,8 +112,9 @@ export function TimelineCanvas({
         expandedNodeId,
         selectedNodeId,
         expandedDetails,
+        activeThemeId,
       }),
-    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails],
+    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails, activeThemeId],
   )
 
   useEffect(() => {
@@ -250,6 +263,16 @@ export function TimelineCanvas({
       return true
     }
 
+    const handleSegmentTripleTap = (clientX: number, clientY: number) => {
+      if (!onZoomToSegment) return false
+      const node = segmentAt(clientX, clientY)
+      if (!node) return false
+      clearPendingSelect()
+      pointerDoubleHandledAtRef.current = Date.now()
+      onZoomToSegment(node)
+      return true
+    }
+
     const scheduleSelectAt = (clientX: number, clientY: number) => {
       const node = segmentAt(clientX, clientY)
       clearPendingSelect()
@@ -264,7 +287,7 @@ export function TimelineCanvas({
       const target = e.target as HTMLElement
       if (
         target.closest(
-          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock, .segment-pill-label, .segment-annotation-external',
+          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock, .segment-pill-label, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster',
         )
       )
         return
@@ -289,24 +312,34 @@ export function TimelineCanvas({
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
 
       if (
-        (e.target as HTMLElement).closest('.segment-pill-label, .segment-annotation-external')
+        (e.target as HTMLElement).closest(
+          '.segment-pill-label, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster',
+        )
       ) {
         return
       }
 
       if (moved > TAP_MOVE_CANCEL_PX) {
-        lastTapRef.current = { time: 0, x: 0, y: 0 }
+        lastTapRef.current = EMPTY_MULTI_TAP
         clearPendingSelect()
         return
       }
 
       const { x, y } = plotPoint(e.clientX, e.clientY)
-      const { fired, next } = registerDoubleTap(lastTapRef.current, x, y, Date.now(), {
+      const { tapCount, next } = registerMultiTap(lastTapRef.current, x, y, Date.now(), {
         intervalMs: DOUBLE_TAP_MS,
         slopPx: DOUBLE_TAP_PX,
       })
       lastTapRef.current = next
-      if (fired) {
+
+      if (tapCount >= 3) {
+        if (handleSegmentTripleTap(e.clientX, e.clientY)) {
+          lastTapRef.current = EMPTY_MULTI_TAP
+          return
+        }
+      }
+      if (tapCount === 2) {
+        clearPendingSelect()
         if (handleSegmentDoubleTap(e.clientX, e.clientY)) return
       }
       scheduleSelectAt(e.clientX, e.clientY)
@@ -323,7 +356,7 @@ export function TimelineCanvas({
       e.preventDefault()
       if (Date.now() - pointerDoubleHandledAtRef.current < 500) return
       clearPendingSelect()
-      lastTapRef.current = { time: 0, x: 0, y: 0 }
+      lastTapRef.current = EMPTY_MULTI_TAP
       handleSegmentDoubleTap(e.clientX, e.clientY)
     }
 
@@ -434,6 +467,7 @@ export function TimelineCanvas({
     onSelectSegment,
     onExpandSegment,
     onRequestWikipediaConfirm,
+    onZoomToSegment,
     expandedNodeId,
     hostSize.width,
     layout,
@@ -475,11 +509,22 @@ export function TimelineCanvas({
               tierLabelWidth={labelWidth}
               selectedNodeId={selectedNodeId}
               expandedNodeId={expandedNodeId}
+              activeThemeId={activeThemeId}
               onSelectSegment={(nodeId) => {
                 const node = nodes.find((n) => n.id === nodeId)
                 if (node) onSelectSegment(node)
               }}
               onExpandSegment={expandFromLabel}
+              onRequestDetailWikipedia={onRequestDetailWikipedia}
+              onZoomToSegment={
+                onZoomToSegment
+                  ? (nodeId) => {
+                      const node = nodes.find((n) => n.id === nodeId)
+                      if (node) onZoomToSegment(node)
+                    }
+                  : undefined
+              }
+              subSegmentRevealKey={subSegmentRevealKey}
             />
           ) : null}
           <SegmentThumbnails

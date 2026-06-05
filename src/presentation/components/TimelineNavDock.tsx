@@ -7,6 +7,16 @@ import { IconEye, IconTimeframe } from './navIcons'
 import { TimelineDockMeta } from './TimelineDockMeta'
 import { TimelineNavBar, type TimelineNavBarProps } from './TimelineNavBar'
 import { TimelineSearch } from './TimelineSearch'
+import { ThemeTagCloud } from './ThemeTagCloud'
+import type { useAuth } from '../../state/hooks/useAuth'
+import { SegmentSuggestPanel } from './SegmentSuggestPanel'
+import { PersonalNodeForm } from './PersonalNodeForm'
+import { EditorReviewPanel } from './EditorReviewPanel'
+
+type AuthSlice = Pick<
+  ReturnType<typeof useAuth>,
+  'profile' | 'isAuthenticated' | 'canReview'
+>
 
 const STORAGE_KEY = 'time-nav-collapsed'
 
@@ -34,6 +44,11 @@ export interface TimelineNavDockProps extends TimelineNavBarProps {
   onSharePersonalSegment: (segment: PersonalSegment) => void
   annotationsVisible: boolean
   onToggleAnnotationsVisible: () => void
+  activeThemeId: string | null
+  onSelectTheme: (themeId: string | null) => void
+  auth: AuthSlice
+  selectedNode: TimelineNode | null
+  onMeshRefresh: () => void
 }
 
 export function TimelineNavDock({
@@ -52,11 +67,17 @@ export function TimelineNavDock({
   onSharePersonalSegment,
   annotationsVisible,
   onToggleAnnotationsVisible,
+  activeThemeId,
+  onSelectTheme,
+  auth,
+  selectedNode,
+  onMeshRefresh,
   ...navProps
 }: TimelineNavDockProps) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [searchOpen, setSearchOpen] = useState(false)
   const [rangesPanelOpen, setRangesPanelOpen] = useState(false)
+  const [accountPanelOpen, setAccountPanelOpen] = useState(false)
   const searchWrapRef = useRef<HTMLDivElement>(null)
 
   const expand = useCallback(() => {
@@ -163,7 +184,29 @@ export function TimelineNavDock({
           </div>
           {searchOpen ? (
             <div id="timeline-nav-search" ref={searchWrapRef} className="timeline-nav-dock-search">
+              <ThemeTagCloud activeThemeId={activeThemeId} onSelectTheme={onSelectTheme} />
               <TimelineSearch variant="dock" nodes={nodes} onJumpToNode={onJumpToNode} />
+            </div>
+          ) : null}
+          {auth.isAuthenticated && auth.profile ? (
+            <div className="timeline-nav-account-strip">
+              <button
+                type="button"
+                className={`timeline-nav-account-toggle${accountPanelOpen ? ' is-open' : ''}`}
+                aria-expanded={accountPanelOpen}
+                onClick={() => setAccountPanelOpen((o) => !o)}
+              >
+                {auth.profile.displayName ?? auth.profile.email} · {auth.profile.role}
+              </button>
+              {accountPanelOpen ? (
+                <div className="timeline-nav-account-panel">
+                  <PersonalNodeForm ownerId={auth.profile.id} onCreated={onMeshRefresh} />
+                  {auth.profile.role === 'viewer' ? (
+                    <SegmentSuggestPanel profile={auth.profile} selectedNode={selectedNode} />
+                  ) : null}
+                  {auth.canReview ? <EditorReviewPanel /> : null}
+                </div>
+              ) : null}
             </div>
           ) : null}
           <TimelineDockMeta zoom={zoom} statusSuffix={statusSuffix} onZoomLevel={onZoomLevel} />

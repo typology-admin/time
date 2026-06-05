@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { demoNodesInViewport, mergeWithDemoNodes } from '../../data/demoNodes'
 import { fetchTimelineNodes } from '../../data/queries/fetchTimelineNodes'
+import { fetchPersonalNodesInViewport } from '../../data/queries/personalNodes'
 import type { TimelineNode, ZoomState } from '../../data/types/timeline'
 
 interface TimelineDataState {
@@ -9,7 +10,11 @@ interface TimelineDataState {
   error: string | null
 }
 
-export function useTimelineData(zoom: ZoomState): TimelineDataState {
+export function useTimelineData(
+  zoom: ZoomState,
+  ownerId?: string | null,
+  refreshKey = 0,
+): TimelineDataState {
   const [state, setState] = useState<TimelineDataState>({
     nodes: [],
     loading: false,
@@ -26,7 +31,19 @@ export function useTimelineData(zoom: ZoomState): TimelineDataState {
       setState((s) => ({ ...s, loading: true, error: null }))
       try {
         const remote = await fetchTimelineNodes({ viewport, lodTiers: activeLodTiers })
-        const nodes = mergeWithDemoNodes(remote, viewport)
+        let nodes = mergeWithDemoNodes(remote, viewport)
+        if (ownerId) {
+          const personal = await fetchPersonalNodesInViewport(
+            ownerId,
+            viewport.timeMin,
+            viewport.timeMax,
+            activeLodTiers,
+          )
+          if (personal.length) {
+            const seen = new Set(nodes.map((n) => n.id))
+            nodes = [...nodes, ...personal.filter((n) => !seen.has(n.id))]
+          }
+        }
         if (!cancelled) setState({ nodes, loading: false, error: null })
       } catch (err) {
         if (!cancelled) {
@@ -45,7 +62,7 @@ export function useTimelineData(zoom: ZoomState): TimelineDataState {
     }
     void load()
     return () => { cancelled = true }
-  }, [lodKey, viewportKey, level])
+  }, [lodKey, viewportKey, level, ownerId, refreshKey])
 
   return state
 }
