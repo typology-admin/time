@@ -22,6 +22,7 @@ export interface SegmentAnnotationsProps {
   selectedNodeId?: string | null
   expandedNodeId?: string | null
   onSelectSegment?: (nodeId: string) => void
+  onExpandSegment?: (nodeId: string) => void
 }
 
 function formatSpan(start: number, end: number): string {
@@ -64,11 +65,13 @@ function SegmentLabelButton({
   item,
   textExpanded,
   onToggleText,
+  onExpandSegment,
 }: {
   kind: 'pill' | 'external'
   item: PillLabelItem | ExternalLabelItem
   textExpanded: boolean
   onToggleText: () => void
+  onExpandSegment?: () => void
 }) {
   const tierClass = item.tier.replace('tier_', '')
   const selected = item.selected ? ' is-selected' : ''
@@ -93,6 +96,11 @@ function SegmentLabelButton({
         onClick={(e) => {
           e.stopPropagation()
           onToggleText()
+        }}
+        onDoubleClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          onExpandSegment?.()
         }}
       >
         <span className="segment-label-chip">
@@ -120,6 +128,11 @@ function SegmentLabelButton({
       onClick={(e) => {
         e.stopPropagation()
         onToggleText()
+      }}
+      onDoubleClick={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        onExpandSegment?.()
       }}
     >
       <span className="segment-label-short">{textExpanded ? ext.full : ext.short}</span>
@@ -173,6 +186,7 @@ export function SegmentAnnotations({
   selectedNodeId = null,
   expandedNodeId = null,
   onSelectSegment,
+  onExpandSegment,
 }: SegmentAnnotationsProps) {
   const [expandedLabelKey, setExpandedLabelKey] = useState<string | null>(null)
 
@@ -351,6 +365,9 @@ export function SegmentAnnotations({
           item={item}
           textExpanded={expandedLabelKey === item.key}
           onToggleText={() => toggleLabelText(item.key)}
+          onExpandSegment={
+            onExpandSegment ? () => onExpandSegment(item.key) : undefined
+          }
         />
       ))}
       {externalLabels.map((item) => (
@@ -360,6 +377,9 @@ export function SegmentAnnotations({
           item={item}
           textExpanded={expandedLabelKey === item.key}
           onToggleText={() => toggleLabelText(item.key)}
+          onExpandSegment={
+            onExpandSegment ? () => onExpandSegment(item.key) : undefined
+          }
         />
       ))}
     </div>

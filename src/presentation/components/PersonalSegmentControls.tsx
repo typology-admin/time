@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import { parseYearInput } from '../../state/formatYear'
 import { PRESENT_YEAR } from '../../state/lod/zoomToLod'
+import { DEFAULT_TIMEFRAME_LABEL } from '../../state/personalSegment'
 import { NavIconButton } from './NavIconButton'
 import { IconEye, IconSave, IconShare, IconTrash, IconZoomFit } from './navIcons'
 
@@ -22,22 +23,28 @@ export function PersonalSegmentControls({
 }: PersonalSegmentControlsProps) {
   const [birth, setBirth] = useState('')
   const [end, setEnd] = useState('')
-  const [label, setLabel] = useState('My life')
+  const [label, setLabel] = useState(DEFAULT_TIMEFRAME_LABEL)
   const [enabled, setEnabled] = useState(true)
   const [shareNote, setShareNote] = useState<string | null>(null)
+  const skipAutoApply = useRef(false)
 
   useEffect(() => {
     if (personalSegment) {
+      skipAutoApply.current = true
       setBirth(String(Math.round(personalSegment.birthYear)))
       setEnd(String(Math.round(personalSegment.endYear)))
-      setLabel(personalSegment.label ?? 'My life')
+      setLabel(personalSegment.label ?? DEFAULT_TIMEFRAME_LABEL)
       setEnabled(personalSegment.enabled !== false)
     } else {
       setBirth('')
       setEnd(String(PRESENT_YEAR))
-      setLabel('My life')
+      setLabel(DEFAULT_TIMEFRAME_LABEL)
       setEnabled(true)
     }
+    const t = window.setTimeout(() => {
+      skipAutoApply.current = false
+    }, 0)
+    return () => clearTimeout(t)
   }, [personalSegment])
 
   const buildSegment = (): PersonalSegment | null => {
@@ -48,7 +55,7 @@ export function PersonalSegmentControls({
     return {
       birthYear,
       endYear,
-      label: label.trim() || 'My life',
+      label: label.trim() || DEFAULT_TIMEFRAME_LABEL,
       enabled,
     }
   }
@@ -75,11 +82,33 @@ export function PersonalSegmentControls({
     window.setTimeout(() => setShareNote(null), 2400)
   }
 
+  const segmentEquals = (a: PersonalSegment, b: PersonalSegment) =>
+    a.birthYear === b.birthYear &&
+    a.endYear === b.endYear &&
+    (a.label ?? DEFAULT_TIMEFRAME_LABEL) === (b.label ?? DEFAULT_TIMEFRAME_LABEL) &&
+    (a.enabled !== false) === (b.enabled !== false)
+
+  useEffect(() => {
+    if (skipAutoApply.current) return
+    const birthYear = parseYearInput(birth)
+    const endYear = parseYearInput(end)
+    if (birthYear == null || endYear == null || endYear < birthYear) return
+    const seg: PersonalSegment = {
+      birthYear,
+      endYear,
+      label: label.trim() || DEFAULT_TIMEFRAME_LABEL,
+      enabled,
+    }
+    if (personalSegment && segmentEquals(personalSegment, seg)) return
+    const t = window.setTimeout(() => onApply(seg), 350)
+    return () => clearTimeout(t)
+  }, [birth, end, label, enabled, personalSegment, onApply])
+
   return (
     <div className="timeline-personal-segment">
       <span className="timeline-time-window-label">Timeframe</span>
       <p className="timeline-personal-segment-hint">
-        Share the link to show this timeframe — saved locally until you share or copy.
+        Updates on the timeline as you type. Share the link to send this timeframe to someone else.
       </p>
       <label className="timeline-time-window-field timeline-personal-segment-label-field">
         <span className="timeline-time-window-field-label">Label</span>

@@ -9,6 +9,8 @@ import { useTierFilters } from '../../state/hooks/useTierFilters'
 import { useTierSidebar } from '../../state/hooks/useTierSidebar'
 import { filterTimelineNodes } from '../../state/tierFilters'
 import { usePersonalSegment } from '../../state/hooks/usePersonalSegment'
+import { useSegmentAnnotationsVisible } from '../../state/hooks/useSegmentAnnotationsVisible'
+import { timeframeVisibleInViewport } from '../../state/personalSegment'
 import { useTheme } from '../../state/hooks/useTheme'
 import { buildAppShareUrl, serializeAppHash } from '../../state/viewportHash'
 import type { PersonalSegment } from '../../data/types/personalSegment'
@@ -50,6 +52,7 @@ export function TimelineShell() {
   const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null)
   const [timeWindow, setTimeWindow] = useState<TimeWindow | null>(null)
   const { personalSegment, applyPersonalSegment, clearPersonalSegment } = usePersonalSegment()
+  const { annotationsVisible, toggleAnnotationsVisible } = useSegmentAnnotationsVisible()
   const [aboutOpen, setAboutOpen] = useState(false)
   const [wikipediaConfirm, setWikipediaConfirm] = useState<WikipediaConfirmState | null>(null)
   const [wikipediaOpening, setWikipediaOpening] = useState(false)
@@ -68,6 +71,24 @@ export function TimelineShell() {
       zoomToTimeRange(segment.birthYear - pad, segment.endYear + pad)
     },
     [zoomToTimeRange],
+  )
+
+  const handleApplyPersonalSegment = useCallback(
+    (segment: PersonalSegment) => {
+      applyPersonalSegment(segment)
+      if (segment.enabled === false) return
+      if (
+        !timeframeVisibleInViewport(
+          segment,
+          zoom.viewport,
+          zoom.scaleMode,
+          typeof window !== 'undefined' ? window.innerWidth : 1024,
+        )
+      ) {
+        zoomToPersonalSegment(segment)
+      }
+    },
+    [applyPersonalSegment, zoom.viewport, zoom.scaleMode, zoomToPersonalSegment],
   )
 
   const sharePersonalSegment = useCallback(
@@ -211,6 +232,7 @@ export function TimelineShell() {
           onSelectSegment={handleSelectSegment}
           onExpandSegment={handleExpandSegment}
           onRequestWikipediaConfirm={handleRequestWikipediaConfirm}
+          annotationsVisible={annotationsVisible}
         />
       </div>
       <TimelineAboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
@@ -240,10 +262,12 @@ export function TimelineShell() {
         onApplyTimeWindow={applyTimeWindow}
         onClearTimeWindow={clearTimeWindow}
         personalSegment={personalSegment}
-        onApplyPersonalSegment={applyPersonalSegment}
+        onApplyPersonalSegment={handleApplyPersonalSegment}
         onClearPersonalSegment={clearPersonalSegment}
         onZoomToPersonalSegment={zoomToPersonalSegment}
         onSharePersonalSegment={sharePersonalSegment}
+        annotationsVisible={annotationsVisible}
+        onToggleAnnotationsVisible={toggleAnnotationsVisible}
       />
     </div>
   )

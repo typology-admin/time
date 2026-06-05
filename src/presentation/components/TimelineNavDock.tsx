@@ -3,7 +3,7 @@ import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode, ZoomState } from '../../data/types/timeline'
 import { NavIconButton } from './NavIconButton'
-import { IconTimeframe } from './navIcons'
+import { IconEye, IconTimeframe } from './navIcons'
 import { TimelineDockMeta } from './TimelineDockMeta'
 import { TimelineNavBar, type TimelineNavBarProps } from './TimelineNavBar'
 import { TimelineSearch } from './TimelineSearch'
@@ -32,6 +32,8 @@ export interface TimelineNavDockProps extends TimelineNavBarProps {
   onClearPersonalSegment: () => void
   onZoomToPersonalSegment: (segment: PersonalSegment) => void
   onSharePersonalSegment: (segment: PersonalSegment) => void
+  annotationsVisible: boolean
+  onToggleAnnotationsVisible: () => void
 }
 
 export function TimelineNavDock({
@@ -48,6 +50,8 @@ export function TimelineNavDock({
   onClearPersonalSegment,
   onZoomToPersonalSegment,
   onSharePersonalSegment,
+  annotationsVisible,
+  onToggleAnnotationsVisible,
   ...navProps
 }: TimelineNavDockProps) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
@@ -139,6 +143,18 @@ export function TimelineNavDock({
                 aria-expanded={rangesPanelOpen}
               >
                 <IconTimeframe />
+              </NavIconButton>
+              <NavIconButton
+                label={
+                  annotationsVisible
+                    ? 'Hide segment and event labels'
+                    : 'Show segment and event labels'
+                }
+                active={annotationsVisible}
+                onClick={onToggleAnnotationsVisible}
+                aria-pressed={annotationsVisible}
+              >
+                <IconEye off={!annotationsVisible} />
               </NavIconButton>
               <NavIconButton label="Minimize navigation" onClick={collapse} aria-expanded>
                 <MinimizeIcon />

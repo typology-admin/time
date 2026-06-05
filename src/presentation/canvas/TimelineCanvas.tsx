@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
@@ -12,6 +12,7 @@ import { SegmentThumbnails } from '../components/SegmentThumbnails'
 import { registerDoubleTap } from '../../state/doubleTap'
 import { segmentParentId } from '../../data/segmentDetails'
 import { TierLabelColumn } from '../components/TierLabelColumn'
+import { TimeframeFocusVeil } from '../components/TimeframeFocusOverlay'
 import { TimelineAxisBar } from './TimelineAxisBar'
 import { drawTimelineGrid, drawTimelineNodes } from './drawGrid'
 import { hitTestSegment } from './segmentHitTest'
@@ -47,6 +48,7 @@ export interface TimelineCanvasProps {
   onSelectSegment: (node: TimelineNode | null) => void
   onExpandSegment: (node: TimelineNode) => void
   onRequestWikipediaConfirm: (node: TimelineNode) => void
+  annotationsVisible?: boolean
 }
 
 export function TimelineCanvas({
@@ -73,6 +75,7 @@ export function TimelineCanvas({
   onSelectSegment,
   onExpandSegment,
   onRequestWikipediaConfirm,
+  annotationsVisible = true,
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -177,6 +180,22 @@ export function TimelineCanvas({
     personalSegment,
   ])
 
+  const expandFromLabel = useCallback(
+    (nodeId: string) => {
+      if (pendingSelectRef.current) {
+        clearTimeout(pendingSelectRef.current)
+        pendingSelectRef.current = null
+      }
+      const node = nodes.find((n) => n.id === nodeId)
+      if (!node) return
+      const parentKey = segmentParentId(node)
+      lastExpandGestureRef.current = { parentKey, at: Date.now() }
+      pointerDoubleHandledAtRef.current = Date.now()
+      onExpandSegment(node)
+    },
+    [nodes, onExpandSegment],
+  )
+
   useEffect(() => {
     const el = plotRef.current
     const scrollEl = scrollRef.current
@@ -202,7 +221,7 @@ export function TimelineCanvas({
     const segmentAt = (clientX: number, clientY: number) => {
       const { x, y, width } = plotPoint(clientX, clientY)
       if (width <= 0) return null
-      return hitTestSegment(x, y, layout, viewport, scaleMode, width)
+      return hitTestSegment(x, y, layout, viewport, scaleMode, width, labelWidth)
     }
 
     const handleSegmentDoubleTap = (clientX: number, clientY: number) => {
@@ -420,6 +439,7 @@ export function TimelineCanvas({
     layout,
     viewport,
     scaleMode,
+    labelWidth,
   ])
 
   return (
@@ -446,19 +466,22 @@ export function TimelineCanvas({
             onToggleFilter={onToggleTierFilter}
             onResetTierFilters={onResetTierFilters}
           />
-          <SegmentAnnotations
-            layout={layout}
-            viewport={viewport}
-            scaleMode={scaleMode}
-            plotWidth={hostSize.width}
-            tierLabelWidth={labelWidth}
-            selectedNodeId={selectedNodeId}
-            expandedNodeId={expandedNodeId}
-            onSelectSegment={(nodeId) => {
-              const node = nodes.find((n) => n.id === nodeId)
-              if (node) onSelectSegment(node)
-            }}
-          />
+          {annotationsVisible ? (
+            <SegmentAnnotations
+              layout={layout}
+              viewport={viewport}
+              scaleMode={scaleMode}
+              plotWidth={hostSize.width}
+              tierLabelWidth={labelWidth}
+              selectedNodeId={selectedNodeId}
+              expandedNodeId={expandedNodeId}
+              onSelectSegment={(nodeId) => {
+                const node = nodes.find((n) => n.id === nodeId)
+                if (node) onSelectSegment(node)
+              }}
+              onExpandSegment={expandFromLabel}
+            />
+          ) : null}
           <SegmentThumbnails
             layout={layout}
             viewport={viewport}
@@ -467,6 +490,13 @@ export function TimelineCanvas({
             tierLabelWidth={labelWidth}
             expandedNodeId={expandedNodeId}
             nodes={nodes}
+          />
+          <TimeframeFocusVeil
+            segment={personalSegment}
+            viewport={viewport}
+            scaleMode={scaleMode}
+            plotWidth={hostSize.width}
+            theme={theme}
           />
           {emptyHint ? <p className="timeline-empty">{emptyHint}</p> : null}
         </div>

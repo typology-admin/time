@@ -1,8 +1,12 @@
 import type { PersonalSegment } from '../data/types/personalSegment'
+import type { TimeScaleMode, ViewportBounds } from '../data/types/timeline'
 import { PRESENT_YEAR } from './lod/zoomToLod'
+import { yearToX } from './timeAxis'
 import { parseAppHash } from './viewportHash'
 
 const STORAGE_KEY = 'time-personal-segment'
+
+export const DEFAULT_TIMEFRAME_LABEL = 'Moment in time'
 
 function isValidSegment(raw: unknown): raw is PersonalSegment {
   if (!raw || typeof raw !== 'object') return false
@@ -65,11 +69,46 @@ export function writePersonalSegment(segment: PersonalSegment | null): void {
   }
 }
 
+/** Pixel span of the timeframe on the plot (null when off-screen or too narrow). */
+export function personalSegmentBandPx(
+  segment: PersonalSegment,
+  viewport: ViewportBounds,
+  scaleMode: TimeScaleMode,
+  plotWidth: number,
+): { left: number; right: number; fadePx: number } | null {
+  if (plotWidth <= 0) return null
+  const x0 = yearToX(segment.birthYear, viewport, plotWidth, scaleMode)
+  const x1 = yearToX(segment.endYear, viewport, plotWidth, scaleMode)
+  const left = Math.max(0, Math.min(x0, x1))
+  const right = Math.min(plotWidth, Math.max(x0, x1))
+  if (right - left < 1) return null
+  const bandW = right - left
+  const fadePx = Math.min(plotWidth * 0.1, Math.max(48, bandW * 0.06))
+  return { left, right, fadePx }
+}
+
+/** True when the timeframe band would be at least a few pixels wide on the plot. */
+export function timeframeVisibleInViewport(
+  segment: PersonalSegment,
+  viewport: ViewportBounds,
+  scaleMode: TimeScaleMode,
+  plotWidth: number,
+  minBandPx = 6,
+): boolean {
+  if (plotWidth <= 0) return false
+  const x0 = yearToX(segment.birthYear, viewport, plotWidth, scaleMode)
+  const x1 = yearToX(segment.endYear, viewport, plotWidth, scaleMode)
+  const left = Math.min(x0, x1)
+  const right = Math.max(x0, x1)
+  if (right - left < minBandPx) return false
+  return right > 0 && left < plotWidth
+}
+
 export function defaultPersonalSegmentDraft(): PersonalSegment {
   return {
     birthYear: 1990,
     endYear: PRESENT_YEAR,
-    label: 'My life',
+    label: DEFAULT_TIMEFRAME_LABEL,
     enabled: true,
   }
 }

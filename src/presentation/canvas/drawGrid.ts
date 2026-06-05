@@ -89,7 +89,8 @@ function drawTierBandBackgrounds(
   }
 }
 
-export function drawPersonalSegmentHighlight(
+/** Spotlight band on the plot, drawn before segment bars so bars stay on top. */
+export function drawPersonalSegmentSpotlight(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
@@ -101,66 +102,14 @@ export function drawPersonalSegmentHighlight(
   if (!segment || segment.enabled === false) return
   const x0 = yearToX(segment.birthYear, viewport, width, scaleMode)
   const x1 = yearToX(segment.endYear, viewport, width, scaleMode)
-  const left = Math.min(x0, x1)
-  const right = Math.max(x0, x1)
-  if (right < 0 || left > width) return
-
-  const bandLeft = Math.max(0, left)
-  const bandRight = Math.min(width, right)
-  const bandW = bandRight - bandLeft
-  if (bandW < 1) return
-
-  const dim = theme === 'dark' ? 'rgba(0, 0, 0, 0.35)' : 'rgba(0, 0, 0, 0.08)'
-  const tint =
-    theme === 'dark' ? 'hsla(38, 85%, 58%, 0.14)' : 'hsla(38, 92%, 48%, 0.16)'
-  const fadePx = Math.min(20, Math.max(8, bandW * 0.08))
+  const left = Math.max(0, Math.min(x0, x1))
+  const right = Math.min(width, Math.max(x0, x1))
+  if (right - left < 1) return
 
   ctx.save()
-
-  ctx.fillStyle = tint
-  ctx.fillRect(bandLeft, 0, bandW, height)
-
-  if (bandLeft > fadePx) {
-    ctx.fillStyle = dim
-    ctx.fillRect(0, 0, bandLeft - fadePx, height)
-  }
-
-  if (bandLeft > 0) {
-    const fadeLeft = Math.max(0, bandLeft - fadePx)
-    const g = ctx.createLinearGradient(fadeLeft, 0, bandLeft, 0)
-    g.addColorStop(0, dim)
-    g.addColorStop(1, 'rgba(0, 0, 0, 0)')
-    ctx.fillStyle = g
-    ctx.fillRect(fadeLeft, 0, bandLeft - fadeLeft, height)
-  }
-
-  if (bandRight + fadePx < width) {
-    ctx.fillStyle = dim
-    ctx.fillRect(bandRight + fadePx, 0, width - bandRight - fadePx, height)
-  }
-
-  if (bandRight < width) {
-    const g = ctx.createLinearGradient(bandRight, 0, bandRight + fadePx, 0)
-    g.addColorStop(0, 'rgba(0, 0, 0, 0)')
-    g.addColorStop(1, dim)
-    ctx.fillStyle = g
-    ctx.fillRect(bandRight, 0, Math.min(fadePx, width - bandRight), height)
-  }
-
-  const label = (segment.label ?? 'My life').trim()
-  if (label && bandW > 48) {
-    const fontFamily =
-      typeof document !== 'undefined'
-        ? getComputedStyle(document.documentElement).fontFamily
-        : 'system-ui, sans-serif'
-    ctx.font = `600 11px ${fontFamily}`
-    ctx.fillStyle = theme === 'dark' ? 'hsla(38, 75%, 78%, 0.92)' : 'hsla(32, 70%, 32%, 0.9)'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'top'
-    ctx.fillText(label, bandLeft + bandW / 2, 10)
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'alphabetic'
-  }
+  ctx.fillStyle =
+    theme === 'dark' ? 'rgba(6, 6, 8, 0.88)' : 'rgba(255, 255, 255, 0.82)'
+  ctx.fillRect(left, 0, right - left, height)
   ctx.restore()
 }
 
@@ -361,7 +310,7 @@ export function drawTimelineNodes(
   if (bands.length === 0) return
 
   drawTierBandBackgrounds(ctx, bands, width, layout.plotHeight, height, theme)
-  drawPersonalSegmentHighlight(
+  drawPersonalSegmentSpotlight(
     ctx,
     width,
     height,
