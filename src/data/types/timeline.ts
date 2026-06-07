@@ -1,12 +1,24 @@
 /** LOD tiers assigned at ingestion; UI fetches only the active tier(s). */
 export type LodTier =
+  | 'tier_0_cosmological'
   | 'tier_1_galactic'
+  | 'tier_1_stellar'
+  | 'tier_2_planetary'
   | 'tier_2_geologic'
+  | 'tier_2_paleoclimate'
+  | 'tier_3_evolution'
   | 'tier_3_era'
   | 'tier_4_cultural'
-  | 'tier_6_science'
+  | 'tier_4_technology'
   | 'tier_5_human'
+  | 'tier_6_science'
   | 'tier_7_economy'
+  | 'tier_8_environment'
+  | 'tier_9_health'
+  | 'tier_10_religion'
+  | 'tier_11_linguistic'
+  | 'tier_12_agricultural'
+  | 'tier_13_misc'
 
 export type MeshSource = 'global' | 'personal'
 

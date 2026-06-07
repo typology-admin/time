@@ -11,11 +11,14 @@ import { ThemeTagCloud } from './ThemeTagCloud'
 import type { useAuth } from '../../state/hooks/useAuth'
 import { SegmentSuggestPanel } from './SegmentSuggestPanel'
 import { PersonalNodeForm } from './PersonalNodeForm'
+import type { CollectionExpansionSummary, CollectionGroupMode } from '../../data/types/collectionGroup'
 import { EditorReviewPanel } from './EditorReviewPanel'
+import { LodBandAdminPanel } from './LodBandAdminPanel'
+import { SegmentExpansionPanel } from './SegmentExpansionPanel'
 
 type AuthSlice = Pick<
   ReturnType<typeof useAuth>,
-  'profile' | 'isAuthenticated' | 'canReview'
+  'profile' | 'isAuthenticated' | 'canReview' | 'isAdmin'
 >
 
 const STORAGE_KEY = 'time-nav-collapsed'
@@ -48,6 +51,17 @@ export interface TimelineNavDockProps extends TimelineNavBarProps {
   onSelectTheme: (themeId: string | null) => void
   auth: AuthSlice
   selectedNode: TimelineNode | null
+  collectionSourceId: string | null
+  collectionSummary: CollectionExpansionSummary | null
+  groupMode: CollectionGroupMode
+  loadingDetails: boolean
+  loadingCollection: boolean
+  detailExpanded: boolean
+  onExpandDetails: () => void
+  onExpandCollection: () => void
+  onClearCollection: () => void
+  onGroupModeChange: (mode: CollectionGroupMode) => void
+  onLodBandsChanged: () => void
   onMeshRefresh: () => void
 }
 
@@ -71,6 +85,17 @@ export function TimelineNavDock({
   onSelectTheme,
   auth,
   selectedNode,
+  collectionSourceId,
+  collectionSummary,
+  groupMode,
+  loadingDetails,
+  loadingCollection,
+  detailExpanded,
+  onExpandDetails,
+  onExpandCollection,
+  onClearCollection,
+  onGroupModeChange,
+  onLodBandsChanged,
   onMeshRefresh,
   ...navProps
 }: TimelineNavDockProps) {
@@ -200,11 +225,27 @@ export function TimelineNavDock({
               </button>
               {accountPanelOpen ? (
                 <div className="timeline-nav-account-panel">
+                  <SegmentExpansionPanel
+                    node={selectedNode}
+                    detailExpanded={detailExpanded}
+                    collectionSourceId={collectionSourceId}
+                    collectionSummary={collectionSummary}
+                    groupMode={groupMode}
+                    loadingDetails={loadingDetails}
+                    loadingCollection={loadingCollection}
+                    onExpandDetails={onExpandDetails}
+                    onExpandCollection={onExpandCollection}
+                    onClearCollection={onClearCollection}
+                    onGroupModeChange={onGroupModeChange}
+                  />
                   <PersonalNodeForm ownerId={auth.profile.id} onCreated={onMeshRefresh} />
                   {auth.profile.role === 'viewer' ? (
                     <SegmentSuggestPanel profile={auth.profile} selectedNode={selectedNode} />
                   ) : null}
                   {auth.canReview ? <EditorReviewPanel /> : null}
+                  {auth.isAdmin ? (
+                    <LodBandAdminPanel onChanged={onLodBandsChanged} />
+                  ) : null}
                 </div>
               ) : null}
             </div>

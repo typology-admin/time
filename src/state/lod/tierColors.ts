@@ -1,5 +1,16 @@
 import type { LodTier } from '../../data/types/timeline'
 
+function tierHash01(tier: LodTier): number {
+  let hash = 0
+  for (let i = 0; i < tier.length; i++) hash = tier.charCodeAt(i) + ((hash << 5) - hash)
+  return (Math.abs(hash) % 1000) / 1000
+}
+
+function tierHueRange(tier: LodTier): { hueMin: number; hueMax: number } {
+  const anchor = 40 + tierHash01(tier) * 220
+  return { hueMin: anchor - 12, hueMax: anchor + 12 }
+}
+
 export interface TierColorRange {
   hueMin: number
   hueMax: number
@@ -10,6 +21,7 @@ export interface TierColorRange {
  * Galactic = violet; cultural = coral/pink — intentionally far apart.
  */
 export const TIER_COLOR_RANGES: Record<LodTier, TierColorRange> = {
+  tier_0_cosmological: { hueMin: 278, hueMax: 292 },
   tier_5_human: { hueMin: 192, hueMax: 208 },
   tier_7_economy: { hueMin: 215, hueMax: 228 },
   tier_6_science: { hueMin: 98, hueMax: 128 },
@@ -17,20 +29,44 @@ export const TIER_COLOR_RANGES: Record<LodTier, TierColorRange> = {
   tier_3_era: { hueMin: 32, hueMax: 52 },
   tier_2_geologic: { hueMin: 132, hueMax: 158 },
   tier_1_galactic: { hueMin: 262, hueMax: 282 },
+  tier_1_stellar: { hueMin: 248, hueMax: 268 },
+  tier_2_planetary: { hueMin: 210, hueMax: 230 },
+  tier_2_paleoclimate: { hueMin: 168, hueMax: 188 },
+  tier_3_evolution: { hueMin: 118, hueMax: 138 },
+  tier_4_technology: { hueMin: 205, hueMax: 225 },
+  tier_8_environment: { hueMin: 138, hueMax: 158 },
+  tier_9_health: { hueMin: 348, hueMax: 8 },
+  tier_10_religion: { hueMin: 38, hueMax: 58 },
+  tier_11_linguistic: { hueMin: 278, hueMax: 298 },
+  tier_12_agricultural: { hueMin: 78, hueMax: 98 },
+  tier_13_misc: { hueMin: 0, hueMax: 18 },
 }
 
 /** Row band / sidebar accent anchor per tier. */
 export const TIER_ANCHOR_HUE: Record<LodTier, number> = {
+  tier_0_cosmological: 285,
   tier_1_galactic: 272,
+  tier_1_stellar: 258,
+  tier_2_planetary: 220,
   tier_2_geologic: 145,
+  tier_2_paleoclimate: 178,
+  tier_3_evolution: 128,
   tier_3_era: 42,
   tier_4_cultural: 12,
+  tier_4_technology: 215,
   tier_5_human: 200,
   tier_7_economy: 220,
   tier_6_science: 108,
+  tier_8_environment: 148,
+  tier_9_health: 358,
+  tier_10_religion: 48,
+  tier_11_linguistic: 288,
+  tier_12_agricultural: 88,
+  tier_13_misc: 8,
 }
 
 export const TIER_BAND_TINT: Record<LodTier, string> = {
+  tier_0_cosmological: 'var(--tier-1-tint)',
   tier_5_human: 'var(--tier-5-tint)',
   tier_7_economy: 'var(--tier-7-tint)',
   tier_6_science: 'var(--tier-6-tint)',
@@ -38,6 +74,17 @@ export const TIER_BAND_TINT: Record<LodTier, string> = {
   tier_3_era: 'var(--tier-3-tint)',
   tier_2_geologic: 'var(--tier-2-tint)',
   tier_1_galactic: 'var(--tier-1-tint)',
+  tier_1_stellar: 'var(--tier-1-tint)',
+  tier_2_planetary: 'var(--tier-2-tint)',
+  tier_2_paleoclimate: 'var(--tier-2-tint)',
+  tier_3_evolution: 'var(--tier-6-tint)',
+  tier_4_technology: 'var(--tier-4-tint)',
+  tier_8_environment: 'var(--tier-2-tint)',
+  tier_9_health: 'var(--tier-5-tint)',
+  tier_10_religion: 'var(--tier-3-tint)',
+  tier_11_linguistic: 'var(--tier-4-tint)',
+  tier_12_agricultural: 'var(--tier-6-tint)',
+  tier_13_misc: 'var(--tier-3-tint)',
 }
 
 function hash01(text: string): number {
@@ -47,7 +94,8 @@ function hash01(text: string): number {
 }
 
 export function tierSegmentHue(tier: LodTier, category: string): number {
-  const { hueMin, hueMax } = TIER_COLOR_RANGES[tier]
+  const range = TIER_COLOR_RANGES[tier] ?? tierHueRange(tier)
+  const { hueMin, hueMax } = range
   return hueMin + hash01(category) * (hueMax - hueMin)
 }
 
@@ -117,7 +165,7 @@ export function canvasPalette(theme: CanvasTheme): CanvasPalette {
 }
 
 export function tierBandFill(tier: LodTier, theme: CanvasTheme): string {
-  const hue = TIER_ANCHOR_HUE[tier]
+  const hue = TIER_ANCHOR_HUE[tier] ?? 40 + tierHash01(tier) * 220
   if (tier === 'tier_7_economy') {
     if (theme === 'dark') {
       return `hsla(${hue}, 8%, 26%, 0.28)`
@@ -147,10 +195,14 @@ export function segmentBarFill(
   tier: LodTier,
   category: string,
   theme: CanvasTheme,
-  options?: { isDetail?: boolean; emphasis?: SegmentBarEmphasis },
+  options?: { isDetail?: boolean; isCollection?: boolean; emphasis?: SegmentBarEmphasis },
 ): string {
   const { hue, sat, light } = tierSegmentHsl(tier, category, theme)
   const emphasis = options?.emphasis ?? 'normal'
+  if (options?.isCollection) {
+    const alpha = theme === 'dark' ? 0.72 : 0.78
+    return `hsla(${hue}, ${Math.min(sat + 8, 72)}%, ${light}%, ${alpha})`
+  }
   if (tier === 'tier_7_economy') {
     let alpha = options?.isDetail ? 0.88 : 0.94
     let effSat = sat

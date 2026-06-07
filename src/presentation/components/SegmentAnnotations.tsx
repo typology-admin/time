@@ -33,6 +33,7 @@ export interface SegmentAnnotationsProps {
   expandedNodeId?: string | null
   onSelectSegment?: (nodeId: string) => void
   onExpandSegment?: (nodeId: string) => void
+  onExpandCollection?: (nodeId: string) => void
   onZoomToSegment?: (nodeId: string) => void
   subSegmentRevealKey?: number
   onRequestDetailWikipedia?: (title: string, wikidataId: string | null, fallbackQid?: string | null) => void
@@ -85,6 +86,7 @@ function SegmentLabelButton({
   onToggleText,
   onSelectSegment,
   onExpandSegment,
+  onExpandCollection,
   onZoomSegment,
   emphasized = false,
 }: {
@@ -96,6 +98,7 @@ function SegmentLabelButton({
   onToggleText: () => void
   onSelectSegment?: () => void
   onExpandSegment?: () => void
+  onExpandCollection?: () => void
   onZoomSegment?: () => void
   emphasized?: boolean
 }) {
@@ -117,6 +120,10 @@ function SegmentLabelButton({
       return
     }
     if (tapCount === 2) {
+      if (e.shiftKey) {
+        onExpandCollection?.()
+        return
+      }
       if (segmentExpanded || isSubFocus) return
       onExpandSegment?.()
       return
@@ -317,6 +324,7 @@ export function SegmentAnnotations({
   activeThemeId = null,
   onSelectSegment,
   onExpandSegment,
+  onExpandCollection,
   onZoomToSegment,
   subSegmentRevealKey = 0,
   onRequestDetailWikipedia,
@@ -660,6 +668,9 @@ export function SegmentAnnotations({
           onExpandSegment={
             onExpandSegment ? () => onExpandSegment(item.key) : undefined
           }
+          onExpandCollection={
+            onExpandCollection ? () => onExpandCollection(item.key) : undefined
+          }
           onZoomSegment={
             onZoomToSegment ? () => onZoomToSegment(item.key) : undefined
           }
@@ -679,6 +690,9 @@ export function SegmentAnnotations({
           }
           onExpandSegment={
             onExpandSegment ? () => onExpandSegment(item.key) : undefined
+          }
+          onExpandCollection={
+            onExpandCollection ? () => onExpandCollection(item.key) : undefined
           }
           onZoomSegment={
             onZoomToSegment ? () => onZoomToSegment(item.key) : undefined

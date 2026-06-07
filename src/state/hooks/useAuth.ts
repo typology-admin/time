@@ -107,6 +107,7 @@ export function useAuth() {
 
   const canEditGlobal = state.profile?.role === 'editor' || state.profile?.role === 'admin'
   const canReview = canEditGlobal
+  const isAdmin = state.profile?.role === 'admin'
 
   return {
     ...state,
@@ -115,6 +116,7 @@ export function useAuth() {
     signOut,
     canEditGlobal,
     canReview,
+    isAdmin,
     isAuthenticated: !!state.user,
   }
 }

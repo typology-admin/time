@@ -2,14 +2,14 @@ import { useRef, useState } from 'react'
 import { registerDoubleTap } from '../../state/doubleTap'
 import { useCoarsePointer } from '../../state/hooks/useCoarsePointer'
 import type { LodTier } from '../../data/types/timeline'
-import { LOD_LABELS } from '../../state/lod/tiers'
+import { lodTierLabel } from '../../state/lod/tiers'
 import { TIER_FILTER_OPTIONS, type TierFilterState } from '../../state/tierFilters'
 import type { TierExpansionMode } from '../../state/tierExpansion'
 import { TIER_LABEL_WIDTH_COLLAPSED, TIER_LABEL_WIDTH_EXPANDED } from '../../state/tierSidebar'
 import type { TierBandLayout } from '../canvas/tierLayout'
 import { TierFilterMenu } from './TierFilterMenu'
 
-const TIER_ACCENT_CLASS: Record<LodTier, string> = {
+const TIER_ACCENT_CLASS: Partial<Record<LodTier, string>> = {
   tier_5_human: 'tier-label-btn--human',
   tier_7_economy: 'tier-label-btn--economy',
   tier_6_science: 'tier-label-btn--science',
@@ -19,7 +19,7 @@ const TIER_ACCENT_CLASS: Record<LodTier, string> = {
   tier_1_galactic: 'tier-label-btn--galactic',
 }
 
-const TIER_SHORT: Record<LodTier, string> = {
+const TIER_SHORT: Partial<Record<LodTier, string>> = {
   tier_5_human: 'H',
   tier_7_economy: '$',
   tier_6_science: 'S',
@@ -37,6 +37,7 @@ export interface TierLabelColumnProps {
   bands: TierBandLayout[]
   sidebarCollapsed: boolean
   filters: TierFilterState
+  tierLabelMap?: Record<string, string>
   onToggleSidebar: () => void
   onCycleTier: (tier: LodTier) => void
   onToggleFilter: (tier: LodTier, filterId: string) => void
@@ -47,6 +48,7 @@ export function TierLabelColumn({
   bands,
   sidebarCollapsed,
   filters,
+  tierLabelMap,
   onToggleSidebar,
   onCycleTier,
   onToggleFilter,
@@ -75,6 +77,7 @@ export function TierLabelColumn({
             hasFilters={hasFilters}
             filterOpen={filterMenu?.tier === band.tier}
             coarsePointer={coarsePointer}
+            tierLabelMap={tierLabelMap}
             onCycleTier={onCycleTier}
             onToggleFilterMenu={(rect) => {
               if (filterMenu?.tier === band.tier) setFilterMenu(null)
@@ -140,6 +143,7 @@ function TierLabelRow({
   hasFilters,
   filterOpen,
   coarsePointer,
+  tierLabelMap,
   onCycleTier,
   onToggleFilterMenu,
 }: {
@@ -148,6 +152,7 @@ function TierLabelRow({
   hasFilters: boolean
   filterOpen: boolean
   coarsePointer: boolean
+  tierLabelMap?: Record<string, string>
   onCycleTier: (tier: LodTier) => void
   onToggleFilterMenu: (rect: DOMRect) => void
 }) {
@@ -167,7 +172,7 @@ function TierLabelRow({
       <button
         ref={btnRef}
         type="button"
-        className={`tier-label-btn ${TIER_ACCENT_CLASS[band.tier]} tier-label-btn--${band.expansion}${filterOpen ? ' is-filter-open' : ''}`}
+        className={`tier-label-btn ${TIER_ACCENT_CLASS[band.tier] ?? 'tier-label-btn--era'} tier-label-btn--${band.expansion}${filterOpen ? ' is-filter-open' : ''}`}
         title={
           hasFilters && !sidebarCollapsed
             ? coarsePointer
@@ -224,10 +229,10 @@ function TierLabelRow({
         </span>
         {sidebarCollapsed ? (
           <span className="tier-label-short" aria-hidden>
-            {TIER_SHORT[band.tier]}
+            {TIER_SHORT[band.tier] ?? band.tier.replace('tier_', '').slice(0, 1).toUpperCase()}
           </span>
         ) : (
-          <span className="tier-label-text">{LOD_LABELS[band.tier]}</span>
+          <span className="tier-label-text">{lodTierLabel(band.tier, tierLabelMap)}</span>
         )}
       </button>
     </div>

@@ -8,6 +8,8 @@ import type { TierFilterState } from '../../state/tierFilters'
 import type { TierExpansionMode } from '../../state/tierExpansion'
 import { tierLabelWidth } from '../../state/tierSidebar'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
+import { CollectionGroupHeaders } from '../components/CollectionGroupHeaders'
+import { layoutCollectionGroupHeaders } from '../components/collectionGroupLayout'
 import { SegmentThumbnails } from '../components/SegmentThumbnails'
 import { EMPTY_MULTI_TAP, registerMultiTap, type MultiTapState } from '../../state/doubleTap'
 import { segmentParentId } from '../../data/segmentDetails'
@@ -56,7 +58,11 @@ export interface TimelineCanvasProps {
   ) => void
   onZoomToSegment?: (node: TimelineNode) => void
   subSegmentRevealKey?: number
+  displayTiers: LodTier[]
+  tierLabelMap?: Record<string, string>
+  onExpandCollection: (node: TimelineNode) => void
   annotationsVisible?: boolean
+  collectionSourceId?: string | null
 }
 
 export function TimelineCanvas({
@@ -88,6 +94,10 @@ export function TimelineCanvas({
   onZoomToSegment,
   subSegmentRevealKey = 0,
   annotationsVisible = true,
+  displayTiers,
+  tierLabelMap,
+  onExpandCollection,
+  collectionSourceId = null,
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -108,13 +118,18 @@ export function TimelineCanvas({
 
   const layout = useMemo(
     () =>
-      layoutTimeline(nodes, expansion, {
-        expandedNodeId,
-        selectedNodeId,
-        expandedDetails,
-        activeThemeId,
-      }),
-    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails, activeThemeId],
+      layoutTimeline(
+        nodes,
+        expansion,
+        {
+          expandedNodeId,
+          selectedNodeId,
+          expandedDetails,
+          activeThemeId,
+        },
+        displayTiers,
+      ),
+    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails, activeThemeId, displayTiers],
   )
 
   useEffect(() => {
@@ -193,6 +208,19 @@ export function TimelineCanvas({
     personalSegment,
   ])
 
+  const collectionGroupHeaders = useMemo(
+    () =>
+      layoutCollectionGroupHeaders(
+        layout,
+        collectionSourceId,
+        viewport,
+        hostSize.width,
+        scaleMode,
+        labelWidth,
+      ),
+    [layout, collectionSourceId, viewport, hostSize.width, scaleMode, labelWidth],
+  )
+
   const expandFromLabel = useCallback(
     (nodeId: string) => {
       if (pendingSelectRef.current) {
@@ -207,6 +235,15 @@ export function TimelineCanvas({
       onExpandSegment(node)
     },
     [nodes, onExpandSegment],
+  )
+
+  const expandCollectionFromLabel = useCallback(
+    (nodeId: string) => {
+      const node = nodes.find((n) => n.id === nodeId)
+      if (!node) return
+      onExpandCollection(node)
+    },
+    [nodes, onExpandCollection],
   )
 
   useEffect(() => {
@@ -237,13 +274,18 @@ export function TimelineCanvas({
       return hitTestSegment(x, y, layout, viewport, scaleMode, width, labelWidth)
     }
 
-    const handleSegmentDoubleTap = (clientX: number, clientY: number) => {
+    const handleSegmentDoubleTap = (clientX: number, clientY: number, shiftKey = false) => {
       const node = segmentAt(clientX, clientY)
       if (!node) return false
       clearPendingSelect()
       const parentKey = segmentParentId(node)
       const now = Date.now()
       pointerDoubleHandledAtRef.current = now
+
+      if (shiftKey) {
+        onExpandCollection(node)
+        return true
+      }
 
       if (expandedNodeId === parentKey) {
         const recent = lastExpandGestureRef.current
@@ -340,7 +382,7 @@ export function TimelineCanvas({
       }
       if (tapCount === 2) {
         clearPendingSelect()
-        if (handleSegmentDoubleTap(e.clientX, e.clientY)) return
+        if (handleSegmentDoubleTap(e.clientX, e.clientY, e.shiftKey)) return
       }
       scheduleSelectAt(e.clientX, e.clientY)
     }
@@ -357,7 +399,7 @@ export function TimelineCanvas({
       if (Date.now() - pointerDoubleHandledAtRef.current < 500) return
       clearPendingSelect()
       lastTapRef.current = EMPTY_MULTI_TAP
-      handleSegmentDoubleTap(e.clientX, e.clientY)
+      handleSegmentDoubleTap(e.clientX, e.clientY, e.shiftKey)
     }
 
     const touchDistance = (touches: TouchList) => {
@@ -495,13 +537,16 @@ export function TimelineCanvas({
             bands={layout.bands}
             sidebarCollapsed={sidebarCollapsed}
             filters={tierFilters}
+            tierLabelMap={tierLabelMap}
             onToggleSidebar={onToggleSidebar}
             onCycleTier={onCycleTier}
             onToggleFilter={onToggleTierFilter}
             onResetTierFilters={onResetTierFilters}
           />
           {annotationsVisible ? (
-            <SegmentAnnotations
+            <>
+              <CollectionGroupHeaders headers={collectionGroupHeaders} />
+              <SegmentAnnotations
               layout={layout}
               viewport={viewport}
               scaleMode={scaleMode}
@@ -515,6 +560,7 @@ export function TimelineCanvas({
                 if (node) onSelectSegment(node)
               }}
               onExpandSegment={expandFromLabel}
+              onExpandCollection={expandCollectionFromLabel}
               onRequestDetailWikipedia={onRequestDetailWikipedia}
               onZoomToSegment={
                 onZoomToSegment
@@ -526,6 +572,7 @@ export function TimelineCanvas({
               }
               subSegmentRevealKey={subSegmentRevealKey}
             />
+            </>
           ) : null}
           <SegmentThumbnails
             layout={layout}

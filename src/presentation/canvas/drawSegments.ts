@@ -36,6 +36,7 @@ export function drawTimeSegment(
     drawExternalStub?: boolean
     highlighted?: boolean
     isDetail?: boolean
+    isCollection?: boolean
     emphasis?: SegmentBarEmphasis
   },
 ): void {
@@ -58,11 +59,20 @@ export function drawTimeSegment(
   const emphasis = options?.emphasis ?? (options?.highlighted ? 'emphasized' : 'normal')
   ctx.fillStyle = segmentBarFill(tier, category, theme, {
     isDetail: options?.isDetail,
+    isCollection: options?.isCollection,
     emphasis,
   })
   ctx.fill()
 
-  if (options?.highlighted || emphasis === 'emphasized') {
+  if (options?.isCollection) {
+    ctx.strokeStyle = segmentBarStroke(tier, category, theme, true)
+    ctx.lineWidth = 1.5
+    ctx.setLineDash([4, 3])
+    ctx.beginPath()
+    ctx.roundRect(left + 0.5, top + 0.5, barW - 1, height - 1, Math.max(radius - 0.5, 0))
+    ctx.stroke()
+    ctx.setLineDash([])
+  } else if (options?.highlighted || emphasis === 'emphasized') {
     ctx.strokeStyle = segmentBarStroke(tier, category, theme, true)
     ctx.lineWidth = 2
     ctx.beginPath()

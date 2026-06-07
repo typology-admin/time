@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { demoNodesInViewport, mergeWithDemoNodes } from '../../data/demoNodes'
 import { fetchTimelineNodes } from '../../data/queries/fetchTimelineNodes'
 import { fetchPersonalNodesInViewport } from '../../data/queries/personalNodes'
-import type { TimelineNode, ZoomState } from '../../data/types/timeline'
+import type { TimelineNode, ZoomState, LodTier } from '../../data/types/timeline'
 
 interface TimelineDataState {
   nodes: TimelineNode[]
@@ -14,6 +14,7 @@ export function useTimelineData(
   zoom: ZoomState,
   ownerId?: string | null,
   refreshKey = 0,
+  lodTiersOverride?: LodTier[],
 ): TimelineDataState {
   const [state, setState] = useState<TimelineDataState>({
     nodes: [],
@@ -22,7 +23,8 @@ export function useTimelineData(
   })
 
   const { viewport, activeLodTiers, level } = zoom
-  const lodKey = activeLodTiers.join(',')
+  const lodTiers = lodTiersOverride ?? activeLodTiers
+  const lodKey = lodTiers.join(',')
   const viewportKey = `${viewport.timeMin}:${viewport.timeMax}`
 
   useEffect(() => {
@@ -30,14 +32,14 @@ export function useTimelineData(
     async function load() {
       setState((s) => ({ ...s, loading: true, error: null }))
       try {
-        const remote = await fetchTimelineNodes({ viewport, lodTiers: activeLodTiers })
+        const remote = await fetchTimelineNodes({ viewport, lodTiers })
         let nodes = mergeWithDemoNodes(remote, viewport)
         if (ownerId) {
           const personal = await fetchPersonalNodesInViewport(
             ownerId,
             viewport.timeMin,
             viewport.timeMax,
-            activeLodTiers,
+            lodTiers,
           )
           if (personal.length) {
             const seen = new Set(nodes.map((n) => n.id))

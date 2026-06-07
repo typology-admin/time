@@ -43,6 +43,7 @@ export interface LaidOutNode {
   tierLane: number
   tierBandIndex: number
   isDetail?: boolean
+  isCollection?: boolean
   isSelected?: boolean
   isExpandedParent?: boolean
   emphasis?: SegmentEmphasis
@@ -101,6 +102,50 @@ function splitTierNodes(tierNodes: TimelineNode[]): {
   return { mainNodes, detailNodes }
 }
 
+function outerGroupId(node: TimelineNode): string {
+  const id = node.metadata?.collectionOuterGroupId
+  if (typeof id === 'string' && id.length > 0) return id
+  return '__ungrouped__'
+}
+
+/** Pack collection overlay nodes in outer-group blocks separated by lane gaps. */
+function packTierWithCollectionGroups(
+  mainNodes: TimelineNode[],
+): { node: TimelineNode; tierLane: number }[] {
+  const regular: TimelineNode[] = []
+  const collection: TimelineNode[] = []
+  for (const n of mainNodes) {
+    if (n.metadata?.isCollectionExpand === true) collection.push(n)
+    else regular.push(n)
+  }
+  if (!collection.length) return packTierLanes(mainNodes)
+
+  const regularPacked = packTierLanes(regular)
+  let laneOffset = maxLaneIndex(regularPacked)
+  const collectionPlaced: { node: TimelineNode; tierLane: number }[] = []
+
+  const byOuter = new Map<string, TimelineNode[]>()
+  for (const n of collection) {
+    const key = outerGroupId(n)
+    const list = byOuter.get(key) ?? []
+    list.push(n)
+    byOuter.set(key, list)
+  }
+
+  const sortedGroups = [...byOuter.entries()].sort(([a], [b]) => a.localeCompare(b))
+
+  for (const [, groupNodes] of sortedGroups) {
+    if (laneOffset > 0) laneOffset += 1
+    const groupPacked = packTierLanes(groupNodes)
+    for (const entry of groupPacked) {
+      collectionPlaced.push({ node: entry.node, tierLane: laneOffset + entry.tierLane })
+    }
+    laneOffset += maxLaneIndex(groupPacked)
+  }
+
+  return [...regularPacked, ...collectionPlaced]
+}
+
 /**
  * Pack main segments, then insert detail sub-rows directly under the expanded parent.
  * Other main rows at or below that slot shift down to make room.
@@ -110,7 +155,7 @@ function packTierWithDetailsBelowParent(
   detailNodes: TimelineNode[],
   expandedNodeId: string | null,
 ): { node: TimelineNode; tierLane: number }[] {
-  const mainPacked = packTierLanes(mainNodes)
+  const mainPacked = packTierWithCollectionGroups(mainNodes)
   if (!expandedNodeId || detailNodes.length === 0) return mainPacked
 
   const parent = mainPacked.find((p) => p.node.id === expandedNodeId)
@@ -175,6 +220,7 @@ function placeNodesInBand(
 
   return packed.map(({ node, tierLane }) => {
     const isDetail = node.metadata?.isDetail === true
+    const isCollection = node.metadata?.isCollectionExpand === true
     const barHeight = isDetail ? SUB_BAR_HEIGHT : BAR_HEIGHT
     const yBase = innerTop + tierLane * laneStride
     const y = isDetail ? yBase + (BAR_HEIGHT - SUB_BAR_HEIGHT) / 2 : yBase
@@ -187,6 +233,7 @@ function placeNodesInBand(
       tierLane,
       tierBandIndex: band.tierBandIndex,
       isDetail,
+      isCollection,
       isSelected: node.id === selectedNodeId,
       isExpandedParent: node.id === expandedNodeId && !isDetail,
       emphasis: emphasisForNode(node.id, highlightState),
@@ -216,6 +263,7 @@ export function layoutTimeline(
   nodes: TimelineNode[],
   expansion: Record<LodTier, TierExpansionMode>,
   layoutOptions: TimelineLayoutOptions = {},
+  displayTiers: readonly LodTier[] = DISPLAY_TIERS_TOP_TO_BOTTOM,
 ): TimelineLayout {
   const expandedNodeId = layoutOptions.expandedNodeId ?? null
   const expandedDetails = layoutOptions.expandedDetails ?? []
@@ -236,7 +284,7 @@ export function layoutTimeline(
   let yTop = 0
   let tierBandIndex = 0
 
-  for (const tier of DISPLAY_TIERS_TOP_TO_BOTTOM) {
+  for (const tier of displayTiers) {
     const mode = expansion[tier] ?? 'compact'
     const tierNodes = byTier.get(tier) ?? []
     const laneCount = computeTierLaneCount(tierNodes, mode, expandedNodeId)

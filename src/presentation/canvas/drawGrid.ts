@@ -322,7 +322,7 @@ export function drawTimelineNodes(
   drawTimeWindowHighlight(ctx, width, height, viewport, scaleMode, options?.timeWindow ?? null, theme)
 
   for (const row of rows) {
-    const { node, y, barHeight, isDetail, isSelected, isExpandedParent, emphasis } = row
+    const { node, y, barHeight, isDetail, isCollection, isSelected, isExpandedParent, emphasis } = row
     const x0 = yearToX(node.time_start, viewport, width, scaleMode)
     const x1 = yearToX(node.time_end, viewport, width, scaleMode)
     const category = String(node.metadata?.category ?? node.entity_type)
@@ -352,6 +352,7 @@ export function drawTimelineNodes(
                 ? 'emphasized'
                 : 'normal',
         isDetail,
+        isCollection,
       },
     )
   }

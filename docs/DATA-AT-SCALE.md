@@ -2,7 +2,7 @@
 
 **Purpose:** Single reference for humans and coding agents extending **time** beyond the demo catalog toward a live global mesh (Supabase + Wikidata). Read this before ingest work, catalog growth, or API changes.
 
-**Related:** [ROADMAP.md](./ROADMAP.md) Phase 5 · [ARCHITECTURE.md](./ARCHITECTURE.md) · [DEPLOY.md](./DEPLOY.md)
+**Related:** [ROADMAP.md](./ROADMAP.md) Phase 5 · [ARCHITECTURE.md](./ARCHITECTURE.md) · [LOD-AND-VISIBILITY.md](./LOD-AND-VISIBILITY.md) · [DEPLOY.md](./DEPLOY.md)
 
 ---
 
@@ -34,6 +34,8 @@ const nodes = mergeWithDemoNodes(remote, viewport)  // demo fills gaps / offline
 ---
 
 ## 2. Current LOD tiers (ingestion contract)
+
+Full band registry (19 bands, default-visible subset): **[LOD-AND-VISIBILITY.md](./LOD-AND-VISIBILITY.md)**.
 
 | `lod_tier` | Label (UI) | Typical entities |
 |------------|------------|------------------|

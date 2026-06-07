@@ -7,9 +7,11 @@ export function cycleTierExpansion(mode: TierExpansionMode): TierExpansionMode {
   return mode === 'collapsed' ? 'compact' : 'collapsed'
 }
 
-export function defaultTierExpansion(): Record<LodTier, TierExpansionMode> {
+export function defaultTierExpansion(
+  tiers: readonly LodTier[] = DISPLAY_TIERS_TOP_TO_BOTTOM,
+): Record<LodTier, TierExpansionMode> {
   const out = {} as Record<LodTier, TierExpansionMode>
-  for (const tier of DISPLAY_TIERS_TOP_TO_BOTTOM) {
+  for (const tier of tiers) {
     out[tier] = 'compact'
   }
   return out
