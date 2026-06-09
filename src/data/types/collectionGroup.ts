@@ -1,5 +1,5 @@
-/** How collection overlay segments are nested visually. */
-export type CollectionGroupMode = 'band' | 'label' | 'country' | 'subgenre'
+/** How collection overlay segments are nested visually (topic-agnostic). */
+export type CollectionGroupMode = 'organization' | 'country' | 'category' | 'container'
 
 export interface CollectionGroupRef {
   id: string
@@ -17,10 +17,25 @@ export interface CollectionExpansionSummary {
 }
 
 export const COLLECTION_GROUP_MODE_LABELS: Record<CollectionGroupMode, string> = {
-  band: 'Band',
-  label: 'Record label',
-  country: 'Country',
-  subgenre: 'Sub-genre',
+  organization: 'Organization',
+  country: 'Country / region',
+  category: 'Type / category',
+  container: 'Parent topic',
+}
+
+const LEGACY_GROUP_MODES: Record<string, CollectionGroupMode> = {
+  band: 'organization',
+  label: 'organization',
+  subgenre: 'category',
+  organization: 'organization',
+  country: 'country',
+  category: 'category',
+  container: 'container',
+}
+
+export function normalizeCollectionGroupMode(mode: string | undefined): CollectionGroupMode {
+  if (!mode) return 'organization'
+  return LEGACY_GROUP_MODES[mode] ?? 'organization'
 }
 
 export function collectionGroupPath(

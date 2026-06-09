@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState, useMemo } from 'react'
 import type { LodTier } from '../../data/types/timeline'
 import {
   cycleTierExpansion,
@@ -9,20 +9,18 @@ import {
 export function useTierExpansion(displayTiers?: readonly LodTier[]) {
   const [expansion, setExpansion] = useState(() => defaultTierExpansion(displayTiers))
 
-  useEffect(() => {
-    if (!displayTiers?.length) return
-    setExpansion((prev) => {
-      let changed = false
-      const next = { ...prev }
-      for (const tier of displayTiers) {
-        if (!(tier in next)) {
-          next[tier] = 'compact'
-          changed = true
-        }
+  const mergedExpansion = useMemo(() => {
+    if (!displayTiers?.length) return expansion
+    let changed = false
+    const next = { ...expansion }
+    for (const tier of displayTiers) {
+      if (!(tier in next)) {
+        next[tier] = 'compact'
+        changed = true
       }
-      return changed ? next : prev
-    })
-  }, [displayTiers])
+    }
+    return changed ? next : expansion
+  }, [expansion, displayTiers])
 
   const cycleTier = useCallback((tier: LodTier) => {
     setExpansion((prev) => ({
@@ -31,7 +29,7 @@ export function useTierExpansion(displayTiers?: readonly LodTier[]) {
     }))
   }, [])
 
-  return { expansion, cycleTier }
+  return { expansion: mergedExpansion, cycleTier }
 }
 
 export type { TierExpansionMode }

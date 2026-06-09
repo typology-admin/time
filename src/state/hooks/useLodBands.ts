@@ -9,6 +9,13 @@ import {
 import { DISPLAY_TIERS_TOP_TO_BOTTOM } from '../lod/displayTiers'
 import { LOD_LABELS } from '../lod/tiers'
 
+const ESSENTIAL_DEFAULT_VISIBLE = new Set<LodTier>([
+  'tier_1_galactic',
+  'tier_2_geologic',
+  'tier_3_era',
+  'tier_5_human',
+])
+
 const FALLBACK_BANDS: LodBand[] = DISPLAY_TIERS_TOP_TO_BOTTOM.map((id, index) => ({
   id,
   slug: id.replace('tier_', '').replace(/_/g, '-'),
@@ -17,7 +24,7 @@ const FALLBACK_BANDS: LodBand[] = DISPLAY_TIERS_TOP_TO_BOTTOM.map((id, index) =>
   description: '',
   scale_order: (DISPLAY_TIERS_TOP_TO_BOTTOM.length - index) * 10,
   scale_group: 'human_civilization',
-  default_visible: true,
+  default_visible: ESSENTIAL_DEFAULT_VISIBLE.has(id),
   reveal_mode: 'default',
   min_zoom: null,
   max_zoom: null,
@@ -43,8 +50,19 @@ export function useLodBands() {
   }, [])
 
   useEffect(() => {
-    void reload()
-  }, [reload])
+    let cancelled = false
+    ;(async () => {
+      try {
+        const rows = await fetchVisibleLodBands({ includeHidden: true })
+        if (!cancelled && rows.length) setBands(rows)
+      } catch {
+        /* keep fallback */
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [])
 
   const revealBand = useCallback((bandId: LodTier) => {
     setRevealedIds((prev) => {

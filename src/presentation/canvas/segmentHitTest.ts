@@ -5,6 +5,27 @@ import type { LaidOutNode, TimelineLayout } from './tierLayout'
 /** Allow clicks slightly above/below a 16px lane in a packed human row. */
 const LANE_HIT_SLOP_PX = 6
 
+function detailParentId(row: LaidOutNode): string | null {
+  const parent = row.node.metadata?.parentId
+  return typeof parent === 'string' ? parent : null
+}
+
+function pickBest(candidates: { row: LaidOutNode; area: number; yMiss: number }[]) {
+  return candidates.reduce((best, cur) => {
+    if (
+      !best ||
+      cur.yMiss < best.yMiss - 0.01 ||
+      (Math.abs(cur.yMiss - best.yMiss) < 0.01 && cur.row.y < best.row.y - 0.01) ||
+      (Math.abs(cur.yMiss - best.yMiss) < 0.01 &&
+        Math.abs(cur.row.y - best.row.y) < 0.01 &&
+        cur.area < best.area)
+    ) {
+      return cur
+    }
+    return best
+  })
+}
+
 function barGeometry(
   row: LaidOutNode,
   viewport: ViewportBounds,
@@ -33,8 +54,9 @@ export function hitTestSegment(
   scaleMode: TimeScaleMode,
   width: number,
   tierLabelWidth = 0,
+  expandedNodeId: string | null = null,
 ): TimelineNode | null {
-  let best: { row: LaidOutNode; area: number; yMiss: number } | null = null
+  const candidates: { row: LaidOutNode; area: number; yMiss: number }[] = []
 
   for (const row of layout.rows) {
     const geom = barGeometry(row, viewport, width, scaleMode, tierLabelWidth)
@@ -46,17 +68,24 @@ export function hitTestSegment(
     const yMiss = y < y0 ? y0 - y : y > y1 ? y - y1 : 0
     if (yMiss > LANE_HIT_SLOP_PX) continue
 
-    if (
-      !best ||
-      yMiss < best.yMiss - 0.01 ||
-      (Math.abs(yMiss - best.yMiss) < 0.01 && row.y < best.row.y - 0.01) ||
-      (Math.abs(yMiss - best.yMiss) < 0.01 &&
-        Math.abs(row.y - best.row.y) < 0.01 &&
-        geom.area < best.area)
-    ) {
-      best = { row, area: geom.area, yMiss }
+    candidates.push({ row, area: geom.area, yMiss })
+  }
+
+  if (!candidates.length) return null
+
+  if (expandedNodeId) {
+    const detailCandidates = candidates.filter(
+      (c) => c.row.isDetail === true && detailParentId(c.row) === expandedNodeId,
+    )
+    if (detailCandidates.length) {
+      const bestDetail = pickBest(detailCandidates)!
+      const parentHit = candidates.find((c) => c.row.node.id === expandedNodeId)
+      // While expanded, prefer sub-segment rows whenever they are at least as close vertically.
+      if (!parentHit || bestDetail.yMiss <= parentHit.yMiss) {
+        return bestDetail.row.node
+      }
     }
   }
 
-  return best?.row.node ?? null
+  return pickBest(candidates)!.row.node
 }

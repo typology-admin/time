@@ -193,6 +193,10 @@ export type Database = {
         }
         Returns: Database['public']['Tables']['lod_bands']['Row'][]
       }
+      is_admin: {
+        Args: Record<string, never>
+        Returns: boolean
+      }
       search_timeline_nodes: {
         Args: {
           p_query: string

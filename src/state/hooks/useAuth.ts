@@ -19,34 +19,62 @@ interface AuthState {
 }
 
 export function useAuth() {
-  const [state, setState] = useState<AuthState>({
+  const [state, setState] = useState<AuthState>(() => ({
     session: null,
     user: null,
     profile: null,
-    loading: true,
-  })
+    loading: !!getSupabase(),
+  }))
 
   const loadProfile = useCallback(async (userId: string) => {
     const supabase = getSupabase()
     if (!supabase) return null
-    const { data, error } = await supabase
+
+    const { data: timelineProfile, error: timelineError } = await supabase
       .from('profiles')
       .select('id, email, display_name, role')
       .eq('id', userId)
       .maybeSingle()
-    if (error || !data) return null
+
+    if (!timelineError && timelineProfile) {
+      return {
+        id: timelineProfile.id,
+        email: timelineProfile.email,
+        displayName: timelineProfile.display_name,
+        role: timelineProfile.role as UserRole,
+      }
+    }
+
+    const { data: webshopProfile } = await supabase
+      .from('profiles')
+      .select('id, email')
+      .eq('id', userId)
+      .maybeSingle()
+
+    const { data: adminFlag } = await supabase.rpc('is_admin')
+    const role: UserRole = adminFlag ? 'admin' : 'viewer'
+
+    if (!webshopProfile) {
+      if (!adminFlag) return null
+      return {
+        id: userId,
+        email: null,
+        displayName: null,
+        role,
+      }
+    }
+
     return {
-      id: data.id,
-      email: data.email,
-      displayName: data.display_name,
-      role: data.role as UserRole,
+      id: webshopProfile.id,
+      email: webshopProfile.email,
+      displayName: null,
+      role,
     }
   }, [])
 
   useEffect(() => {
     const supabase = getSupabase()
     if (!supabase) {
-      setState((s) => ({ ...s, loading: false }))
       return
     }
 

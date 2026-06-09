@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { ViewportBounds, ZoomState } from '../../data/types/timeline'
 import { PRESENT_YEAR } from '../lod/zoomToLod'
 import { zoomLevelToLodTiers } from '../lod/zoomToLod'
@@ -33,9 +33,8 @@ function readInitialState(): { snapIndex: number; viewport: ViewportBounds } {
 }
 
 export function useTimelineNavigation() {
-  const initial = useRef(readInitialState()).current
-  const [snapIndex, setSnapIndex] = useState(initial.snapIndex)
-  const [viewport, setViewport] = useState<ViewportBounds>(initial.viewport)
+  const [snapIndex, setSnapIndex] = useState(() => readInitialState().snapIndex)
+  const [viewport, setViewport] = useState<ViewportBounds>(() => readInitialState().viewport)
   const level = levelFromSnapIndex(snapIndex)
   const scaleMode = scaleModeForSnap(snapIndex)
   const activeLodTiers = zoomLevelToLodTiers(level)

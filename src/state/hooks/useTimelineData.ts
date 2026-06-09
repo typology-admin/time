@@ -64,6 +64,7 @@ export function useTimelineData(
     }
     void load()
     return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lodKey/viewportKey are stable serialisations
   }, [lodKey, viewportKey, level, ownerId, refreshKey])
 
   return state

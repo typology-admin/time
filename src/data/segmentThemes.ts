@@ -1,3 +1,22 @@
+import type { LodTier } from './types/timeline'
+import { segmentDetailSlug } from './segmentDetails'
+import { DEMO_TIMELINE_NODES } from './demoNodes'
+import { RELATED_SLUGS_BY_SLUG } from './segmentRelations'
+import type { TimelineNode } from './types/timeline'
+import catalog from './demo-catalog.json'
+
+type CatalogRow = [
+  slug: string,
+  entityType: string,
+  title: string,
+  timeStart: number,
+  timeEnd: number,
+  lodTier: LodTier,
+  category: string,
+  wikidataId: string,
+  facet?: string | null,
+]
+
 export interface SegmentTheme {
   id: string
   label: string
@@ -81,18 +100,75 @@ export const SEGMENT_THEMES: SegmentTheme[] = [
   },
 ]
 
+function themeById(themeId: string | null): SegmentTheme | undefined {
+  return SEGMENT_THEMES.find((t) => t.id === themeId)
+}
+
+/** Theme slugs plus one hop of curated relation slugs. */
+export function allSlugsForTheme(themeId: string | null): string[] {
+  const theme = themeById(themeId)
+  if (!theme) return []
+  const out = new Set(theme.slugs)
+  for (const slug of theme.slugs) {
+    for (const related of RELATED_SLUGS_BY_SLUG[slug] ?? []) out.add(related)
+  }
+  return [...out]
+}
+
+/** Demo/catalog anchor nodes to load relation expansions for a theme. */
+export function anchorNodesForTheme(themeId: string | null): TimelineNode[] {
+  const theme = themeById(themeId)
+  if (!theme) return []
+  const out: TimelineNode[] = []
+  const seen = new Set<string>()
+  for (const slug of theme.slugs) {
+    const demo = DEMO_TIMELINE_NODES.find((n) => n.id === `demo-${slug}`)
+    if (!demo || seen.has(demo.id)) continue
+    seen.add(demo.id)
+    out.push(demo)
+  }
+  return out
+}
+
 export function nodeIdsForTheme(
   themeId: string | null,
-  nodes: { id: string }[],
+  nodes: { id: string; wikidata_id?: string | null; metadata?: Record<string, unknown> }[],
 ): Set<string> {
-  const theme = SEGMENT_THEMES.find((t) => t.id === themeId)
+  const theme = themeById(themeId)
   if (!theme) return new Set()
-  const slugSet = new Set(theme.slugs)
+  const slugSet = new Set(allSlugsForTheme(themeId))
   const ids = new Set<string>()
   for (const node of nodes) {
-    if (!node.id.startsWith('demo-')) continue
-    const slug = node.id.slice(5)
-    if (slugSet.has(slug)) ids.add(node.id)
+    const slug =
+      segmentDetailSlug(node as Parameters<typeof segmentDetailSlug>[0]) ??
+      (node.id.startsWith('demo-') ? node.id.slice(5) : null)
+    if (slug && slugSet.has(slug)) ids.add(node.id)
   }
   return ids
+}
+
+export function timeRangeForTheme(themeId: string | null): { start: number; end: number } | null {
+  const theme = themeById(themeId)
+  if (!theme) return null
+  const slugSet = new Set(allSlugsForTheme(themeId))
+  let start = Infinity
+  let end = -Infinity
+  for (const row of catalog as CatalogRow[]) {
+    if (!slugSet.has(row[0])) continue
+    start = Math.min(start, row[3])
+    end = Math.max(end, row[4])
+  }
+  if (!Number.isFinite(start)) return null
+  return { start, end }
+}
+
+export function lodTiersForTheme(themeId: string | null): LodTier[] {
+  const theme = themeById(themeId)
+  if (!theme) return []
+  const slugSet = new Set(allSlugsForTheme(themeId))
+  const tiers = new Set<LodTier>()
+  for (const row of catalog as CatalogRow[]) {
+    if (slugSet.has(row[0])) tiers.add(row[5])
+  }
+  return [...tiers]
 }

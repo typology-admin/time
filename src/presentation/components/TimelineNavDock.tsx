@@ -11,10 +11,11 @@ import { ThemeTagCloud } from './ThemeTagCloud'
 import type { useAuth } from '../../state/hooks/useAuth'
 import { SegmentSuggestPanel } from './SegmentSuggestPanel'
 import { PersonalNodeForm } from './PersonalNodeForm'
-import type { CollectionExpansionSummary, CollectionGroupMode } from '../../data/types/collectionGroup'
 import { EditorReviewPanel } from './EditorReviewPanel'
 import { LodBandAdminPanel } from './LodBandAdminPanel'
-import { SegmentExpansionPanel } from './SegmentExpansionPanel'
+import { LodBandRevealPanel } from './LodBandRevealPanel'
+import type { LodBand } from '../../data/types/lodBand'
+import type { LodTier } from '../../data/types/timeline'
 
 type AuthSlice = Pick<
   ReturnType<typeof useAuth>,
@@ -51,18 +52,11 @@ export interface TimelineNavDockProps extends TimelineNavBarProps {
   onSelectTheme: (themeId: string | null) => void
   auth: AuthSlice
   selectedNode: TimelineNode | null
-  collectionSourceId: string | null
-  collectionSummary: CollectionExpansionSummary | null
-  groupMode: CollectionGroupMode
-  loadingDetails: boolean
-  loadingCollection: boolean
-  detailExpanded: boolean
-  onExpandDetails: () => void
-  onExpandCollection: () => void
-  onClearCollection: () => void
-  onGroupModeChange: (mode: CollectionGroupMode) => void
   onLodBandsChanged: () => void
   onMeshRefresh: () => void
+  lodBands: LodBand[]
+  displayTiers: LodTier[]
+  onRevealLodBand: (bandId: LodTier) => void
 }
 
 export function TimelineNavDock({
@@ -71,9 +65,6 @@ export function TimelineNavDock({
   statusSuffix,
   onZoomLevel,
   onJumpToNode,
-  timeWindow,
-  onApplyTimeWindow,
-  onClearTimeWindow,
   personalSegment,
   onApplyPersonalSegment,
   onClearPersonalSegment,
@@ -85,18 +76,11 @@ export function TimelineNavDock({
   onSelectTheme,
   auth,
   selectedNode,
-  collectionSourceId,
-  collectionSummary,
-  groupMode,
-  loadingDetails,
-  loadingCollection,
-  detailExpanded,
-  onExpandDetails,
-  onExpandCollection,
-  onClearCollection,
-  onGroupModeChange,
   onLodBandsChanged,
   onMeshRefresh,
+  lodBands,
+  displayTiers,
+  onRevealLodBand,
   ...navProps
 }: TimelineNavDockProps) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
@@ -160,108 +144,112 @@ export function TimelineNavDock({
           <span className="timeline-nav-dock-fab-icon" aria-hidden>
             ⏱
           </span>
-          Navigate time
+          <span className="timeline-nav-dock-fab-label">Navigate time</span>
         </button>
       ) : (
-        <div
-          id="timeline-nav-panel"
-          className="timeline-nav-dock-panel"
-          role="region"
-          aria-label="Navigate time"
-        >
-          <div className="timeline-nav-dock-header">
-            <p className="timeline-nav-title">Navigate time</p>
-            <div className="timeline-nav-dock-header-end">
-              <NavIconButton
-                label="Search timeline"
-                active={searchOpen}
-                onClick={toggleSearch}
-                aria-expanded={searchOpen}
-                aria-controls="timeline-nav-search"
-              >
-                <SearchIcon />
-              </NavIconButton>
-              <NavIconButton
-                label="Add or edit timeframe"
-                active={rangesPanelOpen}
-                highlight={!!personalSegment}
-                onClick={toggleRangesPanel}
-                aria-expanded={rangesPanelOpen}
-              >
-                <IconTimeframe />
-              </NavIconButton>
-              <NavIconButton
-                label={
-                  annotationsVisible
-                    ? 'Hide segment and event labels'
-                    : 'Show segment and event labels'
-                }
-                active={annotationsVisible}
-                onClick={onToggleAnnotationsVisible}
-                aria-pressed={annotationsVisible}
-              >
-                <IconEye off={!annotationsVisible} />
-              </NavIconButton>
-              <NavIconButton label="Minimize navigation" onClick={collapse} aria-expanded>
-                <MinimizeIcon />
-              </NavIconButton>
-            </div>
-          </div>
-          {searchOpen ? (
-            <div id="timeline-nav-search" ref={searchWrapRef} className="timeline-nav-dock-search">
-              <ThemeTagCloud activeThemeId={activeThemeId} onSelectTheme={onSelectTheme} />
-              <TimelineSearch variant="dock" nodes={nodes} onJumpToNode={onJumpToNode} />
-            </div>
-          ) : null}
-          {auth.isAuthenticated && auth.profile ? (
-            <div className="timeline-nav-account-strip">
-              <button
-                type="button"
-                className={`timeline-nav-account-toggle${accountPanelOpen ? ' is-open' : ''}`}
-                aria-expanded={accountPanelOpen}
-                onClick={() => setAccountPanelOpen((o) => !o)}
-              >
-                {auth.profile.displayName ?? auth.profile.email} · {auth.profile.role}
-              </button>
-              {accountPanelOpen ? (
-                <div className="timeline-nav-account-panel">
-                  <SegmentExpansionPanel
-                    node={selectedNode}
-                    detailExpanded={detailExpanded}
-                    collectionSourceId={collectionSourceId}
-                    collectionSummary={collectionSummary}
-                    groupMode={groupMode}
-                    loadingDetails={loadingDetails}
-                    loadingCollection={loadingCollection}
-                    onExpandDetails={onExpandDetails}
-                    onExpandCollection={onExpandCollection}
-                    onClearCollection={onClearCollection}
-                    onGroupModeChange={onGroupModeChange}
-                  />
-                  <PersonalNodeForm ownerId={auth.profile.id} onCreated={onMeshRefresh} />
-                  {auth.profile.role === 'viewer' ? (
-                    <SegmentSuggestPanel profile={auth.profile} selectedNode={selectedNode} />
-                  ) : null}
-                  {auth.canReview ? <EditorReviewPanel /> : null}
-                  {auth.isAdmin ? (
-                    <LodBandAdminPanel onChanged={onLodBandsChanged} />
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-          <TimelineDockMeta zoom={zoom} statusSuffix={statusSuffix} onZoomLevel={onZoomLevel} />
-          <TimelineNavBar
-            {...navProps}
-            hideTitle
-            rangesPanelOpen={rangesPanelOpen}
-            personalSegment={personalSegment}
-            onApplyPersonalSegment={onApplyPersonalSegment}
-            onClearPersonalSegment={onClearPersonalSegment}
-            onZoomToPersonalSegment={onZoomToPersonalSegment}
-            onSharePersonalSegment={onSharePersonalSegment}
+        <>
+          <button
+            type="button"
+            className="timeline-nav-dock-backdrop"
+            aria-label="Minimize navigation"
+            onClick={collapse}
           />
-        </div>
+          <div
+            id="timeline-nav-panel"
+            className="timeline-nav-dock-panel"
+            role="region"
+            aria-label="Navigate time"
+          >
+            <div className="timeline-nav-dock-header">
+              <p className="timeline-nav-title">Navigate time</p>
+              <div className="timeline-nav-dock-header-end">
+                <NavIconButton
+                  label="Search timeline"
+                  active={searchOpen}
+                  onClick={toggleSearch}
+                  aria-expanded={searchOpen}
+                  aria-controls="timeline-nav-search"
+                >
+                  <SearchIcon />
+                </NavIconButton>
+                <NavIconButton
+                  label="Add or edit timeframe"
+                  active={rangesPanelOpen}
+                  highlight={!!personalSegment}
+                  onClick={toggleRangesPanel}
+                  aria-expanded={rangesPanelOpen}
+                >
+                  <IconTimeframe />
+                </NavIconButton>
+                <NavIconButton
+                  label={
+                    annotationsVisible
+                      ? 'Hide segment and event labels'
+                      : 'Show segment and event labels'
+                  }
+                  active={annotationsVisible}
+                  onClick={onToggleAnnotationsVisible}
+                  aria-pressed={annotationsVisible}
+                >
+                  <IconEye off={!annotationsVisible} />
+                </NavIconButton>
+                <NavIconButton label="Minimize navigation" onClick={collapse} aria-expanded>
+                  <MinimizeIcon />
+                </NavIconButton>
+              </div>
+            </div>
+            {searchOpen ? (
+              <div id="timeline-nav-search" ref={searchWrapRef} className="timeline-nav-dock-search">
+                <ThemeTagCloud activeThemeId={activeThemeId} onSelectTheme={onSelectTheme} />
+                <TimelineSearch variant="dock" nodes={nodes} onJumpToNode={onJumpToNode} />
+              </div>
+            ) : null}
+            {auth.isAuthenticated && auth.profile ? (
+              <div className="timeline-nav-account-strip">
+                <button
+                  type="button"
+                  className={`timeline-nav-account-toggle${accountPanelOpen ? ' is-open' : ''}`}
+                  aria-expanded={accountPanelOpen}
+                  onClick={() => setAccountPanelOpen((o) => !o)}
+                >
+                  {auth.profile.displayName ?? auth.profile.email} · {auth.profile.role}
+                </button>
+                {accountPanelOpen ? (
+                  <div className="timeline-nav-account-panel">
+                    <PersonalNodeForm ownerId={auth.profile.id} onCreated={onMeshRefresh} />
+                    {auth.profile.role === 'viewer' ? (
+                      <SegmentSuggestPanel profile={auth.profile} selectedNode={selectedNode} />
+                    ) : null}
+                    {auth.canReview ? <EditorReviewPanel /> : null}
+                    {auth.isAdmin ? (
+                      <LodBandAdminPanel onChanged={onLodBandsChanged} />
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            <TimelineDockMeta zoom={zoom} statusSuffix={statusSuffix} onZoomLevel={onZoomLevel} />
+            {rangesPanelOpen ? (
+              <div className="timeline-nav-dock-ranges">
+                <LodBandRevealPanel
+                  bands={lodBands}
+                  displayTiers={displayTiers}
+                  onRevealBand={onRevealLodBand}
+                />
+              </div>
+            ) : null}
+            <TimelineNavBar
+              {...navProps}
+              hideTitle
+              rangesPanelOpen={rangesPanelOpen}
+              personalSegment={personalSegment}
+              onApplyPersonalSegment={onApplyPersonalSegment}
+              onClearPersonalSegment={onClearPersonalSegment}
+              onZoomToPersonalSegment={onZoomToPersonalSegment}
+              onSharePersonalSegment={onSharePersonalSegment}
+            />
+          </div>
+        </>
       )}
     </div>
   )

@@ -4,7 +4,7 @@ import { loadSegmentDetails, segmentParentId } from '../../data/segmentDetails'
 import type { TimelineNode } from '../../data/types/timeline'
 
 /** Bump when Wikidata detail parsing rules change (invalidates in-memory cache). */
-const DETAILS_CACHE_GENERATION = 3
+const DETAILS_CACHE_GENERATION = 4
 
 export function useSegmentDetails() {
   const cacheRef = useRef<Map<string, SegmentDetailEvent[]>>(new Map())

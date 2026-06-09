@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { LodBand } from '../../data/types/lodBand'
 import type { LodTier } from '../../data/types/timeline'
 import {
@@ -12,21 +12,20 @@ export function LodBandAdminPanel({ onChanged }: { onChanged?: () => void }) {
   const [error, setError] = useState<string | null>(null)
   const [savingId, setSavingId] = useState<LodTier | null>(null)
 
-  const reload = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      setBands(await fetchAllLodBandsForAdmin())
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load LOD bands')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
   useEffect(() => {
-    void reload()
-  }, [reload])
+    let cancelled = false
+    ;(async () => {
+      try {
+        const data = await fetchAllLodBandsForAdmin()
+        if (!cancelled) setBands(data)
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load LOD bands')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [])
 
   const toggleVisible = async (band: LodBand) => {
     setSavingId(band.id)

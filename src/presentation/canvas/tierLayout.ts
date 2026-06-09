@@ -54,6 +54,8 @@ export interface TimelineLayoutOptions {
   selectedNodeId?: string | null
   expandedDetails?: SegmentDetailEvent[]
   activeThemeId?: string | null
+  collectionSourceId?: string | null
+  themeAnchorIds?: readonly string[]
   allLayoutNodes?: TimelineNode[]
 }
 
@@ -206,12 +208,14 @@ function placeNodesInBand(
 ): LaidOutNode[] {
   if (band.expansion === 'collapsed' || tierNodes.length === 0) return []
 
-  const { expandedNodeId = null, selectedNodeId = null, activeThemeId = null, allLayoutNodes } =
+  const { expandedNodeId = null, selectedNodeId = null, activeThemeId = null, collectionSourceId = null, themeAnchorIds = [], allLayoutNodes } =
     layoutOptions
   const highlightState = buildSegmentHighlightState(allLayoutNodes ?? tierNodes, {
     selectedNodeId,
     expandedNodeId,
-    activeThemeId,
+    activeThemeId: activeThemeId ?? null,
+    collectionSourceId,
+    themeAnchorIds,
   })
   const { mainNodes, detailNodes } = splitTierNodes(tierNodes)
   const packed = packTierWithDetailsBelowParent(mainNodes, detailNodes, expandedNodeId)

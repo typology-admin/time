@@ -1,12 +1,15 @@
 import { useRef, useState } from 'react'
 import { registerDoubleTap } from '../../state/doubleTap'
 import { useCoarsePointer } from '../../state/hooks/useCoarsePointer'
+import type { LodBand } from '../../data/types/lodBand'
 import type { LodTier } from '../../data/types/timeline'
 import { lodTierLabel } from '../../state/lod/tiers'
 import { TIER_FILTER_OPTIONS, type TierFilterState } from '../../state/tierFilters'
 import type { TierExpansionMode } from '../../state/tierExpansion'
 import { TIER_LABEL_WIDTH_COLLAPSED, TIER_LABEL_WIDTH_EXPANDED } from '../../state/tierSidebar'
 import type { TierBandLayout } from '../canvas/tierLayout'
+import { IconGear } from './navIcons'
+import { LodBandRevealMenu } from './LodBandRevealMenu'
 import { TierFilterMenu } from './TierFilterMenu'
 
 const TIER_ACCENT_CLASS: Partial<Record<LodTier, string>> = {
@@ -38,10 +41,13 @@ export interface TierLabelColumnProps {
   sidebarCollapsed: boolean
   filters: TierFilterState
   tierLabelMap?: Record<string, string>
+  lodBands: LodBand[]
+  displayTiers: LodTier[]
   onToggleSidebar: () => void
   onCycleTier: (tier: LodTier) => void
   onToggleFilter: (tier: LodTier, filterId: string) => void
   onResetTierFilters: (tier: LodTier) => void
+  onRevealLodBand: (bandId: LodTier) => void
 }
 
 export function TierLabelColumn({
@@ -49,17 +55,34 @@ export function TierLabelColumn({
   sidebarCollapsed,
   filters,
   tierLabelMap,
+  lodBands,
+  displayTiers,
   onToggleSidebar,
   onCycleTier,
   onToggleFilter,
   onResetTierFilters,
+  onRevealLodBand,
 }: TierLabelColumnProps) {
   const coarsePointer = useCoarsePointer()
+  const lodBandsBtnRef = useRef<HTMLButtonElement>(null)
   const [filterMenu, setFilterMenu] = useState<{
     tier: LodTier
     anchorRect: DOMRect
   } | null>(null)
+  const [lodBandsMenu, setLodBandsMenu] = useState<DOMRect | null>(null)
   const width = sidebarCollapsed ? TIER_LABEL_WIDTH_COLLAPSED : TIER_LABEL_WIDTH_EXPANDED
+
+  const toggleLodBandsMenu = () => {
+    if (lodBandsMenu) {
+      setLodBandsMenu(null)
+      return
+    }
+    const rect = lodBandsBtnRef.current?.getBoundingClientRect()
+    if (rect) {
+      setFilterMenu(null)
+      setLodBandsMenu(rect)
+    }
+  }
 
   return (
     <div className="tier-label-column-wrap" style={{ width }}>
@@ -68,23 +91,24 @@ export function TierLabelColumn({
         style={{ minHeight: '100%' }}
       >
         {bands.map((band) => {
-        const hasFilters = Boolean(TIER_FILTER_OPTIONS[band.tier]?.length)
-        return (
-          <TierLabelRow
-            key={band.tier}
-            band={band}
-            sidebarCollapsed={sidebarCollapsed}
-            hasFilters={hasFilters}
-            filterOpen={filterMenu?.tier === band.tier}
-            coarsePointer={coarsePointer}
-            tierLabelMap={tierLabelMap}
-            onCycleTier={onCycleTier}
-            onToggleFilterMenu={(rect) => {
-              if (filterMenu?.tier === band.tier) setFilterMenu(null)
-              else setFilterMenu({ tier: band.tier, anchorRect: rect })
-            }}
-          />
-        )
+          const hasFilters = Boolean(TIER_FILTER_OPTIONS[band.tier]?.length)
+          return (
+            <TierLabelRow
+              key={band.tier}
+              band={band}
+              sidebarCollapsed={sidebarCollapsed}
+              hasFilters={hasFilters}
+              filterOpen={filterMenu?.tier === band.tier}
+              coarsePointer={coarsePointer}
+              tierLabelMap={tierLabelMap}
+              onCycleTier={onCycleTier}
+              onToggleFilterMenu={(rect) => {
+                setLodBandsMenu(null)
+                if (filterMenu?.tier === band.tier) setFilterMenu(null)
+                else setFilterMenu({ tier: band.tier, anchorRect: rect })
+              }}
+            />
+          )
         })}
 
         {filterMenu ? (
@@ -98,20 +122,47 @@ export function TierLabelColumn({
           />
         ) : null}
       </div>
-      <button
-        type="button"
-        className="tier-sidebar-toggle"
-        onClick={(e) => {
-          e.stopPropagation()
-          onToggleSidebar()
-          setFilterMenu(null)
-        }}
-        title={sidebarCollapsed ? 'Expand tier sidebar' : 'Minimize tier sidebar'}
-        aria-label={sidebarCollapsed ? 'Expand tier sidebar' : 'Minimize tier sidebar'}
-        aria-expanded={!sidebarCollapsed}
-      >
-        <LayersIcon collapsed={sidebarCollapsed} />
-      </button>
+      <div className="tier-sidebar-controls">
+        <button
+          type="button"
+          className="tier-sidebar-toggle"
+          onClick={(e) => {
+            e.stopPropagation()
+            onToggleSidebar()
+            setFilterMenu(null)
+            setLodBandsMenu(null)
+          }}
+          title={sidebarCollapsed ? 'Expand tier sidebar' : 'Minimize tier sidebar'}
+          aria-label={sidebarCollapsed ? 'Expand tier sidebar' : 'Minimize tier sidebar'}
+          aria-expanded={!sidebarCollapsed}
+        >
+          <LayersIcon collapsed={sidebarCollapsed} />
+        </button>
+        <button
+          ref={lodBandsBtnRef}
+          type="button"
+          className={`tier-lod-bands-toggle${lodBandsMenu ? ' is-open' : ''}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            toggleLodBandsMenu()
+          }}
+          title="Show more scale bands"
+          aria-label="Show more scale bands"
+          aria-expanded={lodBandsMenu !== null}
+        >
+          <IconGear size={14} />
+        </button>
+      </div>
+      {lodBandsMenu ? (
+        <LodBandRevealMenu
+          bands={lodBands}
+          displayTiers={displayTiers}
+          anchorRect={lodBandsMenu}
+          ignoreRef={lodBandsBtnRef}
+          onRevealBand={onRevealLodBand}
+          onClose={() => setLodBandsMenu(null)}
+        />
+      ) : null}
     </div>
   )
 }
@@ -156,42 +207,32 @@ function TierLabelRow({
   onCycleTier: (tier: LodTier) => void
   onToggleFilterMenu: (rect: DOMRect) => void
 }) {
-  const btnRef = useRef<HTMLButtonElement>(null)
+  const rowRef = useRef<HTMLDivElement>(null)
   const lastTapRef = useRef({ time: 0, x: 0, y: 0 })
 
   const openFilterMenu = () => {
-    const rect = btnRef.current?.getBoundingClientRect()
+    const rect = rowRef.current?.getBoundingClientRect()
     if (rect) onToggleFilterMenu(rect)
   }
 
   return (
     <div
+      ref={rowRef}
       className="tier-label-row"
       style={{ top: band.yTop, height: band.height }}
     >
       <button
-        ref={btnRef}
         type="button"
         className={`tier-label-btn ${TIER_ACCENT_CLASS[band.tier] ?? 'tier-label-btn--era'} tier-label-btn--${band.expansion}${filterOpen ? ' is-filter-open' : ''}`}
-        title={
-          hasFilters && !sidebarCollapsed
-            ? coarsePointer
-              ? 'Double-tap for segment filters · tap ▾ to collapse row'
-              : 'Click to choose which segments appear · click ▾ to collapse row'
-            : 'Tap to collapse or expand this row'
-        }
+        title="Tap ▾ to collapse or expand this row"
         aria-expanded={band.expansion !== 'collapsed'}
         onClick={(e) => {
           e.stopPropagation()
           if (coarsePointer) return
-          if (sidebarCollapsed || !hasFilters) {
-            onCycleTier(band.tier)
-            return
-          }
-          openFilterMenu()
+          onCycleTier(band.tier)
         }}
         onPointerUp={(e) => {
-          if (e.button !== 0 || sidebarCollapsed || !hasFilters || !coarsePointer) return
+          if (e.button !== 0 || !coarsePointer) return
           e.stopPropagation()
           const { fired, next } = registerDoubleTap(
             lastTapRef.current,
@@ -201,7 +242,7 @@ function TierLabelRow({
             { intervalMs: 520, slopPx: 40 },
           )
           lastTapRef.current = next
-          if (fired) {
+          if (fired && hasFilters && !sidebarCollapsed) {
             openFilterMenu()
             return
           }
@@ -235,6 +276,21 @@ function TierLabelRow({
           <span className="tier-label-text">{lodTierLabel(band.tier, tierLabelMap)}</span>
         )}
       </button>
+      {hasFilters && !sidebarCollapsed ? (
+        <button
+          type="button"
+          className={`tier-label-settings-btn${filterOpen ? ' is-filter-open is-visible' : ''}`}
+          title="Choose which segments appear"
+          aria-label={`Filter segments in ${lodTierLabel(band.tier, tierLabelMap)}`}
+          aria-expanded={filterOpen}
+          onClick={(e) => {
+            e.stopPropagation()
+            openFilterMenu()
+          }}
+        >
+          <IconGear size={13} />
+        </button>
+      ) : null}
     </div>
   )
 }

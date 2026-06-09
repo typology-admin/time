@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchWikipediaArticleUrl } from '../../data/fetchWikidataMedia'
-import { mergeCollectionNodes, tiersNeededForCollection } from '../../data/collectionExpansion'
+import { mergeCollectionNodes, resolveCollectionGroupMode, tiersNeededForCollection } from '../../data/collectionExpansion'
+import { lodTiersForTheme, timeRangeForTheme } from '../../data/segmentThemes'
 import { segmentParentId } from '../../data/segmentDetails'
 import { useSegmentDetails } from '../../state/hooks/useSegmentDetails'
 import { useSegmentCollection } from '../../state/hooks/useSegmentCollection'
@@ -24,6 +25,7 @@ import { useAuth } from '../../state/hooks/useAuth'
 import { AuthLoginModal } from './AuthLoginModal'
 import { TimelineAboutModal } from './TimelineAboutModal'
 import { TimelineNavDock } from './TimelineNavDock'
+import { TimelineMinimap } from './TimelineMinimap'
 import { ThemeToggle } from './ThemeToggle'
 import { VersionBadge } from './VersionBadge'
 import { WikipediaConfirmModal } from './WikipediaConfirmModal'
@@ -48,7 +50,7 @@ export function TimelineShell() {
     zoomInCenter,
     zoomOutCenter,
   } = useTimelineNavigation()
-  const { displayTiers, labelMap, revealBands, reload: reloadLodBands } = useLodBands()
+  const { displayTiers, labelMap, bands, revealBand, revealBands, reload: reloadLodBands } = useLodBands()
   const { expansion, cycleTier } = useTierExpansion(displayTiers)
   const { sidebarCollapsed, toggleSidebar } = useTierSidebar()
   const { filters, toggleFilter, resetTierFilters } = useTierFilters()
@@ -56,21 +58,25 @@ export function TimelineShell() {
   const [meshRefreshKey, setMeshRefreshKey] = useState(0)
   const {
     collectionSourceId,
-    groupMode,
-    setGroupMode,
     loadingSourceId,
+    loadingThemeId,
     ensureCollection,
     clearCollection,
+    ensureThemeCollections,
+    clearThemeCollections,
     activeCollectionNodes,
-    collectionSummary,
+    themeCollectionNodes,
+    themeAnchorIds,
     activeCollectionTiers,
+    themeCollectionTiers,
   } = useSegmentCollection()
 
   const fetchLodTiers = useMemo(() => {
     const tiers = new Set(displayTiers)
     for (const tier of activeCollectionTiers) tiers.add(tier)
+    for (const tier of themeCollectionTiers) tiers.add(tier)
     return [...tiers]
-  }, [displayTiers, activeCollectionTiers])
+  }, [displayTiers, activeCollectionTiers, themeCollectionTiers])
 
   const { nodes: rawNodes, loading, error } = useTimelineData(
     zoom,
@@ -80,8 +86,12 @@ export function TimelineShell() {
   )
 
   const rawWithCollection = useMemo(
-    () => mergeCollectionNodes(rawNodes, activeCollectionNodes),
-    [rawNodes, activeCollectionNodes],
+    () =>
+      mergeCollectionNodes(
+        mergeCollectionNodes(rawNodes, activeCollectionNodes),
+        themeCollectionNodes,
+      ),
+    [rawNodes, activeCollectionNodes, themeCollectionNodes],
   )
 
   const nodes = useMemo(() => filterTimelineNodes(rawWithCollection, filters), [rawWithCollection, filters])
@@ -111,6 +121,29 @@ export function TimelineShell() {
       zoomToTimeRange(segment.birthYear - pad, segment.endYear + pad)
     },
     [zoomToTimeRange],
+  )
+
+  const handleSelectTheme = useCallback(
+    (themeId: string | null) => {
+      setActiveThemeId(themeId)
+      clearCollection()
+      if (!themeId) {
+        clearThemeCollections()
+        return
+      }
+      const tiers = lodTiersForTheme(themeId)
+      revealBands(tiers)
+      void ensureThemeCollections(themeId, zoom.viewport).then((result) => {
+        const allTiers = new Set([...tiers, ...result.tiers])
+        revealBands([...allTiers])
+      })
+      const range = timeRangeForTheme(themeId)
+      if (!range) return
+      const span = range.end - range.start
+      const pad = Math.max(5, span * 0.08)
+      zoomToTimeRange(range.start - pad, range.end + pad)
+    },
+    [zoomToTimeRange, zoom.viewport, revealBands, clearCollection, clearThemeCollections, ensureThemeCollections],
   )
 
   const handleApplyPersonalSegment = useCallback(
@@ -166,19 +199,15 @@ export function TimelineShell() {
     (node: TimelineNode | null) => {
       if (!node) {
         setSelectedNodeId(null)
-        setExpandedNodeId(null)
         clearCollection()
         return
       }
 
-      const isDetailChild =
-        node.metadata?.isDetail === true &&
-        typeof node.metadata?.parentId === 'string'
-      const isDetailOfExpanded =
-        isDetailChild && expandedNodeId === node.metadata!.parentId
+      const parentKey = segmentParentId(node)
+      const isDetailChild = node.metadata?.isDetail === true
+      const isDetailOfExpanded = isDetailChild && expandedNodeId === parentKey
 
       if (expandedNodeId && !isDetailChild && node.id === expandedNodeId) {
-        setExpandedNodeId(null)
         setSelectedNodeId(node.id)
         return
       }
@@ -186,10 +215,12 @@ export function TimelineShell() {
       setSelectedNodeId(node.id)
       if (isDetailOfExpanded) {
         setSubSegmentRevealKey((k) => k + 1)
+        return
       }
 
-      if (expandedNodeId && !isDetailOfExpanded && node.id !== expandedNodeId) {
+      if (expandedNodeId && !isDetailChild && node.id !== expandedNodeId) {
         setExpandedNodeId(null)
+        clearCollection()
       }
     },
     [expandedNodeId, clearCollection],
@@ -199,38 +230,33 @@ export function TimelineShell() {
     (node: TimelineNode) => {
       const parentKey = segmentParentId(node)
       const parentNode = resolveParent(node, nodes)
+      if (expandedNodeId === parentKey && !node.metadata?.isDetail) {
+        setExpandedNodeId(null)
+        setSelectedNodeId(parentKey)
+        return
+      }
       setSelectedNodeId(node.metadata?.isDetail ? parentKey : node.id)
       setExpandedNodeId(parentKey)
       void ensureDetails(parentNode)
     },
-    [nodes, ensureDetails, resolveParent],
+    [nodes, ensureDetails, resolveParent, expandedNodeId],
   )
 
   const handleExpandCollection = useCallback(
-    (node: TimelineNode, mode: typeof groupMode = groupMode) => {
+    (node: TimelineNode) => {
       const parentKey = segmentParentId(node)
       const parentNode = resolveParent(node, rawWithCollection)
       setSelectedNodeId(parentKey)
-      void ensureCollection(parentNode, zoom.viewport, mode).then((result) => {
+      void ensureCollection(
+        parentNode,
+        zoom.viewport,
+        resolveCollectionGroupMode(parentNode),
+      ).then((result) => {
         revealBands(tiersNeededForCollection(result.nodes))
       })
     },
-    [rawWithCollection, ensureCollection, zoom.viewport, revealBands, groupMode],
+    [rawWithCollection, ensureCollection, zoom.viewport, revealBands, resolveParent],
   )
-
-  const handleGroupModeChange = useCallback(
-    (mode: typeof groupMode) => {
-      setGroupMode(mode)
-      if (!selectedNodeId) return
-      const node = nodes.find((n) => n.id === selectedNodeId)
-      if (node) handleExpandCollection(node, mode)
-    },
-    [setGroupMode, selectedNodeId, nodes, handleExpandCollection],
-  )
-
-  const handleClearCollection = useCallback(() => {
-    clearCollection(collectionSourceId)
-  }, [clearCollection, collectionSourceId])
 
   const handleRequestWikipediaConfirm = useCallback(
     (node: TimelineNode) => {
@@ -305,9 +331,11 @@ export function TimelineShell() {
       ? ' · loading details'
       : loadingSourceId
         ? ' · loading related'
-        : error
-          ? ` · ${error}`
-          : null
+        : loadingThemeId
+          ? ' · loading theme'
+          : error
+            ? ` · ${error}`
+            : null
 
   const emptyHint =
     !loading && !error && nodes.length === 0
@@ -365,9 +393,12 @@ export function TimelineShell() {
           onSelectSegment={handleSelectSegment}
           onExpandSegment={handleExpandSegment}
           collectionSourceId={collectionSourceId}
+          themeAnchorIds={themeAnchorIds}
           onExpandCollection={handleExpandCollection}
           displayTiers={displayTiers}
           tierLabelMap={labelMap}
+          lodBands={bands}
+          onRevealLodBand={revealBand}
           onRequestWikipediaConfirm={handleRequestWikipediaConfirm}
           onRequestDetailWikipedia={handleRequestDetailWikipedia}
           onZoomToSegment={handleZoomToSegment}
@@ -390,6 +421,11 @@ export function TimelineShell() {
         loading={wikipediaOpening}
         onConfirm={() => void confirmWikipediaOpen()}
         onCancel={cancelWikipediaConfirm}
+      />
+      <TimelineMinimap
+        nodes={rawWithCollection}
+        viewport={zoom.viewport}
+        onPanTo={centerOnYear}
       />
       <TimelineNavDock
         nodes={rawWithCollection}
@@ -417,25 +453,14 @@ export function TimelineShell() {
         annotationsVisible={annotationsVisible}
         onToggleAnnotationsVisible={toggleAnnotationsVisible}
         activeThemeId={activeThemeId}
-        onSelectTheme={setActiveThemeId}
+        onSelectTheme={handleSelectTheme}
         auth={auth}
         selectedNode={selectedNode}
-        collectionSourceId={collectionSourceId}
-        collectionSummary={collectionSummary}
-        groupMode={groupMode}
-        loadingDetails={loadingParentId !== null}
-        loadingCollection={loadingSourceId !== null}
-        detailExpanded={expandedNodeId === selectedNode?.id}
-        onExpandDetails={() => {
-          if (selectedNode) handleExpandSegment(selectedNode)
-        }}
-        onExpandCollection={() => {
-          if (selectedNode) handleExpandCollection(selectedNode)
-        }}
-        onClearCollection={handleClearCollection}
-        onGroupModeChange={handleGroupModeChange}
         onLodBandsChanged={() => void reloadLodBands()}
         onMeshRefresh={bumpMesh}
+        lodBands={bands}
+        displayTiers={displayTiers}
+        onRevealLodBand={revealBand}
       />
     </div>
   )

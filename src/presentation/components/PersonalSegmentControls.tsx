@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import { parseYearInput } from '../../state/formatYear'
 import { PRESENT_YEAR } from '../../state/lod/zoomToLod'
@@ -26,11 +26,10 @@ export function PersonalSegmentControls({
   const [label, setLabel] = useState(DEFAULT_TIMEFRAME_LABEL)
   const [enabled, setEnabled] = useState(true)
   const [shareNote, setShareNote] = useState<string | null>(null)
-  const skipAutoApply = useRef(false)
-
-  useEffect(() => {
+  const [prevPersonalSegment, setPrevPersonalSegment] = useState(personalSegment)
+  if (personalSegment !== prevPersonalSegment) {
+    setPrevPersonalSegment(personalSegment)
     if (personalSegment) {
-      skipAutoApply.current = true
       setBirth(String(Math.round(personalSegment.birthYear)))
       setEnd(String(Math.round(personalSegment.endYear)))
       setLabel(personalSegment.label ?? DEFAULT_TIMEFRAME_LABEL)
@@ -41,11 +40,7 @@ export function PersonalSegmentControls({
       setLabel(DEFAULT_TIMEFRAME_LABEL)
       setEnabled(true)
     }
-    const t = window.setTimeout(() => {
-      skipAutoApply.current = false
-    }, 0)
-    return () => clearTimeout(t)
-  }, [personalSegment])
+  }
 
   const buildSegment = (): PersonalSegment | null => {
     const birthYear = parseYearInput(birth)
@@ -89,7 +84,6 @@ export function PersonalSegmentControls({
     (a.enabled !== false) === (b.enabled !== false)
 
   useEffect(() => {
-    if (skipAutoApply.current) return
     const birthYear = parseYearInput(birth)
     const endYear = parseYearInput(end)
     if (birthYear == null || endYear == null || endYear < birthYear) return

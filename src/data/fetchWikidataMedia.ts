@@ -56,7 +56,11 @@ export function wikidataLabelMatchesTitle(timelineTitle: string, wikidataLabel: 
   const lw = significantNameWords(wikidataLabel)
   if (tw.length === 0 || lw.length === 0) return false
   const lset = new Set(lw)
-  return tw.some((w) => lset.has(w))
+  const overlap = tw.filter((w) => lset.has(w))
+  if (overlap.length === 0) return false
+  // Multi-word titles need more than a single shared given name (e.g. "John").
+  if (tw.length >= 2) return overlap.length >= 2
+  return overlap.length >= 1
 }
 
 async function getEntity(qid: string, props: string): Promise<WikidataEntity | null> {

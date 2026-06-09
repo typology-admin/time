@@ -4,8 +4,11 @@ import {
   summarizeCollectionGroups,
 } from './collectionGrouping'
 import { fetchWikidataCollection } from './fetchWikidataCollection'
-import { searchTimelineNodes } from './queries/searchTimelineNodes'
-import type { CollectionGroupMode, CollectionExpansionSummary } from './types/collectionGroup'
+import { DEMO_TIMELINE_NODES } from './demoNodes'
+import { relatedSlugsForAnchor } from './segmentRelations'
+import { anchorNodesForTheme } from './segmentThemes'
+import type { CollectionExpansionSummary, CollectionGroupMode } from './types/collectionGroup'
+import { normalizeCollectionGroupMode } from './types/collectionGroup'
 import type { WikidataCollectionItem } from './fetchWikidataCollection'
 import type { LodTier, TimelineNode, ViewportBounds } from './types/timeline'
 
@@ -14,8 +17,92 @@ export interface CollectionLoadResult {
   summary: CollectionExpansionSummary
 }
 
+function shortAnchorTitle(parent: TimelineNode): string {
+  return parent.title.replace(/\s*\([^)]*\)\s*/g, '').trim()
+}
+
+function isEraAnchor(parent: TimelineNode): boolean {
+  return (
+    parent.entity_type === 'era' ||
+    parent.lod_tier === 'tier_3_era' ||
+    String(parent.metadata?.category ?? '') === 'history'
+  )
+}
+
+/** Pick grouping mode from anchor type (eras → parent topic, movements → category). */
+export function resolveCollectionGroupMode(parent: TimelineNode): CollectionGroupMode {
+  if (isEraAnchor(parent)) return 'container'
+  if (
+    parent.entity_type === 'movement' ||
+    parent.lod_tier === 'tier_4_cultural' ||
+    String(parent.metadata?.category ?? '').includes('music')
+  ) {
+    return 'category'
+  }
+  return 'organization'
+}
+
+function curatedCollectionItem(parent: TimelineNode, row: TimelineNode): WikidataCollectionItem {
+  const qid = row.wikidata_id ?? row.id
+  const entityType =
+    typeof row.metadata?.category === 'string' ? row.metadata.category : row.entity_type
+  const item: WikidataCollectionItem = {
+    qid,
+    title: row.title,
+    time_start: row.time_start,
+    time_end: row.time_end,
+    entityType,
+    organizationLabel:
+      (typeof row.metadata?.organizationLabel === 'string' ? row.metadata.organizationLabel : null) ??
+      (typeof row.metadata?.bandLabel === 'string' ? row.metadata.bandLabel : null),
+    categoryLabel:
+      (typeof row.metadata?.categoryLabel === 'string' ? row.metadata.categoryLabel : null) ??
+      (typeof row.metadata?.facet === 'string' ? row.metadata.facet : null),
+    countryLabel: typeof row.metadata?.countryLabel === 'string' ? row.metadata.countryLabel : null,
+    containerLabel:
+      typeof row.metadata?.containerLabel === 'string' ? row.metadata.containerLabel : null,
+  }
+
+  const anchorTitle = shortAnchorTitle(parent)
+  const parentQid = parent.wikidata_id
+
+  if (isEraAnchor(parent)) {
+    if (parentQid) {
+      item.containerQid = parentQid
+      item.containerLabel = anchorTitle
+    }
+    if (row.entity_type === 'person' || row.lod_tier === 'tier_5_human') {
+      item.organizationQid = parentQid ?? undefined
+      item.organizationLabel = 'Emperors & rulers'
+    } else {
+      item.categoryLabel = String(row.metadata?.category ?? row.entity_type)
+    }
+    return item
+  }
+
+  if (parent.entity_type === 'person') {
+    item.organizationLabel = 'Contemporaries & context'
+    return item
+  }
+
+  if (parentQid) {
+    item.organizationQid = parentQid
+    item.organizationLabel = anchorTitle
+  }
+
+  return item
+}
+
 function isWikidataQid(id: string | null): boolean {
   return id != null && /^Q\d+/i.test(id)
+}
+
+function entityTypeForItem(item: WikidataCollectionItem, parent: TimelineNode): string {
+  if (item.entityType) return item.entityType
+  const parentCategory = String(parent.metadata?.category ?? '')
+  if (parentCategory === 'person') return 'person'
+  if (parentCategory.includes('org') || parentCategory === 'company') return 'organization'
+  return 'entity'
 }
 
 function targetTierForCollection(parent: TimelineNode): LodTier {
@@ -27,6 +114,7 @@ function targetTierForCollection(parent: TimelineNode): LodTier {
 
   if (category === 'person' || facet === 'person') return 'tier_5_human'
   if (category === 'music-genre' || category === 'music' || facet === 'punk') return 'tier_5_human'
+  if (category === 'organization' || category === 'company' || category === 'team') return 'tier_5_human'
   if (parent.lod_tier === 'tier_4_cultural') return 'tier_5_human'
   if (parent.lod_tier === 'tier_3_era') return 'tier_5_human'
   return parent.lod_tier
@@ -43,17 +131,18 @@ export function collectionNodesForParent(
 
   return items.map((item) => {
     const path = buildCollectionGroupPath(item, groupMode)
+    const entityType = entityTypeForItem(item, parent)
     return {
       id: `${parent.id}--collection-${item.qid.toLowerCase()}`,
       mesh_source: 'global' as const,
       owner_id: null,
-      entity_type: 'person',
+      entity_type: entityType,
       title: item.title,
       time_start: item.time_start,
       time_end: item.time_end,
       lod_tier: lodTier,
       metadata: {
-        category: 'person',
+        category: entityType,
         parentId: parent.id,
         isCollectionExpand: true,
         expansionSourceId: parent.id,
@@ -67,45 +156,34 @@ export function collectionNodesForParent(
           totalEstimate,
           outerGroupCount,
         },
-        bandQid: item.bandQid ?? null,
-        bandLabel: item.bandLabel ?? null,
-        subgenreLabel: item.subgenreLabel ?? null,
+        organizationQid: item.organizationQid ?? item.bandQid ?? null,
+        organizationLabel: item.organizationLabel ?? item.bandLabel ?? null,
+        categoryLabel: item.categoryLabel ?? item.subgenreLabel ?? null,
         countryLabel: item.countryLabel ?? null,
-        labelLabel: item.labelLabel ?? null,
+        containerLabel: item.containerLabel ?? null,
       },
       wikidata_id: item.qid,
     }
   })
 }
 
-async function searchPreloadedRelated(
-  parent: TimelineNode,
-  viewport: ViewportBounds,
-): Promise<TimelineNode[]> {
-  const facet = parent.metadata?.facet
-  const category = parent.metadata?.category
-  const query =
-    (typeof facet === 'string' && facet.length > 0 ? facet : null) ??
-    (typeof category === 'string' && category.length > 0 ? category : null) ??
-    parent.title
+function loadCuratedRelations(parent: TimelineNode): TimelineNode[] {
+  const slugs = relatedSlugsForAnchor(parent)
+  if (!slugs.length) return []
 
-  try {
-    const rows = await searchTimelineNodes({
-      query,
-      viewport,
-      visibilityLevels: ['featured', 'standard', 'extended', 'search_only'],
-      limit: 48,
-    })
-    return rows.filter(
-      (n) =>
-        n.id !== parent.id &&
-        n.metadata?.isDetail !== true &&
-        n.metadata?.isCollectionExpand !== true &&
-        (!parent.wikidata_id || n.wikidata_id !== parent.wikidata_id),
-    )
-  } catch {
-    return []
+  const rows: TimelineNode[] = []
+  const seen = new Set<string>([parent.id, parent.wikidata_id ?? ''])
+
+  for (const slug of slugs) {
+    const demo = DEMO_TIMELINE_NODES.find((n) => n.id === `demo-${slug}`)
+    if (!demo) continue
+    const dedupeKey = demo.wikidata_id ?? demo.id
+    if (seen.has(dedupeKey)) continue
+    seen.add(dedupeKey)
+    rows.push(demo)
   }
+
+  return rows
 }
 
 function wrapPreloadedAsCollection(
@@ -113,24 +191,19 @@ function wrapPreloadedAsCollection(
   rows: TimelineNode[],
   groupMode: CollectionGroupMode,
 ): CollectionLoadResult {
-  const pseudoItems: WikidataCollectionItem[] = rows.map((n) => ({
-    qid: n.wikidata_id ?? n.id,
-    title: n.title,
-    time_start: n.time_start,
-    time_end: n.time_end,
-    bandLabel: typeof n.metadata?.bandLabel === 'string' ? n.metadata.bandLabel : null,
-  }))
+  const effectiveMode = groupMode === 'organization' ? resolveCollectionGroupMode(parent) : groupMode
+  const pseudoItems: WikidataCollectionItem[] = rows.map((n) => curatedCollectionItem(parent, n))
 
-  const nodes = collectionNodesForParent(parent, pseudoItems, groupMode, null)
+  const nodes = collectionNodesForParent(parent, pseudoItems, effectiveMode, null)
   return {
     nodes,
     summary: {
       sourceId: parent.id,
       sourceTitle: parent.title,
-      groupMode,
+      groupMode: effectiveMode,
       shownCount: nodes.length,
       totalEstimate: null,
-      outerGroupCount: summarizeCollectionGroups(pseudoItems, groupMode).outerGroupCount,
+      outerGroupCount: summarizeCollectionGroups(pseudoItems, effectiveMode).outerGroupCount,
     },
   }
 }
@@ -139,7 +212,7 @@ function wrapPreloadedAsCollection(
 export async function loadCollectionExpansion(
   parent: TimelineNode,
   viewport: ViewportBounds,
-  groupMode: CollectionGroupMode = 'band',
+  groupMode: CollectionGroupMode = 'organization',
 ): Promise<CollectionLoadResult> {
   if (parent.metadata?.isDetail === true || parent.metadata?.isCollectionExpand === true) {
     return {
@@ -155,9 +228,25 @@ export async function loadCollectionExpansion(
     }
   }
 
-  const preloaded = await searchPreloadedRelated(parent, viewport)
-  if (preloaded.length >= 3) {
-    return wrapPreloadedAsCollection(parent, preloaded, groupMode)
+  const curatedSlugs = relatedSlugsForAnchor(parent)
+  const curated = loadCuratedRelations(parent)
+  if (curated.length >= 1) {
+    return wrapPreloadedAsCollection(parent, curated, groupMode)
+  }
+
+  // Curated graph defined but catalog rows missing — avoid noisy Wikidata fallback.
+  if (curatedSlugs.length > 0) {
+    return {
+      nodes: [],
+      summary: {
+        sourceId: parent.id,
+        sourceTitle: parent.title,
+        groupMode,
+        shownCount: 0,
+        totalEstimate: null,
+        outerGroupCount: 0,
+      },
+    }
   }
 
   if (!isWikidataQid(parent.wikidata_id)) {
@@ -191,21 +280,54 @@ export async function loadCollectionExpansion(
   }
 }
 
+function mergeCollectionIntoNode(base: TimelineNode, overlay: TimelineNode): TimelineNode {
+  return {
+    ...base,
+    metadata: {
+      ...base.metadata,
+      ...overlay.metadata,
+      isCollectionExpand: true,
+      expansionSourceId: overlay.metadata?.expansionSourceId,
+      expansionSourceQid: overlay.metadata?.expansionSourceQid,
+      collectionGroupMode: overlay.metadata?.collectionGroupMode,
+      collectionGroupPath: overlay.metadata?.collectionGroupPath,
+      collectionOuterGroupId: overlay.metadata?.collectionOuterGroupId,
+      collectionInnerGroupId: overlay.metadata?.collectionInnerGroupId,
+      collectionSummary: overlay.metadata?.collectionSummary,
+    },
+  }
+}
+
 export function mergeCollectionNodes(
   baseNodes: TimelineNode[],
   collectionNodes: TimelineNode[],
 ): TimelineNode[] {
   if (!collectionNodes.length) return baseNodes
-  const seenWikidata = new Set(
-    baseNodes.map((n) => n.wikidata_id).filter((id): id is string => !!id),
-  )
-  const seenIds = new Set(baseNodes.map((n) => n.id))
-  const extra = collectionNodes.filter((n) => {
-    if (seenIds.has(n.id)) return false
-    if (n.wikidata_id && seenWikidata.has(n.wikidata_id)) return false
+
+  const byWikidata = new Map<string, TimelineNode>()
+  const byId = new Map<string, TimelineNode>()
+  for (const cn of collectionNodes) {
+    byId.set(cn.id, cn)
+    if (cn.wikidata_id) byWikidata.set(cn.wikidata_id.toLowerCase(), cn)
+  }
+
+  const matchedWikidata = new Set<string>()
+  const merged = baseNodes.map((base) => {
+    const key = base.wikidata_id?.toLowerCase()
+    const overlay = key ? byWikidata.get(key) : undefined
+    if (!overlay) return base
+    matchedWikidata.add(key!)
+    return mergeCollectionIntoNode(base, overlay)
+  })
+
+  const extra = collectionNodes.filter((cn) => {
+    if (merged.some((n) => n.id === cn.id)) return false
+    const key = cn.wikidata_id?.toLowerCase()
+    if (key && matchedWikidata.has(key)) return false
     return true
   })
-  return extra.length ? [...baseNodes, ...extra] : baseNodes
+
+  return extra.length ? [...merged, ...extra] : merged
 }
 
 export function tiersNeededForCollection(nodes: TimelineNode[]): LodTier[] {
@@ -214,6 +336,47 @@ export function tiersNeededForCollection(nodes: TimelineNode[]): LodTier[] {
     if (n.metadata?.isCollectionExpand === true) tiers.add(n.lod_tier)
   }
   return [...tiers]
+}
+
+export function dedupeCollectionNodesByWikidata(nodes: TimelineNode[]): TimelineNode[] {
+  const seen = new Map<string, TimelineNode>()
+  for (const node of nodes) {
+    const key = node.wikidata_id?.toLowerCase() ?? node.id
+    if (!seen.has(key)) seen.set(key, node)
+  }
+  return [...seen.values()]
+}
+
+export interface ThemeRelationLoadResult {
+  nodes: TimelineNode[]
+  tiers: LodTier[]
+  anchorIds: string[]
+}
+
+/** Load curated/Wikidata relation expansions for every anchor in a theme. */
+export async function loadThemeRelationExpansions(
+  themeId: string,
+  viewport: ViewportBounds,
+): Promise<ThemeRelationLoadResult> {
+  const anchors = anchorNodesForTheme(themeId)
+  if (!anchors.length) {
+    return { nodes: [], tiers: [], anchorIds: [] }
+  }
+
+  const results = await Promise.all(
+    anchors.map((parent) =>
+      loadCollectionExpansion(parent, viewport, resolveCollectionGroupMode(parent)),
+    ),
+  )
+
+  const nodes = dedupeCollectionNodesByWikidata(results.flatMap((r) => r.nodes))
+  const tiers = tiersNeededForCollection(nodes)
+
+  return {
+    nodes,
+    tiers,
+    anchorIds: anchors.map((a) => a.id),
+  }
 }
 
 /** Sort collection nodes for grouped lane packing (outer → inner → person). */
@@ -260,7 +423,9 @@ export function collectionSummaryFromNodes(
   return {
     sourceId,
     sourceTitle: '',
-    groupMode: (typeof groupMode === 'string' ? groupMode : 'band') as CollectionGroupMode,
+    groupMode: normalizeCollectionGroupMode(
+      typeof groupMode === 'string' ? groupMode : undefined,
+    ),
     shownCount: nodes.filter(
       (n) =>
         n.metadata?.isCollectionExpand === true && n.metadata?.expansionSourceId === sourceId,

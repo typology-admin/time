@@ -25,6 +25,7 @@ export async function fetchTimelineNodes({
     p_lod_tiers: lodTiers,
     p_mesh: mesh,
     p_owner_id: ownerId ?? undefined,
+    p_visibility_levels: ['featured', 'standard'],
   })
 
   if (error) {

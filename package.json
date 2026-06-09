@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "seed:generate": "node scripts/build-demo-catalog.mjs",
+    "import:relations": "node scripts/import-default-visible-relations.mjs && node scripts/build-demo-catalog.mjs",
     "ingest:wikidata": "node scripts/wikidata-ingest.mjs"
   },
   "dependencies": {

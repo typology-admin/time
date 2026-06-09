@@ -1,0 +1,39 @@
+---
+description: Cloudflare Pages deploy tokens and CI auth (2026 UI)
+globs: .github/workflows/deploy.yml,scripts/*cloudflare*,scripts/ensure-pages-project.sh,scripts/resolve-pages-project.mjs,docs/DEPLOY.md
+alwaysApply: false
+---
+
+# Cloudflare deploy (this repo)
+
+Deploy path: GitHub Actions → `wrangler pages deploy dist` (see `docs/DEPLOY.md`).
+
+## API token (not Global API Key)
+
+- Secret name: `CLOUDFLARE_API_TOKEN` — value is an **API Token** only (no `Bearer` prefix).
+- Global API Key → `Invalid access token [9109]` with Wrangler.
+- Preflight: `node scripts/verify-cloudflare-token.mjs`
+
+## Token UI (2026): categories vs what CI needs
+
+The custom-token picker groups permissions by category (Developer Platform, DNS & Zones, App Security, Cache & Performance, etc.). **Most rows in that list are Zone-scoped** (DNS, WAF, Page Rules, Zone SSL, …). They do **not** grant Pages deploy.
+
+For `wrangler pages deploy`, configure **Account resources** (include the account that owns `time-5t3`) and add **Account-level** permissions:
+
+| Need | Permission (API name) | Where in UI |
+|------|----------------------|-------------|
+| Required | **Cloudflare Pages → Edit** (`Pages Write`) | Search **Pages** in the permission picker; Account scope |
+| Helpful | Account Settings → Read | Account scope |
+| Helpful | User → User Details → Read | User scope (Wrangler `whoami`) |
+
+**Not sufficient alone:** Zone DNS, Zone WAF, Cache Purge, Apps (deprecated), Cloud Connector, or Zone **Workers Routes** — unless paired with Account **Cloudflare Pages → Edit**.
+
+**Developer Platform → Workers Routes → Edit** (Account) covers Workers/KV, not Pages project deploy. Still add **Pages → Edit**.
+
+Optional template: **Edit Cloudflare Workers**, then **add Cloudflare Pages → Edit** (template omits Pages by default).
+
+## GitHub secrets
+
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, optional `CLOUDFLARE_PAGES_PROJECT=time-5t3`.
+
+If `CLOUDFLARE_PAGES_PROJECT` is set, resolve step skips API; token is still validated before Wrangler runs.

@@ -10,6 +10,8 @@ export interface SegmentDetailEvent {
   time_start: number
   time_end: number
   kind: SegmentDetailKind
+  /** Wikidata Q-id of the related entity (for Wikipedia links & timeline cross-highlight). */
+  relatedQid?: string
 }
 
 /** Canonical detail sets keyed by demo catalog slug. */
@@ -338,6 +340,7 @@ const WIKIDATA_TO_SLUG: Record<string, string> = {
   Q4692: 'renaissance-art',
   Q40415: 'impressionism',
   Q40416: 'post-impression',
+  Q5580: 'van-gogh',
   Q42944: 'cubism',
   Q42945: 'surrealism',
   Q37068: 'romantic',
@@ -544,7 +547,7 @@ export function detailNodesForParent(
       parentId: parent.id,
       isDetail: true,
     },
-    wikidata_id: null,
+    wikidata_id: d.relatedQid ?? null,
   }))
 }
 

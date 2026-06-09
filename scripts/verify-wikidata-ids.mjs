@@ -44,6 +44,8 @@ function labelMatchesTitle(title, label) {
   if (tw.length === 0 || lw.length === 0) return false
   const lset = new Set(lw)
   const overlap = tw.filter((w) => lset.has(w))
+  if (overlap.length === 0) return false
+  if (tw.length >= 2) return overlap.length >= 2
   return overlap.length >= 1
 }
 

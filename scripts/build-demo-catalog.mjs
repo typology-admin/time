@@ -21,6 +21,9 @@ import { ECONOMY_CATALOG } from './catalog-economy.mjs'
 import { PEOPLE_AWARDS_SPORTS_CATALOG } from './catalog-people-awards-sports.mjs'
 import { DESIGN_CATALOG } from './catalog-design.mjs'
 import { SCIENCE_CATALOG } from './catalog-science.mjs'
+import { RELATIONS_CONTEXT_CATALOG } from './catalog-relations-context.mjs'
+import { ROMAN_EMPERORS_CATALOG } from './catalog-roman-emperors.mjs'
+import { HIDDEN_LOD_BANDS_CATALOG } from './catalog-hidden-lod-bands.mjs'
 
 /** Slug → award facet for laureates already in the main catalog (no duplicate bars). */
 const AWARD_BY_SLUG = {
@@ -230,7 +233,7 @@ const HISTORICAL_CATALOG = [
   ['lincoln', 'person', 'Abraham Lincoln', 1809, 1865, 'tier_5_human', 'person', 'Q91'],
   ['pasteur', 'person', 'Louis Pasteur', 1822, 1895, 'tier_5_human', 'person', 'Q529'],
   ['edison', 'person', 'Thomas Edison', 1847, 1931, 'tier_5_human', 'person', 'Q8743'],
-  ['van-gogh', 'person', 'Vincent van Gogh', 1853, 1890, 'tier_5_human', 'person', 'Q5582'],
+  ['van-gogh', 'person', 'Vincent van Gogh', 1853, 1890, 'tier_5_human', 'person', 'Q5580'],
   ['curie', 'person', 'Marie Curie', 1867, 1934, 'tier_5_human', 'person', 'Q7196'],
   ['wright', 'person', 'Orville Wright', 1871, 1948, 'tier_5_human', 'person', 'Q2330'],
   ['einstein', 'person', 'Albert Einstein', 1879, 1955, 'tier_5_human', 'person', 'Q937'],
@@ -289,6 +292,9 @@ const CATALOG = dedupeOfficeHolders(
     ...PEOPLE_AWARDS_SPORTS_CATALOG,
     ...DESIGN_CATALOG,
     ...SCIENCE_CATALOG,
+    ...RELATIONS_CONTEXT_CATALOG,
+    ...ROMAN_EMPERORS_CATALOG,
+    ...HIDDEN_LOD_BANDS_CATALOG,
     ...FUTURE_TIMELINE_CATALOG,
   ].map(normalizeCatalogRow),
 )

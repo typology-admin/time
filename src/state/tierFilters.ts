@@ -140,10 +140,22 @@ export function filterKeysForTier(tier: LodTier): string[] {
   return keys
 }
 
+/** Default-on filter keys per tier (everything else starts off). */
+const DEFAULT_ENABLED_FILTERS: Partial<Record<LodTier, string[]>> = {
+  tier_5_human: ['person'],
+  tier_3_era: ['history', 'history:ancient', 'history:medieval', 'history:modern'],
+  tier_4_cultural: ['art', 'literature'],
+  tier_6_science: ['science'],
+  tier_7_economy: ['macro', 'macro:era-naming'],
+}
+
 export function defaultTierFilters(): TierFilterState {
   const out: TierFilterState = {}
   for (const tier of Object.keys(TIER_FILTER_OPTIONS) as LodTier[]) {
-    out[tier] = Object.fromEntries(filterKeysForTier(tier).map((k) => [k, true]))
+    const enabled = new Set(DEFAULT_ENABLED_FILTERS[tier] ?? [])
+    out[tier] = Object.fromEntries(
+      filterKeysForTier(tier).map((k) => [k, enabled.size === 0 ? true : enabled.has(k)]),
+    )
   }
   return out
 }
@@ -254,6 +266,7 @@ export function nodePassesTierFilters(node: TimelineNode, state: TierFilterState
 export function filterTimelineNodes(nodes: TimelineNode[], state: TierFilterState): TimelineNode[] {
   return nodes.filter((n) => {
     if (n.metadata?.isDetail === true) return true
+    if (n.metadata?.isCollectionExpand === true) return true
     return nodePassesTierFilters(n, state)
   })
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import { parseYearInput } from '../../state/formatYear'
 
@@ -20,7 +20,13 @@ export function TimeWindowControls({
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
 
-  useEffect(() => {
+  const [prevDeps, setPrevDeps] = useState({ timeWindow, viewportMin, viewportMax })
+  if (
+    timeWindow !== prevDeps.timeWindow ||
+    viewportMin !== prevDeps.viewportMin ||
+    viewportMax !== prevDeps.viewportMax
+  ) {
+    setPrevDeps({ timeWindow, viewportMin, viewportMax })
     if (timeWindow) {
       setStart(String(Math.round(timeWindow.timeMin)))
       setEnd(String(Math.round(timeWindow.timeMax)))
@@ -28,7 +34,7 @@ export function TimeWindowControls({
       setStart(String(Math.round(viewportMin)))
       setEnd(String(Math.round(viewportMax)))
     }
-  }, [timeWindow, viewportMin, viewportMax])
+  }
 
   const apply = () => {
     const a = parseYearInput(start)

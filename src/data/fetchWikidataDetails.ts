@@ -7,22 +7,30 @@ interface PropertySpec {
   kind: SegmentDetailKind
   title: (label: string) => string
   mode: 'time' | 'entity' | 'entity-range'
+  /** When true, place undated entity claims across the parent segment span. */
+  parentSpanFallback?: boolean
 }
 
 const PROPERTY_SPECS: PropertySpec[] = [
   { pid: 'P569', kind: 'event', title: () => 'Born', mode: 'time' },
   { pid: 'P570', kind: 'event', title: () => 'Died', mode: 'time' },
-  { pid: 'P19', kind: 'location', title: (l) => `Born in ${l}`, mode: 'entity' },
-  { pid: 'P20', kind: 'location', title: (l) => `Died in ${l}`, mode: 'entity' },
-  { pid: 'P937', kind: 'location', title: (l) => `Worked in ${l}`, mode: 'entity-range' },
-  { pid: 'P26', kind: 'relationship', title: (l) => `Spouse: ${l}`, mode: 'entity' },
-  { pid: 'P22', kind: 'family', title: (l) => `Father: ${l}`, mode: 'entity' },
-  { pid: 'P25', kind: 'family', title: (l) => `Mother: ${l}`, mode: 'entity' },
-  { pid: 'P40', kind: 'family', title: (l) => `Child: ${l}`, mode: 'entity' },
-  { pid: 'P800', kind: 'work', title: (l) => l, mode: 'entity' },
-  { pid: 'P527', kind: 'work', title: (l) => l, mode: 'entity-range' },
-  { pid: 'P39', kind: 'event', title: (l) => l, mode: 'entity-range' },
-  { pid: 'P112', kind: 'event', title: (l) => `Founded by ${l}`, mode: 'entity' },
+  { pid: 'P19', kind: 'location', title: (l) => `Born in ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P20', kind: 'location', title: (l) => `Died in ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P937', kind: 'location', title: (l) => `Worked in ${l}`, mode: 'entity-range', parentSpanFallback: true },
+  { pid: 'P551', kind: 'location', title: (l) => `Lived in ${l}`, mode: 'entity-range', parentSpanFallback: true },
+  { pid: 'P276', kind: 'location', title: (l) => `Located in ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P135', kind: 'event', title: (l) => `Movement: ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P737', kind: 'relationship', title: (l) => `Influenced by ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P802', kind: 'relationship', title: (l) => `Student of ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P3342', kind: 'relationship', title: (l) => `${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P26', kind: 'relationship', title: (l) => `Spouse: ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P22', kind: 'family', title: (l) => `Father: ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P25', kind: 'family', title: (l) => `Mother: ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P40', kind: 'family', title: (l) => `Child: ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P800', kind: 'work', title: (l) => l, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P527', kind: 'work', title: (l) => l, mode: 'entity-range', parentSpanFallback: true },
+  { pid: 'P39', kind: 'event', title: (l) => l, mode: 'entity-range', parentSpanFallback: true },
+  { pid: 'P112', kind: 'event', title: (l) => `Founded by ${l}`, mode: 'entity', parentSpanFallback: true },
   { pid: 'P571', kind: 'event', title: () => 'Inception', mode: 'time' },
   { pid: 'P576', kind: 'event', title: () => 'Dissolved', mode: 'time' },
 ]
@@ -190,6 +198,7 @@ export async function fetchWikidataSegmentDetails(
     time_start: number,
     time_end: number,
     idSuffix: string,
+    relatedQid?: string,
   ) => {
     if (!spanOverlapsParent(time_start, time_end, parent.time_start, parent.time_end)) return
     const [s, e] = clampRange(time_start, time_end, parent.time_start, parent.time_end)
@@ -202,6 +211,7 @@ export async function fetchWikidataSegmentDetails(
       time_start: s,
       time_end: e,
       kind: spec.kind,
+      relatedQid,
     })
   }
 
@@ -210,11 +220,14 @@ export async function fetchWikidataSegmentDetails(
   }
 
   for (const item of pendingEntities) {
-    const resolved = resolveEntityClaimYears(item.claim, related[item.entityQid])
+    let resolved = resolveEntityClaimYears(item.claim, related[item.entityQid])
+    if (!resolved && item.spec.parentSpanFallback !== false) {
+      resolved = { start: parent.time_start, end: parent.time_end }
+    }
     if (!resolved) continue
     const title = item.spec.title(labelFor(labels, item.entityQid))
-    pushEvent(item.spec, title, resolved.start, resolved.end, item.entityQid)
+    pushEvent(item.spec, title, resolved.start, resolved.end, item.entityQid, item.entityQid)
   }
 
-  return events.sort((a, b) => a.time_start - b.time_start).slice(0, 24)
+  return events.sort((a, b) => a.time_start - b.time_start).slice(0, 36)
 }

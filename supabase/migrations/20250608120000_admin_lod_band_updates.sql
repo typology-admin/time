@@ -2,16 +2,44 @@
 
 create or replace function public.is_admin()
 returns boolean
-language sql
+language plpgsql
 stable
 security definer
 set search_path = public
 as $$
-  select exists (
-    select 1 from public.profiles
-    where id = auth.uid() and role = 'admin'
-  );
+begin
+  if auth.uid() is null then
+    return false;
+  end if;
+
+  -- Timeline app profiles (local / when auth_roles migration is applied)
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'profiles'
+      and column_name = 'role'
+  ) then
+    return exists (
+      select 1 from public.profiles
+      where id = auth.uid() and role = 'admin'
+    );
+  end if;
+
+  -- Shared Supabase project (webshop admin_users)
+  if exists (
+    select 1 from information_schema.tables
+    where table_schema = 'public' and table_name = 'admin_users'
+  ) then
+    return exists (
+      select 1 from public.admin_users where user_id = auth.uid()
+    );
+  end if;
+
+  return false;
+end;
 $$;
+
+grant execute on function public.is_admin() to authenticated;
 
 comment on function public.is_admin is
   'True when the authenticated user has the admin role.';

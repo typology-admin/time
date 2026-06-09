@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   fetchPendingSuggestions,
   reviewSuggestion,
@@ -10,21 +10,20 @@ export function EditorReviewPanel() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const reload = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      setItems(await fetchPendingSuggestions())
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
   useEffect(() => {
-    void reload()
-  }, [reload])
+    let cancelled = false
+    ;(async () => {
+      try {
+        const data = await fetchPendingSuggestions()
+        if (!cancelled) setItems(data)
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [])
 
   const handleReview = async (id: string, status: 'approved' | 'rejected') => {
     await reviewSuggestion(id, status)

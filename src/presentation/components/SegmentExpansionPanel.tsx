@@ -16,7 +16,7 @@ interface SegmentExpansionPanelProps {
   onGroupModeChange: (mode: CollectionGroupMode) => void
 }
 
-const GROUP_MODES: CollectionGroupMode[] = ['band', 'label', 'country', 'subgenre']
+const GROUP_MODES: CollectionGroupMode[] = ['organization', 'country', 'category', 'container']
 
 export function SegmentExpansionPanel({
   node,
@@ -42,7 +42,7 @@ export function SegmentExpansionPanel({
       <p className="timeline-segment-expansion-title">{node.title}</p>
       <p className="timeline-segment-expansion-hint">
         Double-click for details about this segment. Shift+double-click to load related segments
-        grouped by band, label, country, or sub-genre.
+        grouped by organization, region, type, or parent topic (teams, companies, eras, laws, etc.).
       </p>
 
       <div className="timeline-segment-expansion-modes" role="group" aria-label="Group related by">

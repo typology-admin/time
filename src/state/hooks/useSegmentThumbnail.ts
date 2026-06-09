@@ -10,6 +10,7 @@ export function useSegmentThumbnail(wikidataId: string | null): string | null {
 
   useEffect(() => {
     if (!wikidataId || !/^Q\d/i.test(wikidataId)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset on prop change
       setUrl(null)
       return
     }

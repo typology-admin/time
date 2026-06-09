@@ -1,0 +1,98 @@
+import type { MouseEvent, PointerEvent } from 'react'
+
+function stop(e: MouseEvent | PointerEvent) {
+  e.stopPropagation()
+}
+
+export interface SegmentLabelActionsProps {
+  onZoom?: () => void
+  onExpandDetails?: () => void
+  onExpandRelations?: () => void
+  detailsActive?: boolean
+  relationsActive?: boolean
+}
+
+export function SegmentLabelActions({
+  onZoom,
+  onExpandDetails,
+  onExpandRelations,
+  detailsActive = false,
+  relationsActive = false,
+}: SegmentLabelActionsProps) {
+  if (!onZoom && !onExpandDetails && !onExpandRelations) return null
+
+  return (
+    <div className="segment-label-actions" role="group" aria-label="Segment actions">
+      {onZoom ? (
+        <button
+          type="button"
+          className="segment-label-action-btn"
+          aria-label="Zoom to segment"
+          title="Zoom to segment"
+          onPointerDown={stop}
+          onClick={(e) => {
+            stop(e)
+            onZoom()
+          }}
+        >
+          <IconZoom />
+        </button>
+      ) : null}
+      {onExpandDetails ? (
+        <button
+          type="button"
+          className={`segment-label-action-btn${detailsActive ? ' is-active' : ''}`}
+          aria-label="Expand details"
+          title="Expand details"
+          onPointerDown={stop}
+          onClick={(e) => {
+            stop(e)
+            onExpandDetails()
+          }}
+        >
+          <IconExpandDetails />
+        </button>
+      ) : null}
+      {onExpandRelations ? (
+        <button
+          type="button"
+          className={`segment-label-action-btn${relationsActive ? ' is-active' : ''}`}
+          aria-label="Expand related"
+          title="Expand related"
+          onPointerDown={stop}
+          onClick={(e) => {
+            stop(e)
+            onExpandRelations()
+          }}
+        >
+          <IconExpandRelations />
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+function IconZoom() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20 16.5 16.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconExpandDetails() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconExpandRelations() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 448 512" fill="currentColor" aria-hidden>
+      <path d="M80 104a24 24 0 1 0 0-48 24 24 0 1 0 0 48zm80-24c0 32.8-19.7 61-48 73.3l0 70.7 176 0c26.5 0 48-21.5 48-48l0-22.7c-28.3-12.3-48-40.5-48-73.3 0-44.2 35.8-80 80-80s80 35.8 80 80c0 32.8-19.7 61-48 73.3l0 22.7c0 61.9-50.1 112-112 112l-176 0 0 70.7c28.3 12.3 48 40.5 48 73.3 0 44.2-35.8 80-80 80S0 476.2 0 432c0-32.8 19.7-61 48-73.3l0-205.3C19.7 141 0 112.8 0 80 0 35.8 35.8 0 80 0s80 35.8 80 80zm232 0a24 24 0 1 0 -48 0 24 24 0 1 0 48 0zM80 456a24 24 0 1 0 0-48 24 24 0 1 0 0 48z" />
+    </svg>
+  )
+}

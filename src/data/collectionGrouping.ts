@@ -7,42 +7,55 @@ function ref(id: string, label: string, qid?: string | null): CollectionGroupRef
   return { id, label, qid: qid ?? null }
 }
 
+function organizationRef(item: WikidataCollectionItem): CollectionGroupRef {
+  const qid = item.organizationQid ?? item.bandQid ?? item.labelQid
+  const label =
+    item.organizationLabel ?? item.bandLabel ?? item.labelLabel ?? qid ?? 'Related figure'
+  return qid
+    ? ref(`org:${qid}`, label, qid)
+    : ref(`${UNGROUPED}:org`, 'Related figures')
+}
+
 function outerRef(item: WikidataCollectionItem, mode: CollectionGroupMode): CollectionGroupRef {
   switch (mode) {
-    case 'label':
-      return item.labelQid
-        ? ref(`label:${item.labelQid}`, item.labelLabel ?? item.labelQid, item.labelQid)
-        : ref(`${UNGROUPED}:label`, 'Independent / unknown label')
-    case 'country':
-      return item.countryQid
-        ? ref(`country:${item.countryQid}`, item.countryLabel ?? item.countryQid, item.countryQid)
-        : ref(`${UNGROUPED}:country`, 'Unknown country')
-    case 'subgenre':
-      return item.subgenreQid
-        ? ref(`subgenre:${item.subgenreQid}`, item.subgenreLabel ?? item.subgenreQid, item.subgenreQid)
-        : ref(`${UNGROUPED}:subgenre`, 'General')
-    case 'band':
+    case 'country': {
+      const qid = item.countryQid
+      return qid
+        ? ref(`country:${qid}`, item.countryLabel ?? qid, qid)
+        : ref(`${UNGROUPED}:country`, 'Unknown region')
+    }
+    case 'category': {
+      const qid = item.categoryQid ?? item.subgenreQid
+      const label = item.categoryLabel ?? item.subgenreLabel ?? qid ?? 'General'
+      return qid ? ref(`category:${qid}`, label, qid) : ref(`${UNGROUPED}:category`, 'General')
+    }
+    case 'container': {
+      const qid = item.containerQid
+      return qid
+        ? ref(`container:${qid}`, item.containerLabel ?? qid, qid)
+        : ref(`${UNGROUPED}:container`, 'Ungrouped')
+    }
+    case 'organization':
     default:
-      return item.bandQid
-        ? ref(`band:${item.bandQid}`, item.bandLabel ?? item.bandQid, item.bandQid)
-        : ref(`${UNGROUPED}:band`, 'Solo / unknown band')
+      return organizationRef(item)
   }
 }
 
-function innerBandRef(item: WikidataCollectionItem): CollectionGroupRef | null {
-  if (!item.bandQid) return null
-  return ref(`band:${item.bandQid}`, item.bandLabel ?? item.bandQid, item.bandQid)
+function innerOrganizationRef(item: WikidataCollectionItem): CollectionGroupRef | null {
+  const org = organizationRef(item)
+  if (org.id.startsWith(`${UNGROUPED}:`)) return null
+  return org
 }
 
-/** Two-level path: outer cluster (label/country/subgenre) → inner band → person. */
+/** Two-level path: outer cluster → optional organization → entity. */
 export function buildCollectionGroupPath(
   item: WikidataCollectionItem,
   mode: CollectionGroupMode,
 ): CollectionGroupRef[] {
   const outer = outerRef(item, mode)
-  if (mode === 'band') return [outer]
-  const band = innerBandRef(item)
-  if (band && band.id !== outer.id) return [outer, band]
+  if (mode === 'organization') return [outer]
+  const inner = innerOrganizationRef(item)
+  if (inner && inner.id !== outer.id) return [outer, inner]
   return [outer]
 }
 

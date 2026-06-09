@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
+import type { LodBand } from '../../data/types/lodBand'
 import type { LodTier, TimelineNode, ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import type { Theme } from '../../state/hooks/useTheme'
 import type { TierFilterState } from '../../state/tierFilters'
@@ -60,9 +61,12 @@ export interface TimelineCanvasProps {
   subSegmentRevealKey?: number
   displayTiers: LodTier[]
   tierLabelMap?: Record<string, string>
+  lodBands: LodBand[]
+  onRevealLodBand: (bandId: LodTier) => void
   onExpandCollection: (node: TimelineNode) => void
   annotationsVisible?: boolean
   collectionSourceId?: string | null
+  themeAnchorIds?: readonly string[]
 }
 
 export function TimelineCanvas({
@@ -96,8 +100,11 @@ export function TimelineCanvas({
   annotationsVisible = true,
   displayTiers,
   tierLabelMap,
+  lodBands,
+  onRevealLodBand,
   onExpandCollection,
   collectionSourceId = null,
+  themeAnchorIds = [],
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -126,10 +133,20 @@ export function TimelineCanvas({
           selectedNodeId,
           expandedDetails,
           activeThemeId,
+          collectionSourceId,
+          themeAnchorIds,
         },
         displayTiers,
       ),
-    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails, activeThemeId, displayTiers],
+    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails, activeThemeId, collectionSourceId, themeAnchorIds, displayTiers],
+  )
+
+  const resolveSegmentNode = useCallback(
+    (nodeId: string): TimelineNode | null =>
+      nodes.find((n) => n.id === nodeId) ??
+      layout.rows.find((r) => r.node.id === nodeId)?.node ??
+      null,
+    [nodes, layout.rows],
   )
 
   useEffect(() => {
@@ -271,7 +288,7 @@ export function TimelineCanvas({
     const segmentAt = (clientX: number, clientY: number) => {
       const { x, y, width } = plotPoint(clientX, clientY)
       if (width <= 0) return null
-      return hitTestSegment(x, y, layout, viewport, scaleMode, width, labelWidth)
+      return hitTestSegment(x, y, layout, viewport, scaleMode, width, labelWidth, expandedNodeId)
     }
 
     const handleSegmentDoubleTap = (clientX: number, clientY: number, shiftKey = false) => {
@@ -284,6 +301,19 @@ export function TimelineCanvas({
 
       if (shiftKey) {
         onExpandCollection(node)
+        return true
+      }
+
+      if (expandedNodeId === parentKey && node.metadata?.isDetail === true) {
+        const recent = lastExpandGestureRef.current
+        if (
+          recent &&
+          recent.parentKey === parentKey &&
+          now - recent.at < EXPAND_TO_WIKI_COOLDOWN_MS
+        ) {
+          return true
+        }
+        onSelectSegment(node)
         return true
       }
 
@@ -329,7 +359,7 @@ export function TimelineCanvas({
       const target = e.target as HTMLElement
       if (
         target.closest(
-          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock, .segment-pill-label, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster',
+          '.tier-label-btn, .tier-label-settings-btn, .tier-sidebar-toggle, .tier-lod-bands-toggle, .tier-filter-menu, .tier-lod-bands-menu, .timeline-nav-dock, .segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item',
         )
       )
         return
@@ -355,7 +385,7 @@ export function TimelineCanvas({
 
       if (
         (e.target as HTMLElement).closest(
-          '.segment-pill-label, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster',
+          '.segment-pill-label, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item',
         )
       ) {
         return
@@ -390,7 +420,7 @@ export function TimelineCanvas({
     const onDoubleClick = (e: MouseEvent) => {
       if (
         (e.target as HTMLElement).closest(
-          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock',
+          '.tier-label-btn, .tier-sidebar-toggle, .tier-lod-bands-toggle, .tier-filter-menu, .tier-lod-bands-menu, .timeline-nav-dock',
         )
       ) {
         return
@@ -449,7 +479,7 @@ export function TimelineCanvas({
     const onWheel = (e: WheelEvent) => {
       if (
         (e.target as HTMLElement).closest(
-          '.tier-label-btn, .tier-sidebar-toggle, .tier-filter-menu, .timeline-nav-dock',
+          '.tier-label-btn, .tier-sidebar-toggle, .tier-lod-bands-toggle, .tier-filter-menu, .tier-lod-bands-menu, .timeline-nav-dock',
         )
       )
         return
@@ -510,6 +540,7 @@ export function TimelineCanvas({
     onExpandSegment,
     onRequestWikipediaConfirm,
     onZoomToSegment,
+    onExpandCollection,
     expandedNodeId,
     hostSize.width,
     layout,
@@ -538,10 +569,13 @@ export function TimelineCanvas({
             sidebarCollapsed={sidebarCollapsed}
             filters={tierFilters}
             tierLabelMap={tierLabelMap}
+            lodBands={lodBands}
+            displayTiers={displayTiers}
             onToggleSidebar={onToggleSidebar}
             onCycleTier={onCycleTier}
             onToggleFilter={onToggleTierFilter}
             onResetTierFilters={onResetTierFilters}
+            onRevealLodBand={onRevealLodBand}
           />
           {annotationsVisible ? (
             <>
@@ -556,7 +590,7 @@ export function TimelineCanvas({
               expandedNodeId={expandedNodeId}
               activeThemeId={activeThemeId}
               onSelectSegment={(nodeId) => {
-                const node = nodes.find((n) => n.id === nodeId)
+                const node = resolveSegmentNode(nodeId)
                 if (node) onSelectSegment(node)
               }}
               onExpandSegment={expandFromLabel}
@@ -565,11 +599,13 @@ export function TimelineCanvas({
               onZoomToSegment={
                 onZoomToSegment
                   ? (nodeId) => {
-                      const node = nodes.find((n) => n.id === nodeId)
+                      const node = resolveSegmentNode(nodeId)
                       if (node) onZoomToSegment(node)
                     }
                   : undefined
               }
+              collectionSourceId={collectionSourceId}
+              themeAnchorIds={themeAnchorIds}
               subSegmentRevealKey={subSegmentRevealKey}
             />
             </>

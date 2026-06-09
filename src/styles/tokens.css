@@ -57,11 +57,20 @@
   --tier-1-accent: hsl(272, 58%, 46%);
 
   --nav-backdrop: rgba(15, 15, 20, 0.35);
-  --nav-modal-bg: hsl(var(--background) / 0.88);
-  --nav-dock-bg: hsl(var(--background) / 0.45);
-  --nav-dock-blur: 48px;
+  --nav-modal-bg: hsl(var(--background) / 0.72);
+  --nav-dock-bg: hsl(var(--background) / 0.52);
+  --nav-dock-blur: 24px;
   --nav-modal-border: hsl(var(--border));
   --tier-label-bg: hsl(var(--card) / 0.85);
+
+  /* Stacking: canvas overlays < nav/axis < modals < popovers */
+  --z-plot-overlay: 10;
+  --z-timeframe-veil: 40;
+  --z-tier-labels: 45;
+  --z-axis: 70;
+  --z-nav-dock: 80;
+  --z-modal: 100;
+  --z-popover: 110;
 }
 
 :root[data-theme='dark'] {
@@ -111,9 +120,17 @@
   --tier-1-accent: hsl(272, 62%, 72%);
 
   --nav-backdrop: rgba(0, 0, 0, 0.55);
-  --nav-modal-bg: hsl(var(--card) / 0.9);
-  --nav-dock-bg: hsl(var(--card) / 0.38);
-  --nav-dock-blur: 48px;
+  --nav-modal-bg: hsl(var(--card) / 0.72);
+  --nav-dock-bg: hsl(var(--card) / 0.48);
+  --nav-dock-blur: 24px;
   --nav-modal-border: hsl(var(--border));
   --tier-label-bg: hsl(var(--muted) / 0.65);
+
+  --z-plot-overlay: 10;
+  --z-timeframe-veil: 40;
+  --z-tier-labels: 45;
+  --z-axis: 70;
+  --z-nav-dock: 80;
+  --z-modal: 100;
+  --z-popover: 110;
 }

@@ -13,6 +13,7 @@ const FULL_DEEP_VIEW_MAX_LEVEL = 0.28
 const MIN_VISIBLE_SPAN_YEARS = 40
 
 /** All LOD rows are shown at once; zoom only changes time scale / viewport. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- API contract; level-based filtering planned
 export function zoomLevelToLodTiers(_level: number): LodTier[] {
   return [...LOD_TIERS]
 }

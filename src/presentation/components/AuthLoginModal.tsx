@@ -1,11 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import type { UserProfile } from '../../state/hooks/useAuth'
 
 export type AuthModalMode = 'signin' | 'signup'
 
 const MIN_PASSWORD_LENGTH = 6
 
-export function validateAuthPassword(password: string): string | null {
+function validateAuthPassword(password: string): string | null {
   if (!password) return 'Password is required'
   if (password.length < MIN_PASSWORD_LENGTH) {
     return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
@@ -13,7 +13,7 @@ export function validateAuthPassword(password: string): string | null {
   return null
 }
 
-export function validateSignupPasswords(password: string, repeat: string): string | null {
+function validateSignupPasswords(password: string, repeat: string): string | null {
   const passwordError = validateAuthPassword(password)
   if (passwordError) return passwordError
   if (password !== repeat) return 'Passwords do not match'
@@ -45,7 +45,9 @@ export function AuthLoginModal({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(open)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (!open) {
       setMode('signin')
       setEmail('')
@@ -55,7 +57,7 @@ export function AuthLoginModal({
       setError(null)
       setBusy(false)
     }
-  }, [open])
+  }
 
   if (!open) return null
 

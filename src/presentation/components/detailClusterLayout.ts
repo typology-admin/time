@@ -13,14 +13,12 @@ export const PARENT_THUMB_SIZE = 36
 const THUMB_INSET = 6
 
 const CLUSTER_MAX_ITEMS = 14
-const CLUSTER_MAX_WIDTH = 200
-/** Vertical padding on `.segment-detail-cluster` (8px top + 8px bottom). */
-const CLUSTER_PAD_V = 16
-/** Header row + border + gaps (includes dismiss control). */
-const CLUSTER_HEADER_BLOCK = 30
-const CLUSTER_ITEM_H = 16
-const CLUSTER_ITEM_GAP = 6
-const CLUSTER_BAR_GAP = 3
+const CLUSTER_MAX_WIDTH = 172
+/** Vertical padding on `.segment-detail-cluster` (3px top + 3px bottom). */
+const CLUSTER_PAD_V = 6
+/** Single inline row (time + items + dismiss). */
+const CLUSTER_ROW_H = 14
+const CLUSTER_BAR_GAP = 2
 const SEGMENT_START_VISIBLE_PAD = 8
 
 export interface DetailClusterItem {
@@ -77,10 +75,9 @@ function shortTitle(title: string, maxLen = 32): string {
   return `${title.slice(0, maxLen - 1)}…`
 }
 
-function clusterHeight(itemCount: number): number {
-  const lines = Math.min(itemCount, CLUSTER_MAX_ITEMS)
-  const listGaps = Math.max(0, lines - 1) * CLUSTER_ITEM_GAP
-  return CLUSTER_PAD_V + CLUSTER_HEADER_BLOCK + lines * CLUSTER_ITEM_H + listGaps
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- reserved for variable-height clusters
+function clusterHeight(_itemCount: number): number {
+  return CLUSTER_PAD_V + CLUSTER_ROW_H
 }
 
 /** Match canvas bar geometry (see drawSegments / hitTestSegment). */
@@ -228,7 +225,7 @@ export function layoutDetailClusters(
       id: r.node.id,
       nodeId: r.node.id,
       title: r.node.title,
-      short: shortTitle(`${detailLabelPrefix(r.node)}${r.node.title}`, 36),
+      short: shortTitle(`${detailLabelPrefix(r.node)}${r.node.title}`, 24),
       kind: (r.node.metadata?.detailKind as SegmentDetailKind) ?? 'event',
       wikidataId: r.node.wikidata_id,
     }))

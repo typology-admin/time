@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import type { TimelineNode } from '../../data/types/timeline'
 import { searchTimelineNodes } from '../../data/searchTimeline'
 import { LOD_LABELS } from '../../state/lod/tiers'
@@ -20,16 +20,18 @@ export function TimelineSearch({ variant = 'header', nodes, onJumpToNode }: Time
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(0)
-
   const results = useMemo(
     () => searchTimelineNodes(query, nodes, 14),
     [query, nodes],
   )
 
-  useEffect(() => {
+  const resetKey = `${query}:${results.length}`
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [prevResetKey, setPrevResetKey] = useState(resetKey)
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey)
     setActiveIndex(0)
-  }, [query, results.length])
+  }
 
   const pick = (node: TimelineNode) => {
     onJumpToNode(node)

@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -15,7 +14,7 @@ import { visibleBarSpan } from '../canvas/barVisibility'
 import { formatTickYear } from '../../state/timeAxis'
 import { NARROW_BAR_MAX_PX, WIDE_BAR_LABEL_MAX_PX } from '../canvas/drawSegments'
 import type { TimelineLayout } from '../canvas/tierLayout'
-import { stackExternalLabelOffsets } from './annotationLayout'
+import { estimateExternalLabelSize, stackExternalLabelOffsets } from './annotationLayout'
 import { buildSegmentHighlightState } from '../../state/segmentHighlight'
 import {
   expandedParentChrome,
@@ -23,6 +22,7 @@ import {
   type DetailClusterAnnotation,
   type DetailClusterItem,
 } from './detailClusterLayout'
+import { SegmentLabelActions } from './SegmentLabelActions'
 export interface SegmentAnnotationsProps {
   layout: TimelineLayout
   viewport: ViewportBounds
@@ -35,6 +35,8 @@ export interface SegmentAnnotationsProps {
   onExpandSegment?: (nodeId: string) => void
   onExpandCollection?: (nodeId: string) => void
   onZoomToSegment?: (nodeId: string) => void
+  collectionSourceId?: string | null
+  themeAnchorIds?: readonly string[]
   subSegmentRevealKey?: number
   onRequestDetailWikipedia?: (title: string, wikidataId: string | null, fallbackQid?: string | null) => void
 }
@@ -62,6 +64,7 @@ interface LabelItemBase {
   top: number
   accentColor: string
   selected: boolean
+  showActions: boolean
 }
 
 interface PillLabelItem extends LabelItemBase {
@@ -89,6 +92,8 @@ function SegmentLabelButton({
   onExpandCollection,
   onZoomSegment,
   emphasized = false,
+  detailsActive = false,
+  relationsActive = false,
 }: {
   kind: 'pill' | 'external'
   item: PillLabelItem | ExternalLabelItem
@@ -101,6 +106,8 @@ function SegmentLabelButton({
   onExpandCollection?: () => void
   onZoomSegment?: () => void
   emphasized?: boolean
+  detailsActive?: boolean
+  relationsActive?: boolean
 }) {
   const tapRef = useRef<MultiTapState>(EMPTY_MULTI_TAP)
   const tierClass = item.tier.replace('tier_', '')
@@ -132,10 +139,7 @@ function SegmentLabelButton({
       onSelectSegment?.()
       return
     }
-    if (segmentExpanded) {
-      onSelectSegment?.()
-      return
-    }
+    if (segmentExpanded) return
     onToggleText()
   }
   const selected = item.selected ? ' is-selected' : ''
@@ -143,51 +147,85 @@ function SegmentLabelButton({
   const saturated = emphasized ? ' is-emphasized' : ''
   const subFocusClass = isSubFocus ? ' is-sub-focus' : ''
 
+  const showActions = item.showActions && !isSubFocus
+
   if (kind === 'pill') {
     const pill = item as PillLabelItem
     return (
-      <button
-        type="button"
-        className={`segment-pill-label segment-pill-label--${tierClass}${selected}${expanded}${saturated}${subFocusClass}`}
+      <div
+        className={`segment-pill-label-wrap segment-pill-label-wrap--${tierClass}${selected}${expanded}${saturated}${subFocusClass}`}
         style={{
           top: pill.top,
           left: pill.left,
           height: pill.height,
           maxWidth: pill.maxWidth,
         }}
-        aria-expanded={showExpanded}
-        aria-label={pill.full}
-        title={showExpanded ? undefined : pill.full}
-        onPointerDown={stopPlotGesture}
-        onClick={handleLabelClick}
       >
-        <span className="segment-label-chip">
-          <span className="segment-label-short">{showExpanded ? pill.full : pill.short}</span>
-        </span>
+        <div className="segment-label-hover-group">
+          <button
+            type="button"
+            className={`segment-pill-label segment-pill-label--${tierClass}${selected}${expanded}${saturated}${subFocusClass}`}
+            aria-expanded={showExpanded}
+            aria-label={pill.full}
+            title={showExpanded ? undefined : pill.full}
+            onPointerDown={stopPlotGesture}
+            onClick={handleLabelClick}
+          >
+            <span className="segment-label-chip">
+              <span className="segment-label-short">{showExpanded ? pill.full : pill.short}</span>
+            </span>
+          </button>
+          {showActions ? (
+            <SegmentLabelActions
+              onZoom={onZoomSegment}
+              onExpandDetails={onExpandSegment}
+              onExpandRelations={onExpandCollection}
+              detailsActive={detailsActive}
+              relationsActive={relationsActive}
+            />
+          ) : null}
+        </div>
         <span className="segment-label-detail">{pill.span}</span>
-      </button>
+      </div>
     )
   }
 
   const ext = item as ExternalLabelItem
   return (
-    <button
-      type="button"
-      className={`segment-annotation-external segment-annotation-external--${tierClass}${selected}${expanded}${saturated}${subFocusClass}`}
+    <div
+      className={`segment-external-label-wrap segment-external-label-wrap--${tierClass}${selected}${expanded}${saturated}${subFocusClass}`}
       style={{
         top: ext.top + ext.stackDy,
         left: ext.left,
-        borderLeftColor: ext.accentColor,
       }}
-      aria-expanded={showExpanded}
-      aria-label={ext.full}
-      title={showExpanded ? undefined : ext.full}
-      onPointerDown={stopPlotGesture}
-      onClick={handleLabelClick}
     >
-      <span className="segment-label-short">{showExpanded ? ext.full : ext.short}</span>
-      <span className="segment-label-detail segment-label-detail--stacked">{ext.span}</span>
-    </button>
+      <div
+        className="segment-label-hover-group segment-label-hover-group--external"
+        style={{ borderLeftColor: ext.accentColor }}
+      >
+        <button
+          type="button"
+          className={`segment-annotation-external segment-annotation-external--${tierClass}${selected}${expanded}${saturated}${subFocusClass}`}
+          aria-expanded={showExpanded}
+          aria-label={ext.full}
+          title={showExpanded ? undefined : ext.full}
+          onPointerDown={stopPlotGesture}
+          onClick={handleLabelClick}
+        >
+          <span className="segment-label-short">{showExpanded ? ext.full : ext.short}</span>
+          <span className="segment-label-detail segment-label-detail--stacked">{ext.span}</span>
+        </button>
+        {showActions ? (
+          <SegmentLabelActions
+            onZoom={onZoomSegment}
+            onExpandDetails={onExpandSegment}
+            onExpandRelations={onExpandCollection}
+            detailsActive={detailsActive}
+            relationsActive={relationsActive}
+          />
+        ) : null}
+      </div>
+    </div>
   )
 }
 
@@ -240,6 +278,7 @@ function DetailClusterCard({
         width: cluster.maxWidth,
         height: wrapHeight,
       }}
+      onPointerDown={stopPlotGesture}
     >
       <svg
         className="segment-detail-connector"
@@ -257,19 +296,46 @@ function DetailClusterCard({
         <path d={connectorPath} fill="none" strokeWidth="1.25" />
       </svg>
       <div
-        className="segment-detail-cluster"
+        className="segment-detail-cluster segment-detail-cluster--compact"
         style={{
           marginTop: cardOffsetY,
           maxWidth: cluster.maxWidth,
           minHeight: cluster.maxHeight,
         }}
       >
-        <div className="segment-detail-cluster-header">
-          <span>{cluster.timeLabel}</span>
+        <div className="segment-detail-cluster-row">
+          <span className="segment-detail-cluster-time">{cluster.timeLabel}</span>
+          <div className="segment-detail-cluster-items" role="list">
+            {cluster.items.map((item, index) => (
+              <span key={item.id} className="segment-detail-cluster-item-wrap" role="listitem">
+                {index > 0 ? <span className="segment-detail-cluster-sep" aria-hidden>·</span> : null}
+                <button
+                  type="button"
+                  className={`segment-detail-cluster-item${selectedNodeId === item.nodeId ? ' is-selected' : ''}`}
+                  title={`${item.title} — double-click for Wikipedia`}
+                  onPointerDown={stopPlotGesture}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onSelectDetail?.(item.nodeId)
+                  }}
+                  onDoubleClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    handleItemDoubleClick(item)
+                  }}
+                >
+                  {item.short}
+                </button>
+              </span>
+            ))}
+            {cluster.overflow > 0 ? (
+              <span className="segment-detail-cluster-more">+{cluster.overflow}</span>
+            ) : null}
+          </div>
           {onDismiss ? (
             <button
               type="button"
-              className="segment-annotation-dismiss"
+              className="segment-annotation-dismiss segment-annotation-dismiss--compact"
               aria-label="Hide annotation"
               title="Hide annotation"
               onPointerDown={stopPlotGesture}
@@ -282,32 +348,6 @@ function DetailClusterCard({
             </button>
           ) : null}
         </div>
-        <ul className="segment-detail-cluster-list">
-          {cluster.items.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                className={`segment-detail-cluster-item${selectedNodeId === item.nodeId ? ' is-selected' : ''}`}
-                title={`${item.title} — double-click for Wikipedia`}
-                onPointerDown={stopPlotGesture}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onSelectDetail?.(item.nodeId)
-                }}
-                onDoubleClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  handleItemDoubleClick(item)
-                }}
-              >
-                {item.short}
-              </button>
-            </li>
-          ))}
-          {cluster.overflow > 0 ? (
-            <li className="segment-detail-cluster-more">+{cluster.overflow} more</li>
-          ) : null}
-        </ul>
       </div>
     </div>
   )
@@ -326,6 +366,8 @@ export function SegmentAnnotations({
   onExpandSegment,
   onExpandCollection,
   onZoomToSegment,
+  collectionSourceId = null,
+  themeAnchorIds = [],
   subSegmentRevealKey = 0,
   onRequestDetailWikipedia,
 }: SegmentAnnotationsProps & { activeThemeId?: string | null }) {
@@ -335,27 +377,36 @@ export function SegmentAnnotations({
     () => new Set(),
   )
 
-  useEffect(() => {
+  const resetDeps = `${viewport.timeMin}:${viewport.timeMax}:${plotWidth}`
+  const [prevResetDeps, setPrevResetDeps] = useState(resetDeps)
+  if (resetDeps !== prevResetDeps) {
+    setPrevResetDeps(resetDeps)
     setExpandedLabelKey(null)
-  }, [viewport.timeMin, viewport.timeMax, plotWidth])
+  }
 
-  useEffect(() => {
+  const [prevExpandedNodeId, setPrevExpandedNodeId] = useState(expandedNodeId)
+  if (expandedNodeId !== prevExpandedNodeId) {
+    setPrevExpandedNodeId(expandedNodeId)
     if (!expandedNodeId) {
       setExpandedLabelKey(null)
       setDismissedClusterKeys(new Set())
       setDismissedSubAnnotationIds(new Set())
     }
-  }, [expandedNodeId])
+  }
 
-  useEffect(() => {
-    if (!selectedNodeId || subSegmentRevealKey === 0) return
-    setDismissedSubAnnotationIds((prev) => {
-      if (!prev.has(selectedNodeId)) return prev
-      const next = new Set(prev)
-      next.delete(selectedNodeId)
-      return next
-    })
-  }, [selectedNodeId, subSegmentRevealKey])
+  const subFocusDeps = `${selectedNodeId}:${subSegmentRevealKey}`
+  const [prevSubFocusDeps, setPrevSubFocusDeps] = useState(subFocusDeps)
+  if (subFocusDeps !== prevSubFocusDeps) {
+    setPrevSubFocusDeps(subFocusDeps)
+    if (selectedNodeId && subSegmentRevealKey !== 0) {
+      setDismissedSubAnnotationIds((prev) => {
+        if (!prev.has(selectedNodeId)) return prev
+        const next = new Set(prev)
+        next.delete(selectedNodeId)
+        return next
+      })
+    }
+  }
 
   const toggleLabelText = (key: string) => {
     setExpandedLabelKey((prev) => {
@@ -368,9 +419,15 @@ export function SegmentAnnotations({
     () =>
       buildSegmentHighlightState(
         layout.rows.map((r) => r.node),
-        { selectedNodeId, expandedNodeId, activeThemeId: activeThemeId ?? null },
+        {
+          selectedNodeId,
+          expandedNodeId,
+          activeThemeId: activeThemeId ?? null,
+          collectionSourceId: collectionSourceId ?? null,
+          themeAnchorIds,
+        },
       ),
-    [layout.rows, selectedNodeId, expandedNodeId, activeThemeId],
+    [layout.rows, selectedNodeId, expandedNodeId, activeThemeId, collectionSourceId, themeAnchorIds],
   )
 
   const detailClusters = useMemo(
@@ -442,6 +499,7 @@ export function SegmentAnnotations({
       const full = `${detailLabelPrefix(row.node)}${row.node.title}`
       const short = shortTitle(full, 28)
       const selected = row.node.id === selectedNodeId
+      const showActions = row.node.metadata?.isCollectionExpand !== true
 
       if (labelBarW < NARROW_BAR_MAX_PX) {
         const extTop = row.y + row.barHeight / 2
@@ -460,12 +518,18 @@ export function SegmentAnnotations({
           stackDy: 0,
           accentColor,
           selected,
+          showActions,
         }
         if (target === 'subFocus') {
           subFocus.push({ kind: 'external', item: extItem })
         } else {
           external.push(extItem)
-          externalStackInputs.push({ key: row.node.id, left: labelLeft, top: extTop })
+          externalStackInputs.push({
+            key: row.node.id,
+            left: labelLeft,
+            top: extTop,
+            ...estimateExternalLabelSize(short, span),
+          })
         }
         return
       }
@@ -501,6 +565,7 @@ export function SegmentAnnotations({
         height: row.barHeight,
         accentColor,
         selected,
+        showActions,
       }
       if (target === 'subFocus') {
         subFocus.push({ kind: 'pill', item: pillItem })
@@ -551,11 +616,13 @@ export function SegmentAnnotations({
     const stackDy = stackExternalLabelOffsets(externalStackInputs)
     return {
       pillLabels: pill,
-      externalLabels: external.map((e) => ({ ...e, stackDy: stackDy.get(e.key) ?? 0 })),
+      externalLabels: external
+        .map((e) => ({ ...e, stackDy: stackDy.get(e.key) ?? 0 }))
+        .sort((a, b) => a.top + a.stackDy - b.top - b.stackDy || a.left - b.left),
       subFocusLabels: subFocus,
     }
   }, [
-    layout.rows,
+    layout,
     viewport,
     scaleMode,
     plotWidth,
@@ -674,6 +741,8 @@ export function SegmentAnnotations({
           onZoomSegment={
             onZoomToSegment ? () => onZoomToSegment(item.key) : undefined
           }
+          detailsActive={expandedNodeId === item.key}
+          relationsActive={collectionSourceId === item.key}
           emphasized={highlightState.emphasizedNodeIds.has(item.key)}
         />
       ))}
@@ -697,6 +766,8 @@ export function SegmentAnnotations({
           onZoomSegment={
             onZoomToSegment ? () => onZoomToSegment(item.key) : undefined
           }
+          detailsActive={expandedNodeId === item.key}
+          relationsActive={collectionSourceId === item.key}
           emphasized={highlightState.emphasizedNodeIds.has(item.key)}
         />
       ))}

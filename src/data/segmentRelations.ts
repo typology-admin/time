@@ -1,4 +1,5 @@
 import type { TimelineNode } from './types/timeline'
+import { segmentDetailSlug } from './segmentDetails'
 
 /** Catalog slug → related slugs (peers, influences, contemporaries). */
 export const RELATED_SLUGS_BY_SLUG: Record<string, string[]> = {
@@ -10,12 +11,66 @@ export const RELATED_SLUGS_BY_SLUG: Record<string, string[]> = {
   einstein: ['curie', 'bohr', 'relativity', 'newton'],
   churchill: ['ww2', 'uk-pm-churchill', 'ww1'],
   'us-pres-lincoln': ['american-civil', 'us-pres-washington'],
-  roman: ['greece', 'byzantine', 'medieval'],
+  roman: [
+    'caesar',
+    'augustus',
+    'tiberius',
+    'caligula',
+    'claudius',
+    'nero',
+    'vespasian',
+    'titus',
+    'trajan',
+    'hadrian',
+    'marcus-aurelius',
+    'commodus',
+    'septimius-severus',
+    'diocletian',
+    'constantine',
+    'theodosius',
+    'honorius',
+    'greece',
+    'byzantine',
+    'jesus',
+  ],
   impressionism: ['post-impression', 'monet', 'van-gogh'],
+  'post-impression': ['impressionism', 'monet', 'van-gogh', 'baroque'],
+  'van-gogh': ['monet', 'post-impression', 'impressionism', 'rembrandt'],
   'renaissance-art': ['renaissance-era', 'rembrandt', 'baroque'],
   'enlightenment-philosophy': ['enlightenment', 'voltaire', 'kant'],
   'silent-film': ['charlie-chaplin', 'buster-keaton', 'metropolis', 'hollywood'],
   hollywood: ['charlie-chaplin', 'hitchcock', 'golden-age-hollywood'],
+  jesus: [
+    'peter-apostle',
+    'andrew-apostle',
+    'james-zebedee',
+    'john-apostle',
+    'philip-apostle',
+    'bartholomew-apostle',
+    'matthew-apostle',
+    'thomas-apostle',
+    'james-alphaeus',
+    'thaddaeus-apostle',
+    'simon-zealot',
+    'judas-iscariot',
+    'paul-apostle',
+    'mary-mother',
+    'joseph-father',
+    'john-baptist',
+    'augustus',
+    'tiberius',
+    'pontius-pilate',
+    'herod-great',
+    'caesar',
+    'roman',
+  ],
+  muhammad: ['abu-bakr', 'umar', 'byzantine-early', 'byzantine'],
+  caesar: ['augustus', 'cleopatra', 'roman', 'jesus'],
+  augustus: ['caesar', 'roman', 'jesus', 'tiberius'],
+  buddha: ['confucius', 'alexander-g'],
+  socrates: ['plato', 'aristotle', 'ancient-philosophy'],
+  plato: ['socrates', 'aristotle', 'ancient-philosophy'],
+  aristotle: ['plato', 'socrates', 'alexander-g'],
 }
 
 /** Min years of overlap between a person lifespan and a movement/era span. */
@@ -23,6 +78,26 @@ const MOVEMENT_PERSON_OVERLAP_YEARS = 8
 
 function demoSlugFromNodeId(id: string): string | null {
   return id.startsWith('demo-') ? id.slice(5) : null
+}
+
+function anchorSlug(anchor: TimelineNode): string | null {
+  return demoSlugFromNodeId(anchor.id) ?? segmentDetailSlug(anchor)
+}
+
+/** Curated related catalog slugs for an anchor (branch expansion). */
+export function relatedSlugsForAnchor(anchor: TimelineNode): string[] {
+  const slug = anchorSlug(anchor)
+  const relatedSlugs = new Set<string>()
+  if (slug && slug in RELATED_SLUGS_BY_SLUG) {
+    for (const s of RELATED_SLUGS_BY_SLUG[slug]) relatedSlugs.add(s)
+  }
+  const meta = anchor.metadata?.relatedSlugs
+  if (Array.isArray(meta)) {
+    for (const s of meta) {
+      if (typeof s === 'string') relatedSlugs.add(s)
+    }
+  }
+  return [...relatedSlugs]
 }
 
 function overlapYears(
@@ -115,18 +190,7 @@ export function relatedNodeIdsFor(
   const out = new Set<string>()
   if (!anchor) return out
 
-  const slug = demoSlugFromNodeId(anchor.id)
-  const relatedSlugs = new Set<string>()
-  if (slug && slug in RELATED_SLUGS_BY_SLUG) {
-    for (const s of RELATED_SLUGS_BY_SLUG[slug]) relatedSlugs.add(s)
-  }
-
-  const meta = anchor.metadata?.relatedSlugs
-  if (Array.isArray(meta)) {
-    for (const s of meta) {
-      if (typeof s === 'string') relatedSlugs.add(s)
-    }
-  }
+  const relatedSlugs = new Set(relatedSlugsForAnchor(anchor))
 
   for (const id of idsForSlugs(relatedSlugs, nodes)) out.add(id)
   for (const id of autoRelatedForMovementOrEra(anchor, nodes)) out.add(id)

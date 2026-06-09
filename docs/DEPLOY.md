@@ -25,7 +25,22 @@ The anon key is safe to embed in the frontend bundle; RLS enforces access. CI wr
 
 **Local dev:** `cp .env.example .env.local` and set `VITE_SUPABASE_ANON_KEY`, or `cp public/runtime-config.example.json public/runtime-config.json` and fill the key.
 
-**API token scope:** A token that can manage “all domains” (all zones) is fine. Pages deploy also needs **Account → Cloudflare Pages → Edit** on the same account as `CLOUDFLARE_ACCOUNT_ID`. Domain access does not imply a Pages project named `time-typology` exists — CI resolves the project by custom domain `time.typology.network` when possible.
+**API token scope:** Use an **API Token** (My Profile → **API Tokens**), **not** the Global API Key. Wrangler rejects Global API Keys with `Invalid access token [9109]`.
+
+### Create token (2026 permission UI)
+
+Cloudflare’s custom-token picker groups permissions by **category** (Developer Platform, DNS & Zones, App Security, Cache & Performance, …). Most visible rows are **Zone-scoped** (DNS, WAF, Page Rules, Zone SSL, …). **Zone permissions alone cannot deploy Pages.**
+
+1. **Account resources:** Include the account that owns project **`time-5t3`** (Account ID → `CLOUDFLARE_ACCOUNT_ID`).
+2. **Account permissions:** Add **Cloudflare Pages → Edit** (API name: `Pages Write`).
+   - Use the permission **search** box and type `Pages` if you do not see it in a category list.
+3. **Optional:** Account → Account Settings → **Read**; User → User Details → **Read** (helps Wrangler / CI verify).
+4. **Not enough by themselves:** Zone DNS/WAF/Cache, **Apps** (deprecated), Cloud Connector, or Zone Workers Routes — unless **Pages → Edit** is also on the **Account**.
+5. **Template shortcut:** **Edit Cloudflare Workers** → Use template → **add** Account → **Cloudflare Pages → Edit** (the template does not include Pages).
+
+Paste **only** the token string into GitHub secret `CLOUDFLARE_API_TOKEN` (no `Bearer` prefix). Copy **Account ID** from the dashboard sidebar into `CLOUDFLARE_ACCOUNT_ID`.
+
+If `CLOUDFLARE_PAGES_PROJECT` is set (e.g. `time-5t3`), CI skips project discovery but still needs a valid token for deploy.
 
 ## GitHub Actions secrets
 
@@ -81,7 +96,14 @@ To avoid duplicate or conflicting deploys:
   2. CI runs `scripts/resolve-pages-project.mjs` to find the project that owns that domain. Optional override: `CLOUDFLARE_PAGES_PROJECT` = dashboard project name (for **time.typology.network** / **time-5t3.pages.dev** use `time-5t3`, not the full hostname).
   3. If no project has the domain yet, CI creates fallback `time-typology` — then add the custom domain in Pages settings.
 - **`npx` failed / wrangler-action**: The repo deploys **Pages static assets** only. Do not use a root `wrangler.toml` with a Worker `main` — that breaks `wrangler pages deploy`. Worker config lives under `workers/cache/wrangler.toml`.
-- **Missing Cloudflare secrets**: Add `CLOUDFLARE_API_TOKEN` (Account → Cloudflare Pages → **Edit**) and `CLOUDFLARE_ACCOUNT_ID` alongside the Supabase vars.
+- **Missing Cloudflare secrets**: Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` alongside the Supabase vars.
+- **`Invalid access token [9109]` / `Authentication error [10000]`**: Wrong credential type or value.
+  1. Must be an **API Token** — **not** the Global API Key.
+  2. Token needs **Account → Cloudflare Pages → Edit** (search `Pages` in the 2026 permission UI; Zone-only tokens fail).
+  3. Paste the token only (no `Bearer`, no quotes, no trailing newline).
+  4. Re-save the secret and re-run **Actions → Deploy → Run workflow**.
+  5. CI runs `scripts/verify-cloudflare-token.mjs` before Wrangler.
+- **Permission picker shows DNS/WAF/Cache but no Pages**: You are likely adding **Zone** permissions. Switch to **Account resources** + search **Pages** → **Edit**.
 
 ### CI shows Node.js 20 deprecation warning
 
