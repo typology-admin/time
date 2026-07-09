@@ -31,7 +31,9 @@ export function WikipediaConfirmModal({
   onConfirm,
   onCancel,
 }: WikipediaConfirmModalProps) {
-  const { locale } = useLocale()
+  const { locale, t } = useLocale()
+  const m = t.modals.wikipedia
+  const c = t.modals.common
   const [overview, setOverview] = useState<WikipediaOverview | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -51,7 +53,7 @@ export function WikipediaConfirmModal({
         if (!cancelled) setOverview(result)
       })
       .catch(() => {
-        if (!cancelled) setError('Could not load Wikipedia overview.')
+        if (!cancelled) setError(m.loadError)
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -59,7 +61,7 @@ export function WikipediaConfirmModal({
     return () => {
       cancelled = true
     }
-  }, [open, qid, title, locale])
+  }, [open, qid, title, locale, m.loadError])
 
   useEffect(() => {
     if (!open) return
@@ -90,7 +92,7 @@ export function WikipediaConfirmModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="timeline-glass-panel-header">
-          <p className="timeline-wikipedia-overview-kicker">Wikipedia overview</p>
+          <p className="timeline-wikipedia-overview-kicker">{m.kicker}</p>
           <h2 id="wikipedia-overview-title" className="timeline-nav-title">
             {displayTitle}
           </h2>
@@ -99,13 +101,13 @@ export function WikipediaConfirmModal({
         <div className="timeline-wikipedia-overview-scroll">
           {hasTimes ? (
             <p className="timeline-wikipedia-overview-span">
-              Timeline span: {formatTimeRange(timeStart!, timeEnd!)}
+              {m.timelineSpan} {formatTimeRange(timeStart!, timeEnd!)}
             </p>
           ) : null}
 
           {loading ? (
             <p className="timeline-wikipedia-overview-loading" id="wikipedia-overview-desc">
-              Loading overview…
+              {m.loading}
             </p>
           ) : error ? (
             <p className="timeline-wikipedia-overview-error" id="wikipedia-overview-desc">
@@ -140,7 +142,7 @@ export function WikipediaConfirmModal({
                 <p className="timeline-wikipedia-overview-extract">{overview.extract}</p>
               ) : !overview?.description && !overview?.facts.length ? (
                 <p className="timeline-wikipedia-overview-empty" id="wikipedia-overview-desc">
-                  No summary available yet. Open Wikipedia for the full article.
+                  {m.empty}
                 </p>
               ) : null}
             </>
@@ -149,7 +151,7 @@ export function WikipediaConfirmModal({
 
         <div className="timeline-confirm-actions">
           <button type="button" className="timeline-nav-btn timeline-confirm-btn" onClick={onCancel}>
-            Close
+            {c.close}
           </button>
           <button
             type="button"
@@ -162,7 +164,7 @@ export function WikipediaConfirmModal({
             }}
             disabled={loading}
           >
-            Open Wikipedia
+            {m.open}
           </button>
         </div>
       </div>

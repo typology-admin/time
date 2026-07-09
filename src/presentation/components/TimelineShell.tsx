@@ -263,7 +263,7 @@ export function TimelineShell() {
     const idea = buildSocialStoryIdeaForPair(primary, companion)
     if (!idea) return null
     return { ...idea, headline: socialStoryHeadline || idea.headline }
-  }, [selectedNode, socialStoryBaseIdea, socialStoryCompanionId, socialStoryCompanionOptions, socialStoryHeadline])
+  }, [selectedNode, socialStoryBaseIdea, socialStoryCompanionId, socialStoryCompanionOptions, socialStoryHeadline, locale])
   const bumpMesh = useCallback(() => setMeshRefreshKey((k) => k + 1), [])
 
   useEffect(() => {
@@ -284,7 +284,7 @@ export function TimelineShell() {
         : socialStoryCompanionOptions.find((node) => node.id === socialStoryCompanionId) ?? null
     const idea = buildSocialStoryIdeaForPair(primary, companion)
     if (idea) setSocialStoryHeadline(idea.headline)
-  }, [socialStoryBaseIdea, socialStoryCompanionId, socialStoryCompanionOptions])
+  }, [socialStoryBaseIdea, socialStoryCompanionId, socialStoryCompanionOptions, locale])
 
   useEffect(() => {
     if (!socialStoryHash) return

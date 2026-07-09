@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocale } from '../../state/hooks/useLocale'
 
 const WIKIPEDIA_DONATE_URL = 'https://donate.wikimedia.org/wiki/Special:LandingPage?uselang=en'
 
@@ -8,6 +9,9 @@ export interface TimelineAboutModalProps {
 }
 
 export function TimelineAboutModal({ open, onClose }: TimelineAboutModalProps) {
+  const { t } = useLocale()
+  const m = t.modals.about
+  const c = t.modals.common
   const panelRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrollFades, setScrollFades] = useState({
@@ -79,14 +83,14 @@ export function TimelineAboutModal({ open, onClose }: TimelineAboutModalProps) {
       >
         <div className="timeline-glass-panel-header">
           <h2 id="timeline-about-title" className="timeline-nav-title">
-            About time
+            {m.title}
           </h2>
           <button
             type="button"
             className="timeline-nav-dock-collapse"
             onClick={onClose}
-            aria-label="Close about"
-            title="Close"
+            aria-label={m.closeAria}
+            title={c.close}
           >
             ×
           </button>
@@ -98,46 +102,38 @@ export function TimelineAboutModal({ open, onClose }: TimelineAboutModalProps) {
             onScroll={updateScrollFades}
           >
             <p className="timeline-about-lead">
-              <strong>time</strong> is an interactive timeline for typology — a single canvas that
-              moves from cosmic deep time to human lifespans without changing tools or context.
+              <strong>time</strong> {m.lead}
             </p>
 
             <section className="timeline-about-section" aria-labelledby="about-use">
               <h3 id="about-use" className="timeline-about-heading">
-                How to explore
+                {m.exploreHeading}
               </h3>
-              <p>
-              Drag to pan along the axis, pinch or scroll to zoom, and use the tier sidebar to focus
-              rows (eras, culture, science, economy, and more). Double-tap a segment to expand
-              details; double-tap again to open Wikipedia (you will be asked to confirm).
-              </p>
+              <p>{m.exploreBody}</p>
             </section>
 
             <section className="timeline-about-section" aria-labelledby="about-data">
               <h3 id="about-data" className="timeline-about-heading">
-                Data &amp; sources
+                {m.dataHeading}
               </h3>
               <p>
-                Events combine a curated demo catalog with a global mesh backed by{' '}
+                {m.dataIntro}{' '}
                 <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">
                   Wikidata
                 </a>
-                . Summaries and media often trace to{' '}
+                {m.dataMid}{' '}
                 <a href="https://www.wikipedia.org" target="_blank" rel="noopener noreferrer">
                   Wikipedia
-                </a>{' '}
-                — free knowledge maintained by volunteers worldwide.
+                </a>
+                {m.dataOutro}
               </p>
             </section>
 
             <aside className="timeline-about-donate" aria-labelledby="about-wikipedia">
               <h3 id="about-wikipedia" className="timeline-about-heading">
-                Support Wikipedia
+                {m.donateHeading}
               </h3>
-              <p>
-                If this timeline sends you down worthwhile rabbit holes, consider supporting the
-                encyclopedia that makes much of it possible.
-              </p>
+              <p>{m.donateBody}</p>
               <p>
                 <a
                   href={WIKIPEDIA_DONATE_URL}
@@ -145,22 +141,21 @@ export function TimelineAboutModal({ open, onClose }: TimelineAboutModalProps) {
                   rel="noopener noreferrer"
                   className="timeline-about-donate-link"
                 >
-                  Donate to the Wikimedia Foundation
+                  {m.donateLink}
                 </a>
               </p>
             </aside>
 
             <section className="timeline-about-section" aria-labelledby="about-credits">
               <h3 id="about-credits" className="timeline-about-heading">
-                Credits
+                {m.creditsHeading}
               </h3>
               <p>
-                Concept and direction by{' '}
-                <strong>Christian Fiebig</strong> (ideator). Built for{' '}
+                {m.creditsIntro}{' '}
                 <a href="https://time.typology.network" target="_blank" rel="noopener noreferrer">
                   time.typology.network
                 </a>
-                .
+                {m.creditsOutro}
               </p>
             </section>
           </div>

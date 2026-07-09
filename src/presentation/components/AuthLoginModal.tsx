@@ -1,22 +1,28 @@
 import { useState, type FormEvent } from 'react'
+import { interpolate } from '../../i18n/interpolate'
 import type { UserProfile } from '../../state/hooks/useAuth'
+import { useLocale } from '../../state/hooks/useLocale'
 
 export type AuthModalMode = 'signin' | 'signup'
 
 const MIN_PASSWORD_LENGTH = 6
 
-function validateAuthPassword(password: string): string | null {
-  if (!password) return 'Password is required'
+function validateAuthPassword(password: string, messages: ReturnType<typeof useLocale>['t']['modals']['auth']): string | null {
+  if (!password) return messages.errors.passwordRequired
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
+    return interpolate(messages.errors.passwordMin, { min: MIN_PASSWORD_LENGTH })
   }
   return null
 }
 
-function validateSignupPasswords(password: string, repeat: string): string | null {
-  const passwordError = validateAuthPassword(password)
+function validateSignupPasswords(
+  password: string,
+  repeat: string,
+  messages: ReturnType<typeof useLocale>['t']['modals']['auth'],
+): string | null {
+  const passwordError = validateAuthPassword(password, messages)
   if (passwordError) return passwordError
-  if (password !== repeat) return 'Passwords do not match'
+  if (password !== repeat) return messages.errors.passwordsMismatch
   return null
 }
 
@@ -37,6 +43,8 @@ export function AuthLoginModal({
   onSignUp,
   onSignOut,
 }: AuthLoginModalProps) {
+  const { t } = useLocale()
+  const m = t.modals.auth
   const [mode, setMode] = useState<AuthModalMode>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -73,9 +81,9 @@ export function AuthLoginModal({
     e.preventDefault()
     setError(null)
     const trimmedEmail = email.trim()
-    const passwordError = validateAuthPassword(password)
+    const passwordError = validateAuthPassword(password, m)
     if (!trimmedEmail) {
-      setError('Email is required')
+      setError(m.errors.emailRequired)
       return
     }
     if (passwordError) {
@@ -86,7 +94,7 @@ export function AuthLoginModal({
     try {
       await onSignIn(trimmedEmail, password)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed')
+      setError(err instanceof Error ? err.message : m.errors.signInFailed)
     } finally {
       setBusy(false)
     }
@@ -96,9 +104,9 @@ export function AuthLoginModal({
     e.preventDefault()
     setError(null)
     const trimmedEmail = email.trim()
-    const matchError = validateSignupPasswords(password, repeatPassword)
+    const matchError = validateSignupPasswords(password, repeatPassword, m)
     if (!trimmedEmail) {
-      setError('Email is required')
+      setError(m.errors.emailRequired)
       return
     }
     if (matchError) {
@@ -112,13 +120,13 @@ export function AuthLoginModal({
         setSignupSent(true)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-up failed')
+      setError(err instanceof Error ? err.message : m.errors.signUpFailed)
     } finally {
       setBusy(false)
     }
   }
 
-  const title = mode === 'signin' ? 'Sign in' : 'Create account'
+  const title = mode === 'signin' ? m.signIn : m.createAccount
   const canSubmitSignIn = email.trim() && password.length >= MIN_PASSWORD_LENGTH
   const canSubmitSignUp =
     email.trim() &&
@@ -136,27 +144,27 @@ export function AuthLoginModal({
       >
         <div className="timeline-glass-panel-header">
           <h2 id="auth-modal-title" className="timeline-nav-title">
-            {profile ? 'Account' : title}
+            {profile ? m.account : title}
           </h2>
         </div>
         {profile ? (
           <div className="timeline-auth-signed-in">
             <p>
-              Signed in as <strong>{profile.displayName ?? profile.email}</strong>
+              {m.signedInAs} <strong>{profile.displayName ?? profile.email}</strong>
             </p>
             <p className="timeline-auth-role">
-              Role: <span className={`timeline-auth-role-badge is-${profile.role}`}>{profile.role}</span>
+              {m.role}: <span className={`timeline-auth-role-badge is-${profile.role}`}>{profile.role}</span>
             </p>
             <ul className="timeline-auth-role-hint">
               {profile.role === 'viewer' ? (
                 <>
-                  <li>Create personal time segments on your account</li>
-                  <li>Suggest segments and expansion details to editors</li>
+                  <li>{m.viewerHintPersonal}</li>
+                  <li>{m.viewerHintSuggest}</li>
                 </>
               ) : (
                 <>
-                  <li>Create and edit commonly visible global segments</li>
-                  <li>Review viewer suggestions and publish expansion details</li>
+                  <li>{m.editorHintGlobal}</li>
+                  <li>{m.editorHintReview}</li>
                 </>
               )}
             </ul>
@@ -165,35 +173,33 @@ export function AuthLoginModal({
               className="timeline-btn timeline-btn-secondary"
               onClick={() => void onSignOut().then(onClose)}
             >
-              Sign out
+              {m.signOut}
             </button>
           </div>
         ) : signupSent ? (
-          <p className="timeline-auth-sent">
-            Account created. Check your email to confirm your address, then sign in.
-          </p>
+          <p className="timeline-auth-sent">{m.signupSent}</p>
         ) : mode === 'signin' ? (
           <form className="timeline-auth-form" onSubmit={(e) => void handleSignIn(e)}>
             <label className="timeline-auth-label">
-              Email
+              {m.email}
               <input
                 type="email"
                 className="timeline-auth-input"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder={m.emailPlaceholder}
                 required
                 autoComplete="email"
               />
             </label>
             <label className="timeline-auth-label">
-              Password
+              {m.password}
               <input
                 type="password"
                 className="timeline-auth-input"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Your password"
+                placeholder={m.passwordPlaceholder}
                 required
                 minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="current-password"
@@ -201,50 +207,50 @@ export function AuthLoginModal({
             </label>
             {error ? <p className="timeline-auth-error">{error}</p> : null}
             <button type="submit" className="timeline-btn" disabled={busy || !canSubmitSignIn}>
-              {busy ? 'Signing in…' : 'Sign in'}
+              {busy ? m.signingIn : m.signIn}
             </button>
             <p className="timeline-auth-switch">
-              No account?{' '}
+              {m.noAccount}{' '}
               <button type="button" className="timeline-auth-link" onClick={() => switchMode('signup')}>
-                Sign up
+                {m.signUp}
               </button>
             </p>
           </form>
         ) : (
           <form className="timeline-auth-form" onSubmit={(e) => void handleSignUp(e)}>
             <label className="timeline-auth-label">
-              Email
+              {m.email}
               <input
                 type="email"
                 className="timeline-auth-input"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder={m.emailPlaceholder}
                 required
                 autoComplete="email"
               />
             </label>
             <label className="timeline-auth-label">
-              Password
+              {m.password}
               <input
                 type="password"
                 className="timeline-auth-input"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                placeholder={interpolate(m.passwordMinPlaceholder, { min: MIN_PASSWORD_LENGTH })}
                 required
                 minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
               />
             </label>
             <label className="timeline-auth-label">
-              Repeat password
+              {m.repeatPassword}
               <input
                 type="password"
                 className="timeline-auth-input"
                 value={repeatPassword}
                 onChange={(e) => setRepeatPassword(e.target.value)}
-                placeholder="Repeat your password"
+                placeholder={m.repeatPasswordPlaceholder}
                 required
                 minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
@@ -252,12 +258,12 @@ export function AuthLoginModal({
             </label>
             {error ? <p className="timeline-auth-error">{error}</p> : null}
             <button type="submit" className="timeline-btn" disabled={busy || !canSubmitSignUp}>
-              {busy ? 'Creating account…' : 'Sign up'}
+              {busy ? m.creatingAccount : m.signUp}
             </button>
             <p className="timeline-auth-switch">
-              Already have an account?{' '}
+              {m.hasAccount}{' '}
               <button type="button" className="timeline-auth-link" onClick={() => switchMode('signin')}>
-                Sign in
+                {m.signIn}
               </button>
             </p>
           </form>

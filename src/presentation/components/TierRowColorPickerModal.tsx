@@ -5,6 +5,8 @@ import { defaultTierAccentHue, getCanvasTheme, resolveTierAccentHue } from '../.
 import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
 import { hexToHue, hslToHex } from './tierColorUtils'
 import { TierRowColorPicker } from './TierRowColorPicker'
+import { useLocale } from '../../state/hooks/useLocale'
+import { interpolate } from '../../i18n/interpolate'
 
 export interface TierRowColorPickerModalProps {
   open: boolean
@@ -31,6 +33,9 @@ export function TierRowColorPickerModal({
   onReset,
   onClose,
 }: TierRowColorPickerModalProps) {
+  const { t } = useLocale()
+  const m = t.modals.tierColor
+  const c = t.modals.common
   const titleId = useId()
   const hue = resolveTierAccentHue(tier, overrides)
   const [draftHex, setDraftHex] = useState(() => accentHexForTier(tier, hue))
@@ -71,15 +76,15 @@ export function TierRowColorPickerModal({
       >
         <div className="timeline-glass-panel-header">
           <h2 id={titleId} className="timeline-nav-title">
-            Row color
+            {m.title}
           </h2>
         </div>
         <div className="tier-row-color-picker-body">
           <TierRowColorPicker value={draftHex} onChange={applyHex} />
           <p className="tier-filter-menu-hint">
             {isCustom
-              ? `Custom color · default ${defaultTierAccentHue(tier)}°`
-              : `Matches segment bars in this row`}
+              ? interpolate(m.customHint, { hue: defaultTierAccentHue(tier) })
+              : m.defaultHint}
           </p>
         </div>
         <div className="timeline-confirm-actions">
@@ -92,7 +97,7 @@ export function TierRowColorPickerModal({
                 onClose()
               }}
             >
-              Reset
+              {c.reset}
             </button>
           ) : null}
           <button
@@ -100,7 +105,7 @@ export function TierRowColorPickerModal({
             className="timeline-nav-btn timeline-confirm-btn timeline-confirm-btn--primary"
             onClick={onClose}
           >
-            Done
+            {c.done}
           </button>
         </div>
       </div>

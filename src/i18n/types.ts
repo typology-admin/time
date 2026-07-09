@@ -54,4 +54,96 @@ export interface Messages {
   }
   tiers: Partial<Record<LodTier, string>>
   tierDescriptions: Partial<Record<LodTier, string>>
+  modals: {
+    common: {
+      close: string
+      done: string
+      reset: string
+    }
+    about: {
+      title: string
+      closeAria: string
+      lead: string
+      exploreHeading: string
+      exploreBody: string
+      dataHeading: string
+      dataIntro: string
+      dataMid: string
+      dataOutro: string
+      donateHeading: string
+      donateBody: string
+      donateLink: string
+      creditsHeading: string
+      creditsIntro: string
+      creditsOutro: string
+    }
+    auth: {
+      signIn: string
+      createAccount: string
+      account: string
+      signedInAs: string
+      role: string
+      signOut: string
+      email: string
+      password: string
+      repeatPassword: string
+      signingIn: string
+      creatingAccount: string
+      signUp: string
+      noAccount: string
+      hasAccount: string
+      signupSent: string
+      emailPlaceholder: string
+      passwordPlaceholder: string
+      repeatPasswordPlaceholder: string
+      passwordMinPlaceholder: string
+      viewerHintPersonal: string
+      viewerHintSuggest: string
+      editorHintGlobal: string
+      editorHintReview: string
+      errors: {
+        emailRequired: string
+        passwordRequired: string
+        passwordMin: string
+        passwordsMismatch: string
+        signInFailed: string
+        signUpFailed: string
+      }
+    }
+    wikipedia: {
+      kicker: string
+      timelineSpan: string
+      loading: string
+      loadError: string
+      empty: string
+      open: string
+    }
+    socialStory: {
+      title: string
+      kicker: string
+      question: string
+      secondSegment: string
+      noSecondSegment: string
+      cardKicker: string
+      cardPreviewAria: string
+      imageUrlPlaceholder: string
+      reload: string
+      googleImage: string
+      segmentLink: string
+      segmentLinkHint: string
+      focusWindow: string
+      sharedOverlap: string
+      singleSpan: string
+      previewViewport: string
+      exportImage: string
+      copyShareLink: string
+      subheadSolo: string
+      subheadPair: string
+    }
+    tierColor: {
+      title: string
+      customHint: string
+      defaultHint: string
+    }
+  }
 }

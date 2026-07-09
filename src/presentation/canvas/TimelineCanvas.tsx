@@ -10,6 +10,7 @@ import type { TierExpansionMode } from '../../state/tierExpansion'
 import type { TierRowLayoutMode } from '../../state/tierRowLayout'
 import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
 import { tierLabelWidth } from '../../state/tierSidebar'
+import { useLocale } from '../../state/hooks/useLocale'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
 import { CollectionGroupHeaders } from '../components/CollectionGroupHeaders'
 import { layoutCollectionGroupHeaders } from '../components/collectionGroupLayout'
@@ -189,6 +190,7 @@ export function TimelineCanvas({
   const pointerDoubleHandledAtRef = useRef(0)
   const [hostSize, setHostSize] = useState({ width: 0, height: 0 })
   const labelWidth = tierLabelWidth(sidebarCollapsed)
+  const { locale } = useLocale()
 
   const layout = useMemo(
     () =>
@@ -358,6 +360,7 @@ export function TimelineCanvas({
     timeWindow,
     personalSegment,
     tierAccentHues,
+    locale,
   ])
 
   const collectionGroupHeaders = useMemo(

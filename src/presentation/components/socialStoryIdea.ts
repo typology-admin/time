@@ -1,4 +1,6 @@
 import type { TimelineNode, ViewportBounds } from '../../data/types/timeline'
+import { getLocale, messagesFor } from '../../i18n'
+import { interpolate } from '../../i18n/interpolate'
 import { formatYearPlain } from '../../state/formatYear'
 
 export interface SocialStoryIdea {
@@ -75,10 +77,14 @@ function buildHeadline(primary: TimelineNode, companion: TimelineNode | null): s
 }
 
 function buildSubhead(primary: TimelineNode, companion: TimelineNode | null): string {
+  const m = messagesFor(getLocale()).modals.socialStory
   if (!companion) {
-    return `${primary.title} stands on its own as a shareable timeline story with a focused single-segment view.`
+    return interpolate(m.subheadSolo, { primary: primary.title })
   }
-  return `${primary.title} and ${companion.title} share the same time window, making a strong comparison view for social sharing.`
+  return interpolate(m.subheadPair, {
+    primary: primary.title,
+    companion: companion.title,
+  })
 }
 
 function titleContrastBoost(title: string): number {
