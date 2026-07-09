@@ -28,6 +28,17 @@ export function IconShare() {
   )
 }
 
+/** Calendar / chronicles (history on this day). */
+export function IconChronicle() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="4" y="5" width="16" height="15" rx="2" />
+      <path d="M8 3v4M16 3v4M4 10h16" strokeLinecap="round" />
+      <path d="M8 14h3M8 17h8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function IconZoomFit() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>

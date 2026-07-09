@@ -270,3 +270,23 @@ export function filterTimelineNodes(nodes: TimelineNode[], state: TierFilterStat
     return nodePassesTierFilters(n, state)
   })
 }
+
+/** Keep filtered view but always include pinned nodes (e.g. active search selection). */
+export function filterTimelineNodesWithPinned(
+  nodes: TimelineNode[],
+  state: TierFilterState,
+  pinnedIds: readonly string[],
+): TimelineNode[] {
+  const filtered = filterTimelineNodes(nodes, state)
+  if (pinnedIds.length === 0) return filtered
+  const seen = new Set(filtered.map((n) => n.id))
+  const pinned: TimelineNode[] = []
+  for (const id of pinnedIds) {
+    if (seen.has(id)) continue
+    const node = nodes.find((n) => n.id === id)
+    if (!node) continue
+    pinned.push(node)
+    seen.add(id)
+  }
+  return pinned.length ? [...filtered, ...pinned] : filtered
+}

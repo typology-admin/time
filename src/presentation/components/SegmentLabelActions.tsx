@@ -94,8 +94,8 @@ export function SegmentLabelActions({
 function IconZoom() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20 16.5 16.5" strokeLinecap="round" />
+      <path d="M4 8V4h4M4 16v4h4M16 4h4v4M20 16v4h-4" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="8" y="8" width="8" height="8" rx="1.5" />
     </svg>
   )
 }
@@ -109,10 +109,15 @@ function IconInfo() {
   )
 }
 
+/** Material Symbols “expand” (Apache-2.0), stroke adaptation for segment actions. */
 function IconExpandDetails() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 4h16" strokeLinecap="round" />
+      <path d="M8 11l4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 11v2" strokeLinecap="round" />
+      <path d="M8 13l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 20h16" strokeLinecap="round" />
     </svg>
   )
 }

@@ -13,7 +13,7 @@ import { useTierRowLayout } from '../../state/hooks/useTierRowLayout'
 import { useTierAccentColors } from '../../state/hooks/useTierAccentColors'
 import { useTierFilters } from '../../state/hooks/useTierFilters'
 import { useTierSidebar } from '../../state/hooks/useTierSidebar'
-import { filterTimelineNodes } from '../../state/tierFilters'
+import { filterTimelineNodesWithPinned } from '../../state/tierFilters'
 import { usePersonalSegment } from '../../state/hooks/usePersonalSegment'
 import { useSegmentAnnotationsVisible } from '../../state/hooks/useSegmentAnnotationsVisible'
 import { timeframeVisibleInViewport } from '../../state/personalSegment'
@@ -31,6 +31,7 @@ import { TimelineAboutModal } from './TimelineAboutModal'
 import { TimelineNavDock } from './TimelineNavDock'
 import { TimelineMinimap } from './TimelineMinimap'
 import { SocialStoryModal } from './SocialStoryModal'
+import { ChroniclesModal } from './ChroniclesModal'
 import { ThemeToggle } from './ThemeToggle'
 import { LanguageSelect } from './LanguageSelect'
 import { VersionBadge } from './VersionBadge'
@@ -40,6 +41,9 @@ import {
   buildSocialStoryIdeaForPair,
   socialStoryCandidatesFor,
 } from './socialStoryIdea'
+import { findChronicleMomentById, type ChronicleMoment } from '../../data/chronicleMoments'
+import { buildChronicleIdea, type ChronicleOffset } from './chronicleIdea'
+import { exportChronicleInstagramImage } from './chronicleExport'
 
 interface WikipediaConfirmState {
   title: string
@@ -52,6 +56,12 @@ interface SocialStoryHashState {
   primaryId: string
   companionId: string
   open: boolean
+}
+
+interface ChronicleHashState {
+  yearsAgo: ChronicleOffset
+  open: boolean
+  momentId?: string | null
 }
 
 export function TimelineShell() {
@@ -71,7 +81,7 @@ export function TimelineShell() {
     zoomOutCenter,
   } = useTimelineNavigation()
   const { displayTiers, labelMap, bands, revealBand, revealBands, reload: reloadLodBands } = useLodBands()
-  const { expansion, cycleTier } = useTierExpansion(displayTiers)
+  const { expansion, cycleTier, revealTier } = useTierExpansion(displayTiers)
   const { rowLayoutMode, setRowLayout } = useTierRowLayout()
   const { tierAccentHues, setTierAccentHue, resetTierAccentHue } = useTierAccentColors()
   const { sidebarCollapsed, toggleSidebar } = useTierSidebar()
@@ -108,6 +118,7 @@ export function TimelineShell() {
   )
 
   const [temporaryNodes, setTemporaryNodes] = useState<TimelineNode[]>([])
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
 
   const handleAddTemporaryNode = useCallback((node: TimelineNode) => {
     setTemporaryNodes((prev) => {
@@ -128,8 +139,10 @@ export function TimelineShell() {
     [rawNodes, activeCollectionNodes, themeCollectionNodes, temporaryNodes],
   )
 
-  const nodes = useMemo(() => filterTimelineNodes(rawWithCollection, filters), [rawWithCollection, filters])
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
+  const nodes = useMemo(
+    () => filterTimelineNodesWithPinned(rawWithCollection, filters, selectedNodeId ? [selectedNodeId] : []),
+    [rawWithCollection, filters, selectedNodeId],
+  )
   const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null)
   const [subSegmentRevealKey, setSubSegmentRevealKey] = useState(0)
   const [activeThemeId, setActiveThemeId] = useState<string | null>(null)
@@ -145,6 +158,16 @@ export function TimelineShell() {
   const [socialStoryHash, setSocialStoryHash] = useState<SocialStoryHashState | null>(() => {
     if (typeof window === 'undefined') return null
     return parseAppHash(window.location.hash).story ?? null
+  })
+  const [chroniclesOpen, setChroniclesOpen] = useState(false)
+  const [chronicleOffset, setChronicleOffset] = useState<ChronicleOffset>(() => {
+    if (typeof window === 'undefined') return 1
+    return parseAppHash(window.location.hash).chronicle?.yearsAgo ?? 1
+  })
+  const [chronicleHash, setChronicleHash] = useState<ChronicleHashState | null>(() => {
+    if (typeof window === 'undefined') return null
+    const fromHash = parseAppHash(window.location.hash).chronicle
+    return fromHash ? { yearsAgo: fromHash.yearsAgo, open: fromHash.open, momentId: fromHash.momentId } : null
   })
 
   const applyTimeWindow = useCallback((window: TimeWindow) => {
@@ -227,16 +250,17 @@ export function TimelineShell() {
       zoom.viewport,
       personalSegment,
       socialStoryHash,
+      chronicleHash,
     )
     if (window.location.hash !== next) {
       window.history.replaceState(null, '', next)
     }
-  }, [zoom.level, zoom.viewport, personalSegment, socialStoryHash])
+  }, [zoom.level, zoom.viewport, personalSegment, socialStoryHash, chronicleHash])
   const { ensureDetails, detailsForParent, resolveParent, loadingParentId } = useSegmentDetails()
   const expandedDetails = detailsForParent(expandedNodeId)
   const selectedNode = useMemo(
-    () => (selectedNodeId ? nodes.find((n) => n.id === selectedNodeId) ?? null : null),
-    [nodes, selectedNodeId],
+    () => (selectedNodeId ? rawWithCollection.find((n) => n.id === selectedNodeId) ?? null : null),
+    [rawWithCollection, selectedNodeId],
   )
   const socialStoryCompanionOptions = useMemo(
     () => socialStoryCandidatesFor(selectedNode, nodes),
@@ -264,6 +288,7 @@ export function TimelineShell() {
     if (!idea) return null
     return { ...idea, headline: socialStoryHeadline || idea.headline }
   }, [selectedNode, socialStoryBaseIdea, socialStoryCompanionId, socialStoryCompanionOptions, socialStoryHeadline, locale])
+  const chronicleIdea = useMemo(() => buildChronicleIdea(chronicleOffset), [chronicleOffset, locale])
   const bumpMesh = useCallback(() => setMeshRefreshKey((k) => k + 1), [])
 
   useEffect(() => {
@@ -294,6 +319,40 @@ export function TimelineShell() {
     setSelectedNodeId(primary.id)
     if (socialStoryHash.open) setSocialStoryOpen(true)
   }, [nodes, socialStoryHash])
+
+  const handleOpenChronicleMoment = useCallback(
+    async (moment: ChronicleMoment) => {
+      setChroniclesOpen(false)
+      setChronicleHash({ yearsAgo: chronicleOffset, open: false, momentId: moment.id })
+      setSocialStoryHash(null)
+
+      const parent =
+        rawWithCollection.find((n) => n.id === moment.parentId) ??
+        nodes.find((n) => n.id === moment.parentId)
+      if (!parent) return
+
+      setSelectedNodeId(moment.parentId)
+      setExpandedNodeId(moment.parentId)
+      await ensureDetails(parent)
+      if (moment.detailId) setSubSegmentRevealKey((k) => k + 1)
+      const pad = moment.precision === 'day' ? 1.5 : 4
+      zoomToTimeRange(moment.year - pad, moment.year + pad)
+    },
+    [chronicleOffset, rawWithCollection, nodes, ensureDetails, zoomToTimeRange],
+  )
+
+  const chronicleHashHandled = useRef<string | null>(null)
+  useEffect(() => {
+    if (!chronicleHash) return
+    setChronicleOffset(chronicleHash.yearsAgo)
+    if (chronicleHash.open) setChroniclesOpen(true)
+    const moment = findChronicleMomentById(chronicleHash.momentId)
+    const key = `${chronicleHash.yearsAgo}:${chronicleHash.momentId ?? ''}:${chronicleHash.open}`
+    if (moment && !chronicleHash.open && chronicleHashHandled.current !== key) {
+      chronicleHashHandled.current = key
+      void handleOpenChronicleMoment(moment)
+    }
+  }, [chronicleHash, handleOpenChronicleMoment])
 
   const handleSelectSegment = useCallback(
     (node: TimelineNode | null) => {
@@ -635,6 +694,40 @@ export function TimelineShell() {
     void exportImage()
   }, [socialStoryIdea])
 
+  const handlePreviewChronicle = useCallback(() => {
+    if (!chronicleIdea) return
+    setChronicleHash({ yearsAgo: chronicleIdea.yearsAgo, open: false })
+    setTimeWindow(chronicleIdea.viewport)
+    zoomToTimeRange(chronicleIdea.viewport.timeMin, chronicleIdea.viewport.timeMax)
+  }, [chronicleIdea, zoomToTimeRange])
+
+  const handleCopyChronicleLink = useCallback(async () => {
+    if (!chronicleIdea) return
+    const url = buildAppShareUrl(
+      zoom.level,
+      chronicleIdea.viewport,
+      personalSegment,
+      null,
+      { yearsAgo: chronicleIdea.yearsAgo, open: true },
+    )
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch {
+      window.prompt('Copy this link:', url)
+    }
+  }, [chronicleIdea, zoom.level, personalSegment])
+
+  const handleExportChronicleImage = useCallback(() => {
+    if (!chronicleIdea) return
+    void exportChronicleInstagramImage(
+      chronicleIdea,
+      t.modals.chronicles.cardKicker,
+      t.modals.chronicles.momentKinds,
+      t.modals.chronicles.yearOnly,
+      locale,
+    )
+  }, [chronicleIdea, t.modals.chronicles, locale])
+
   const statusSuffix = loading
     ? ` · ${t.status.loading}`
     : loadingParentId
@@ -758,6 +851,23 @@ export function TimelineShell() {
         onCopyLink={() => void handleCopySocialStoryLink()}
         onExportImage={handleExportSocialStoryImage}
       />
+      <ChroniclesModal
+        open={chroniclesOpen}
+        idea={chronicleIdea}
+        selectedOffset={chronicleOffset}
+        onClose={() => {
+          setChroniclesOpen(false)
+          setChronicleHash((prev) => (prev ? { ...prev, open: false } : prev))
+        }}
+        onSelectOffset={(offset) => {
+          setChronicleOffset(offset)
+          setChronicleHash({ yearsAgo: offset, open: true })
+        }}
+        onPreview={handlePreviewChronicle}
+        onCopyLink={() => void handleCopyChronicleLink()}
+        onExportImage={handleExportChronicleImage}
+        onOpenMoment={(moment) => void handleOpenChronicleMoment(moment)}
+      />
       <TimelineMinimap
         nodes={rawWithCollection}
         viewport={zoom.viewport}
@@ -772,6 +882,7 @@ export function TimelineShell() {
           setSocialStoryHash(null)
           setSelectedNodeId(node.id)
           setExpandedNodeId(null)
+          revealTier(node.lod_tier)
           zoomToTimeRange(node.time_start, node.time_end)
         }}
         onJumpToNow={jumpToNow}
@@ -794,6 +905,7 @@ export function TimelineShell() {
         socialStoryAvailable={socialStoryIdea !== null}
         onOpenSocialStory={() => {
           if (!socialStoryIdea) return
+          setChronicleHash(null)
           setSocialStoryHash(
             socialStoryIdea.companion
               ? {
@@ -804,6 +916,12 @@ export function TimelineShell() {
               : null,
           )
           setSocialStoryOpen(true)
+        }}
+        onOpenChronicles={() => {
+          setSocialStoryHash(null)
+          setSocialStoryOpen(false)
+          setChronicleHash({ yearsAgo: chronicleOffset, open: true })
+          setChroniclesOpen(true)
         }}
         onLodBandsChanged={() => void reloadLodBands()}
         onMeshRefresh={bumpMesh}

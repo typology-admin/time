@@ -4,7 +4,7 @@ import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode, ZoomState } from '../../data/types/timeline'
 import { useLocale } from '../../state/hooks/useLocale'
 import { NavIconButton } from './NavIconButton'
-import { IconShare, IconTimeframe } from './navIcons'
+import { IconChronicle, IconShare, IconTimeframe } from './navIcons'
 import { TimelineDockMeta } from './TimelineDockMeta'
 import { TimelineNavBar, type TimelineNavBarProps } from './TimelineNavBar'
 import { TimelineSearch } from './TimelineSearch'
@@ -50,6 +50,7 @@ export interface TimelineNavDockProps extends TimelineNavBarProps {
   selectedNode: TimelineNode | null
   socialStoryAvailable: boolean
   onOpenSocialStory: () => void
+  onOpenChronicles: () => void
   onLodBandsChanged: () => void
   onMeshRefresh: () => void
   onAddTemporaryNode?: (node: TimelineNode) => void
@@ -72,6 +73,7 @@ export function TimelineNavDock({
   selectedNode,
   socialStoryAvailable,
   onOpenSocialStory,
+  onOpenChronicles,
   onLodBandsChanged,
   onMeshRefresh,
   onAddTemporaryNode,
@@ -175,6 +177,12 @@ export function TimelineNavDock({
                   aria-expanded={rangesPanelOpen}
                 >
                   <IconTimeframe />
+                </NavIconButton>
+                <NavIconButton
+                  label={t.nav.openChronicles}
+                  onClick={onOpenChronicles}
+                >
+                  <IconChronicle />
                 </NavIconButton>
                 <NavIconButton
                   label="Create social story"

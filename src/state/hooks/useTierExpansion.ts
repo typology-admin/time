@@ -29,7 +29,14 @@ export function useTierExpansion(displayTiers?: readonly LodTier[]) {
     }))
   }, [])
 
-  return { expansion: mergedExpansion, cycleTier }
+  const revealTier = useCallback((tier: LodTier) => {
+    setExpansion((prev) => {
+      if ((prev[tier] ?? 'compact') !== 'collapsed') return prev
+      return { ...prev, [tier]: 'compact' }
+    })
+  }, [])
+
+  return { expansion: mergedExpansion, cycleTier, revealTier }
 }
 
 export type { TierExpansionMode }

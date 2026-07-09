@@ -32,6 +32,7 @@ export interface Messages {
     minimizeNav: string
     showNav: string
     searchTimeline: string
+    openChronicles: string
     zoom: string
   }
   theme: {
@@ -139,6 +140,37 @@ export interface Messages {
       copyShareLink: string
       subheadSolo: string
       subheadPair: string
+    }
+    chronicles: {
+      title: string
+      kicker: string
+      offsetLabel: string
+      offsetOneYear: string
+      offsetTenYears: string
+      offsetHundredYears: string
+      headlineOneYear: string
+      headlineYearsAgo: string
+      subhead: string
+      cardKicker: string
+      cardPreviewAria: string
+      noHighlights: string
+      focusWindow: string
+      anchorNote: string
+      previewViewport: string
+      exportImage: string
+      copyShareLink: string
+      viewOnTimeline: string
+      yearOnly: string
+      momentKinds: {
+        birth: string
+        death: string
+        start: string
+        end: string
+        published: string
+        composed: string
+        created: string
+        event: string
+      }
     }
     tierColor: {
       title: string

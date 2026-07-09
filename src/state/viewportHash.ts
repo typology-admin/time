@@ -14,6 +14,11 @@ export interface AppHashState extends HashNavigation {
     companionId: string
     open: boolean
   } | null
+  chronicle?: {
+    yearsAgo: 1 | 10 | 100
+    open: boolean
+    momentId?: string | null
+  } | null
 }
 
 function parseTimeframeParam(tf: string | null, tfl: string | null, tfv: string | null): PersonalSegment | null {
@@ -60,6 +65,15 @@ export function parseAppHash(hash: string): AppHashState {
         open: params.get('so') !== '0',
       }
     }
+    const ch = params.get('ch')
+    if (ch === '1' || ch === '10' || ch === '100') {
+      const momentId = params.get('cid')?.trim() || null
+      out.chronicle = {
+        yearsAgo: Number(ch) as 1 | 10 | 100,
+        open: params.get('cho') !== '0',
+        momentId,
+      }
+    }
     return Object.keys(out).length > 0 ? out : {}
   } catch {
     return {}
@@ -77,6 +91,7 @@ export function serializeAppHash(
   viewport: ViewportBounds,
   timeframe: PersonalSegment | null,
   story?: { primaryId: string; companionId: string; open?: boolean } | null,
+  chronicle?: { yearsAgo: 1 | 10 | 100; open?: boolean; momentId?: string | null } | null,
 ): string {
   const params = new URLSearchParams()
   params.set('z', level.toFixed(3))
@@ -92,6 +107,11 @@ export function serializeAppHash(
     params.set('sc', story.companionId)
     if (story.open === false) params.set('so', '0')
   }
+  if (chronicle?.yearsAgo) {
+    params.set('ch', String(chronicle.yearsAgo))
+    if (chronicle.open === false) params.set('cho', '0')
+    if (chronicle.momentId) params.set('cid', chronicle.momentId)
+  }
   return `#${params.toString()}`
 }
 
@@ -105,10 +125,11 @@ export function buildAppShareUrl(
   viewport: ViewportBounds,
   timeframe: PersonalSegment | null,
   story?: { primaryId: string; companionId: string; open?: boolean } | null,
+  chronicle?: { yearsAgo: 1 | 10 | 100; open?: boolean; momentId?: string | null } | null,
 ): string {
   const base =
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : ''
-  return `${base}${serializeAppHash(level, viewport, timeframe, story)}`
+  return `${base}${serializeAppHash(level, viewport, timeframe, story, chronicle)}`
 }
 
 export function clampViewport(viewport: ViewportBounds): ViewportBounds {
