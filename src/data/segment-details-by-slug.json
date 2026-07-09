@@ -1020,6 +1020,13 @@
       "kind": "work"
     },
     {
+      "id": "mozart-requiem",
+      "title": "Mozart — Requiem",
+      "time_start": 1791,
+      "time_end": 1791,
+      "kind": "work"
+    },
+    {
       "id": "beethoven-third",
       "title": "Beethoven — Symphony No. 3 “Eroica”",
       "time_start": 1805,
@@ -1032,6 +1039,198 @@
       "time_start": 1824,
       "time_end": 1824,
       "kind": "work"
+    },
+    {
+      "id": "schubert-unfinished",
+      "title": "Schubert — Symphony No. 8 “Unfinished”",
+      "time_start": 1822,
+      "time_end": 1822,
+      "kind": "work"
+    }
+  ],
+  "romantic-music": [
+    {
+      "id": "schumann-spring",
+      "title": "Schumann — Symphony No. 1 “Spring”",
+      "time_start": 1841,
+      "time_end": 1841,
+      "kind": "work"
+    },
+    {
+      "id": "brahms-first",
+      "title": "Brahms — Symphony No. 1",
+      "time_start": 1876,
+      "time_end": 1876,
+      "kind": "work"
+    },
+    {
+      "id": "tchaikovsky-1812",
+      "title": "Tchaikovsky — 1812 Overture",
+      "time_start": 1880,
+      "time_end": 1880,
+      "kind": "work"
+    },
+    {
+      "id": "wagner-ring",
+      "title": "Wagner — Ring cycle premiered",
+      "time_start": 1876,
+      "time_end": 1876,
+      "kind": "work"
+    },
+    {
+      "id": "chopin-nocturnes",
+      "title": "Chopin — Nocturnes published",
+      "time_start": 1832,
+      "time_end": 1849,
+      "kind": "work"
+    },
+    {
+      "id": "liszt-hungarian",
+      "title": "Liszt — Hungarian Rhapsodies",
+      "time_start": 1847,
+      "time_end": 1853,
+      "kind": "work"
+    },
+    {
+      "id": "mendelssohn-midsummer",
+      "title": "Mendelssohn — A Midsummer Night’s Dream",
+      "time_start": 1842,
+      "time_end": 1842,
+      "kind": "work"
+    },
+    {
+      "id": "verdi-aida",
+      "title": "Verdi — Aida premiered",
+      "time_start": 1871,
+      "time_end": 1871,
+      "kind": "work"
+    },
+    {
+      "id": "mahler-second",
+      "title": "Mahler — Symphony No. 2 “Resurrection”",
+      "time_start": 1895,
+      "time_end": 1895,
+      "kind": "work"
+    }
+  ],
+  "jurassic": [
+    {
+      "id": "allosaurus",
+      "title": "Allosaurus",
+      "time_start": -155000000,
+      "time_end": -150000000,
+      "kind": "event"
+    },
+    {
+      "id": "archaeopteryx",
+      "title": "Archaeopteryx",
+      "time_start": -150000000,
+      "time_end": -148000000,
+      "kind": "event"
+    },
+    {
+      "id": "diplodocus-sp",
+      "title": "Diplodocus genus flourishes",
+      "time_start": -154000000,
+      "time_end": -152000000,
+      "kind": "event"
+    },
+    {
+      "id": "stegosaurus-sp",
+      "title": "Stegosaurus genus",
+      "time_start": -155000000,
+      "time_end": -150000000,
+      "kind": "event"
+    }
+  ],
+  "cretaceous": [
+    {
+      "id": "tyrannosaurus-sp",
+      "title": "Tyrannosaurus rex",
+      "time_start": -68000000,
+      "time_end": -66000000,
+      "kind": "event"
+    },
+    {
+      "id": "triceratops-sp",
+      "title": "Triceratops",
+      "time_start": -68000000,
+      "time_end": -66000000,
+      "kind": "event"
+    },
+    {
+      "id": "velociraptor-sp",
+      "title": "Velociraptor",
+      "time_start": -75000000,
+      "time_end": -71000000,
+      "kind": "event"
+    },
+    {
+      "id": "kpg-impact",
+      "title": "Chicxulub impact",
+      "time_start": -66000000,
+      "time_end": -66000000,
+      "kind": "event"
+    }
+  ],
+  "dinosaur-era": [
+    {
+      "id": "triassic-first-dinos",
+      "title": "First dinosaurs appear",
+      "time_start": -230000000,
+      "time_end": -220000000,
+      "kind": "event"
+    },
+    {
+      "id": "jurassic-giants",
+      "title": "Jurassic sauropod giants",
+      "time_start": -165000000,
+      "time_end": -145000000,
+      "kind": "event"
+    },
+    {
+      "id": "cretaceous-apex",
+      "title": "Cretaceous apex predators",
+      "time_start": -80000000,
+      "time_end": -66000000,
+      "kind": "event"
+    },
+    {
+      "id": "kpg-extinction",
+      "title": "K–Pg mass extinction",
+      "time_start": -66000000,
+      "time_end": -66000000,
+      "kind": "event"
+    }
+  ],
+  "pleistocene-megafauna": [
+    {
+      "id": "woolly-mammoth-sp",
+      "title": "Woolly mammoth",
+      "time_start": -400000,
+      "time_end": -4000,
+      "kind": "event"
+    },
+    {
+      "id": "saber-tooth-sp",
+      "title": "Smilodon",
+      "time_start": -2500000,
+      "time_end": -10000,
+      "kind": "event"
+    },
+    {
+      "id": "giant-sloth",
+      "title": "Megatherium ground sloth",
+      "time_start": -3500000,
+      "time_end": -8000,
+      "kind": "event"
+    },
+    {
+      "id": "woolly-rhino-sp",
+      "title": "Woolly rhinoceros",
+      "time_start": -350000,
+      "time_end": -8000,
+      "kind": "event"
     }
   ]
 }

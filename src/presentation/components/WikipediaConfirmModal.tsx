@@ -1,57 +1,172 @@
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { fetchWikipediaOverview, type WikipediaOverview } from '../../data/fetchWikipediaOverview'
+import { formatTimeRange } from '../../state/formatYear'
+import { useLocale } from '../../state/hooks/useLocale'
+
 export interface WikipediaConfirmModalProps {
   open: boolean
   title: string
-  loading?: boolean
-  onConfirm: () => void
+  qid: string | null
+  timeStart?: number
+  timeEnd?: number
+  onConfirm: (url: string) => void
   onCancel: () => void
+}
+
+const WIKI_LANG: Record<string, string> = {
+  en: 'en',
+  de: 'de',
+  sv: 'sv',
+  fr: 'fr',
+  es: 'es',
 }
 
 export function WikipediaConfirmModal({
   open,
   title,
-  loading = false,
+  qid,
+  timeStart,
+  timeEnd,
   onConfirm,
   onCancel,
 }: WikipediaConfirmModalProps) {
+  const { locale } = useLocale()
+  const [overview, setOverview] = useState<WikipediaOverview | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!open) {
+      setOverview(null)
+      setError(null)
+      return
+    }
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    const wikiLang = WIKI_LANG[locale] ?? 'en'
+    void fetchWikipediaOverview(qid, title, wikiLang)
+      .then((result) => {
+        if (!cancelled) setOverview(result)
+      })
+      .catch(() => {
+        if (!cancelled) setError('Could not load Wikipedia overview.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [open, qid, title, locale])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onCancel])
+
   if (!open) return null
 
-  return (
+  const displayTitle = overview?.title ?? title
+  const hasTimes =
+    typeof timeStart === 'number' &&
+    typeof timeEnd === 'number' &&
+    Number.isFinite(timeStart) &&
+    Number.isFinite(timeEnd)
+
+  return createPortal(
     <div className="timeline-modal-root" role="presentation" onClick={onCancel}>
       <div
-        className="timeline-glass-panel timeline-confirm-panel"
-        role="alertdialog"
-        aria-labelledby="wikipedia-confirm-title"
-        aria-describedby="wikipedia-confirm-desc"
+        className="timeline-glass-panel timeline-wikipedia-overview-panel"
+        role="dialog"
+        aria-labelledby="wikipedia-overview-title"
+        aria-describedby="wikipedia-overview-desc"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="timeline-glass-panel-header">
-          <h2 id="wikipedia-confirm-title" className="timeline-nav-title">
-            Wikipedia
+          <p className="timeline-wikipedia-overview-kicker">Wikipedia overview</p>
+          <h2 id="wikipedia-overview-title" className="timeline-nav-title">
+            {displayTitle}
           </h2>
         </div>
-        <p id="wikipedia-confirm-desc" className="timeline-confirm-body">
-          Do you want to know more about <strong>{title}</strong> on Wikipedia?
-        </p>
+
+        <div className="timeline-wikipedia-overview-scroll">
+          {hasTimes ? (
+            <p className="timeline-wikipedia-overview-span">
+              Timeline span: {formatTimeRange(timeStart!, timeEnd!)}
+            </p>
+          ) : null}
+
+          {loading ? (
+            <p className="timeline-wikipedia-overview-loading" id="wikipedia-overview-desc">
+              Loading overview…
+            </p>
+          ) : error ? (
+            <p className="timeline-wikipedia-overview-error" id="wikipedia-overview-desc">
+              {error}
+            </p>
+          ) : (
+            <>
+              {overview?.imageUrl ? (
+                <div className="timeline-wikipedia-overview-media">
+                  <img src={overview.imageUrl} alt="" />
+                </div>
+              ) : null}
+
+              {overview?.description ? (
+                <p className="timeline-wikipedia-overview-lead" id="wikipedia-overview-desc">
+                  {overview.description}
+                </p>
+              ) : null}
+
+              {overview?.facts.length ? (
+                <dl className="timeline-wikipedia-overview-facts">
+                  {overview.facts.map((fact) => (
+                    <div key={`${fact.label}-${fact.value}`} className="timeline-wikipedia-overview-fact">
+                      <dt>{fact.label}</dt>
+                      <dd>{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+
+              {overview?.extract ? (
+                <p className="timeline-wikipedia-overview-extract">{overview.extract}</p>
+              ) : !overview?.description && !overview?.facts.length ? (
+                <p className="timeline-wikipedia-overview-empty" id="wikipedia-overview-desc">
+                  No summary available yet. Open Wikipedia for the full article.
+                </p>
+              ) : null}
+            </>
+          )}
+        </div>
+
         <div className="timeline-confirm-actions">
-          <button
-            type="button"
-            className="timeline-nav-btn timeline-confirm-btn"
-            onClick={onCancel}
-            disabled={loading}
-          >
-            Cancel
+          <button type="button" className="timeline-nav-btn timeline-confirm-btn" onClick={onCancel}>
+            Close
           </button>
           <button
             type="button"
             className="timeline-nav-btn timeline-confirm-btn timeline-confirm-btn--primary"
-            onClick={onConfirm}
+            onClick={() => {
+              const url =
+                overview?.wikipediaUrl ??
+                `https://${WIKI_LANG[locale] ?? 'en'}.wikipedia.org/w/index.php?search=${encodeURIComponent(title)}`
+              onConfirm(url)
+            }}
             disabled={loading}
           >
-            {loading ? 'Opening…' : 'Open Wikipedia'}
+            Open Wikipedia
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

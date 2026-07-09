@@ -11,6 +11,8 @@ import { TierRowColorSection } from './TierRowColorSection'
 
 export interface TierFilterMenuProps {
   tier: LodTier
+  rowLabel: string
+  rowDescription: string
   filters: TierFilterState
   tierAccentHues: TierAccentHueOverrides
   anchorRect: DOMRect
@@ -23,6 +25,8 @@ export interface TierFilterMenuProps {
 
 export function TierFilterMenu({
   tier,
+  rowLabel,
+  rowDescription,
   filters,
   tierAccentHues,
   anchorRect,
@@ -88,6 +92,8 @@ export function TierFilterMenu({
     >
       <TierRowColorSection
         tier={tier}
+        rowLabel={rowLabel}
+        rowDescription={rowDescription}
         overrides={tierAccentHues}
         onHueChange={onTierAccentHueChange}
         onReset={onResetTierAccentHue}

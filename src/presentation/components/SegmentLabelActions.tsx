@@ -6,6 +6,7 @@ function stop(e: MouseEvent | PointerEvent) {
 
 export interface SegmentLabelActionsProps {
   onZoom?: () => void
+  onShowInfo?: () => void
   onExpandDetails?: () => void
   onExpandRelations?: () => void
   detailsActive?: boolean
@@ -15,13 +16,14 @@ export interface SegmentLabelActionsProps {
 
 export function SegmentLabelActions({
   onZoom,
+  onShowInfo,
   onExpandDetails,
   onExpandRelations,
   detailsActive = false,
   detailsLoading = false,
   relationsActive = false,
 }: SegmentLabelActionsProps) {
-  if (!onZoom && !onExpandDetails && !onExpandRelations) return null
+  if (!onZoom && !onShowInfo && !onExpandDetails && !onExpandRelations) return null
 
   return (
     <div className="segment-label-actions" role="group" aria-label="Segment actions">
@@ -38,6 +40,21 @@ export function SegmentLabelActions({
           }}
         >
           <IconZoom />
+        </button>
+      ) : null}
+      {onShowInfo ? (
+        <button
+          type="button"
+          className="segment-label-action-btn"
+          aria-label="Show overview"
+          title="Show overview"
+          onPointerDown={stop}
+          onClick={(e) => {
+            stop(e)
+            onShowInfo()
+          }}
+        >
+          <IconInfo />
         </button>
       ) : null}
       {onExpandDetails ? (
@@ -79,6 +96,15 @@ function IconZoom() {
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
       <circle cx="11" cy="11" r="7" />
       <path d="M20 20 16.5 16.5" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconInfo() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" strokeLinecap="round" />
     </svg>
   )
 }

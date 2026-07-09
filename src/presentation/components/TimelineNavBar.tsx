@@ -1,4 +1,5 @@
 import type { PersonalSegment } from '../../data/types/personalSegment'
+import { useLocale } from '../../state/hooks/useLocale'
 import { PersonalSegmentControls } from './PersonalSegmentControls'
 import { NavIconButton } from './NavIconButton'
 
@@ -31,9 +32,10 @@ export function TimelineNavBar({
   onZoomIn,
   onZoomOut,
 }: TimelineNavBarProps) {
+  const { t } = useLocale()
   return (
-    <nav className="timeline-nav" aria-label="Timeline navigation">
-      {hideTitle ? null : <p className="timeline-nav-title">Navigate time</p>}
+    <nav className="timeline-nav" aria-label={t.nav.navigateTime}>
+      {hideTitle ? null : <p className="timeline-nav-title">{t.nav.navigateTime}</p>}
       {rangesPanelOpen && onApplyPersonalSegment && onClearPersonalSegment ? (
         <PersonalSegmentControls
           personalSegment={personalSegment}
@@ -48,31 +50,31 @@ export function TimelineNavBar({
           type="button"
           className="timeline-nav-btn timeline-nav-btn--deep"
           onClick={onZoomOutFull}
-          title="Zoom out to billions scale (full deep time)"
+          title={t.nav.deepTimeTitle}
         >
-          Deep time
+          {t.nav.deepTime}
         </button>
         <button
           type="button"
           className="timeline-nav-btn timeline-nav-btn--center"
           onClick={onJumpToYear0}
-          title="Center the view on year 0 (CE/BCE origin)"
+          title={t.nav.year0Title}
         >
-          Year 0
+          {t.nav.year0}
         </button>
         <div className="timeline-nav-actions-end">
           <button
             type="button"
             className="timeline-nav-btn timeline-nav-btn--primary"
             onClick={onJumpToNow}
-            title="Center the view on the present (2026)"
+            title={t.nav.nowTitle}
           >
-            Now
+            {t.nav.now}
           </button>
-          <NavIconButton label="Zoom out one scale" onClick={onZoomOut}>
+          <NavIconButton label={t.nav.zoomOut} onClick={onZoomOut}>
             −
           </NavIconButton>
-          <NavIconButton label="Zoom in one scale" onClick={onZoomIn}>
+          <NavIconButton label={t.nav.zoomIn} onClick={onZoomIn}>
             +
           </NavIconButton>
         </div>

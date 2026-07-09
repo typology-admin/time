@@ -37,6 +37,7 @@ export interface SegmentAnnotationsProps {
   onExpandSegment?: (nodeId: string) => void
   onExpandCollection?: (nodeId: string) => void
   onZoomToSegment?: (nodeId: string) => void
+  onRequestWikipediaOverview?: (nodeId: string) => void
   collectionSourceId?: string | null
   themeAnchorIds?: readonly string[]
   subSegmentRevealKey?: number
@@ -56,6 +57,18 @@ function formatSpan(start: number, end: number): string {
 function shortTitle(title: string, maxLen = 28): string {
   if (title.length <= maxLen) return title
   return `${title.slice(0, maxLen - 1)}…`
+}
+
+function relatedTooltipPosition(
+  kind: 'pill' | 'external',
+  item: PillLabelItem | ExternalLabelItem,
+): { left: number; top: number } {
+  if (kind === 'pill') {
+    const pill = item as PillLabelItem
+    return { left: pill.left, top: pill.top + pill.height + 6 }
+  }
+  const ext = item as ExternalLabelItem
+  return { left: ext.left, top: ext.top + ext.stackDy + 30 }
 }
 
 interface LabelItemBase {
@@ -95,6 +108,8 @@ function SegmentLabelButton({
   onExpandSegment,
   onExpandCollection,
   onZoomSegment,
+  onShowInfo,
+  onTitleHoverChange,
   emphasized = false,
   detailsActive = false,
   detailsLoading = false,
@@ -110,6 +125,8 @@ function SegmentLabelButton({
   onExpandSegment?: () => void
   onExpandCollection?: () => void
   onZoomSegment?: () => void
+  onShowInfo?: () => void
+  onTitleHoverChange?: (hovered: boolean) => void
   emphasized?: boolean
   detailsActive?: boolean
   detailsLoading?: boolean
@@ -155,6 +172,9 @@ function SegmentLabelButton({
 
   const showActions = item.showActions && !isSubFocus
 
+  const handleTitlePointerEnter = () => onTitleHoverChange?.(true)
+  const handleTitlePointerLeave = () => onTitleHoverChange?.(false)
+
   if (kind === 'pill') {
     const pill = item as PillLabelItem
     return (
@@ -166,6 +186,8 @@ function SegmentLabelButton({
           height: pill.height,
           maxWidth: pill.maxWidth,
         }}
+        onPointerEnter={handleTitlePointerEnter}
+        onPointerLeave={handleTitlePointerLeave}
       >
         <div className="segment-label-hover-group">
           <button
@@ -184,6 +206,7 @@ function SegmentLabelButton({
           {showActions ? (
             <SegmentLabelActions
               onZoom={onZoomSegment}
+              onShowInfo={onShowInfo}
               onExpandDetails={onExpandSegment}
               onExpandRelations={onExpandCollection}
               detailsActive={detailsActive}
@@ -205,6 +228,8 @@ function SegmentLabelButton({
         top: ext.top + ext.stackDy,
         left: ext.left,
       }}
+      onPointerEnter={handleTitlePointerEnter}
+      onPointerLeave={handleTitlePointerLeave}
     >
       <div
         className="segment-label-hover-group segment-label-hover-group--external"
@@ -225,6 +250,7 @@ function SegmentLabelButton({
         {showActions ? (
           <SegmentLabelActions
             onZoom={onZoomSegment}
+            onShowInfo={onShowInfo}
             onExpandDetails={onExpandSegment}
             onExpandRelations={onExpandCollection}
             detailsActive={detailsActive}
@@ -246,10 +272,11 @@ function DetailClusterCard({
   onDismiss,
   onSelectDetail,
   onRequestDetailWikipedia,
+  mode = 'anchored',
 }: {
   cluster: DetailClusterAnnotation
-  clipLeft: number
-  clipTop: number
+  clipLeft?: number
+  clipTop?: number
   parentQid: string | null
   selectedNodeId?: string | null
   onDismiss?: () => void
@@ -259,11 +286,75 @@ function DetailClusterCard({
     wikidataId: string | null,
     fallbackQid?: string | null,
   ) => void
+  mode?: 'anchored' | 'tooltip'
 }) {
+  const handleItemDoubleClick = (item: DetailClusterItem) => {
+    onRequestDetailWikipedia?.(item.title, item.wikidataId, parentQid)
+  }
+
+  const card = (
+    <div
+      className={`segment-detail-cluster segment-detail-cluster--compact${mode === 'tooltip' ? ' segment-detail-cluster--tooltip' : ''}`}
+      style={{
+        marginTop: mode === 'tooltip' ? 0 : undefined,
+        maxWidth: cluster.maxWidth,
+        minHeight: cluster.maxHeight,
+      }}
+    >
+      <div className="segment-detail-cluster-row">
+        <span className="segment-detail-cluster-time">{cluster.timeLabel}</span>
+        <div className="segment-detail-cluster-items" role="list">
+          {cluster.items.map((item, index) => (
+            <span key={item.id} className="segment-detail-cluster-item-wrap" role="listitem">
+              {index > 0 ? <span className="segment-detail-cluster-sep" aria-hidden>·</span> : null}
+              <button
+                type="button"
+                className={`segment-detail-cluster-item${selectedNodeId === item.nodeId ? ' is-selected' : ''}`}
+                title={`${item.title} — double-click for Wikipedia`}
+                onPointerDown={stopPlotGesture}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSelectDetail?.(item.nodeId)
+                }}
+                onDoubleClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  handleItemDoubleClick(item)
+                }}
+              >
+                {item.short}
+              </button>
+            </span>
+          ))}
+          {cluster.overflow > 0 ? (
+            <span className="segment-detail-cluster-more">+{cluster.overflow}</span>
+          ) : null}
+        </div>
+        {onDismiss ? (
+          <button
+            type="button"
+            className="segment-annotation-dismiss segment-annotation-dismiss--compact"
+            aria-label="Hide annotation"
+            title="Hide annotation"
+            onPointerDown={stopPlotGesture}
+            onClick={(e) => {
+              e.stopPropagation()
+              onDismiss()
+            }}
+          >
+            −
+          </button>
+        ) : null}
+      </div>
+    </div>
+  )
+
+  if (mode === 'tooltip') return card
+
   const wrapTop = Math.min(cluster.top, cluster.anchorY) - 2
   const wrapHeight = cluster.top + cluster.maxHeight - wrapTop + 4
-  const relLeft = cluster.left - clipLeft
-  const relTop = wrapTop - clipTop
+  const relLeft = cluster.left - (clipLeft ?? 0)
+  const relTop = wrapTop - (clipTop ?? 0)
   const cardOffsetY = cluster.top - wrapTop
   const anchorX = cluster.anchorX - cluster.left
   const anchorY = cluster.anchorY - wrapTop
@@ -272,10 +363,6 @@ function DetailClusterCard({
     cluster.placement === 'below' ? cardOffsetY : cardOffsetY + cluster.maxHeight
   const midY = anchorY + (attachY - anchorY) * 0.5
   const connectorPath = `M ${anchorX} ${anchorY} C ${anchorX} ${midY}, ${attachX} ${midY}, ${attachX} ${attachY}`
-
-  const handleItemDoubleClick = (item: DetailClusterItem) => {
-    onRequestDetailWikipedia?.(item.title, item.wikidataId, parentQid)
-  }
 
   return (
     <div
@@ -304,58 +391,13 @@ function DetailClusterCard({
         <path d={connectorPath} fill="none" strokeWidth="1.25" />
       </svg>
       <div
-        className="segment-detail-cluster segment-detail-cluster--compact"
         style={{
           marginTop: cardOffsetY,
           maxWidth: cluster.maxWidth,
           minHeight: cluster.maxHeight,
         }}
       >
-        <div className="segment-detail-cluster-row">
-          <span className="segment-detail-cluster-time">{cluster.timeLabel}</span>
-          <div className="segment-detail-cluster-items" role="list">
-            {cluster.items.map((item, index) => (
-              <span key={item.id} className="segment-detail-cluster-item-wrap" role="listitem">
-                {index > 0 ? <span className="segment-detail-cluster-sep" aria-hidden>·</span> : null}
-                <button
-                  type="button"
-                  className={`segment-detail-cluster-item${selectedNodeId === item.nodeId ? ' is-selected' : ''}`}
-                  title={`${item.title} — double-click for Wikipedia`}
-                  onPointerDown={stopPlotGesture}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onSelectDetail?.(item.nodeId)
-                  }}
-                  onDoubleClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    handleItemDoubleClick(item)
-                  }}
-                >
-                  {item.short}
-                </button>
-              </span>
-            ))}
-            {cluster.overflow > 0 ? (
-              <span className="segment-detail-cluster-more">+{cluster.overflow}</span>
-            ) : null}
-          </div>
-          {onDismiss ? (
-            <button
-              type="button"
-              className="segment-annotation-dismiss segment-annotation-dismiss--compact"
-              aria-label="Hide annotation"
-              title="Hide annotation"
-              onPointerDown={stopPlotGesture}
-              onClick={(e) => {
-                e.stopPropagation()
-                onDismiss()
-              }}
-            >
-              −
-            </button>
-          ) : null}
-        </div>
+        {card}
       </div>
     </div>
   )
@@ -374,6 +416,7 @@ export function SegmentAnnotations({
   onExpandSegment,
   onExpandCollection,
   onZoomToSegment,
+  onRequestWikipediaOverview,
   collectionSourceId = null,
   themeAnchorIds = [],
   subSegmentRevealKey = 0,
@@ -386,6 +429,8 @@ export function SegmentAnnotations({
   const [dismissedSubAnnotationIds, setDismissedSubAnnotationIds] = useState<Set<string>>(
     () => new Set(),
   )
+  const [parentTitleHover, setParentTitleHover] = useState(false)
+  const [relatedTooltipHover, setRelatedTooltipHover] = useState(false)
 
   const resetDeps = `${viewport.timeMin}:${viewport.timeMax}:${plotWidth}`
   const [prevResetDeps, setPrevResetDeps] = useState(resetDeps)
@@ -401,6 +446,8 @@ export function SegmentAnnotations({
       setExpandedLabelKey(null)
       setDismissedClusterKeys(new Set())
       setDismissedSubAnnotationIds(new Set())
+      setParentTitleHover(false)
+      setRelatedTooltipHover(false)
     }
   }
 
@@ -671,6 +718,17 @@ export function SegmentAnnotations({
       ? undatedDetailCluster
       : null
 
+  const expandedParentLabel = useMemo(() => {
+    if (!expandedNodeId) return null
+    const pill = pillLabels.find((p) => p.key === expandedNodeId)
+    if (pill) return { kind: 'pill' as const, item: pill }
+    const ext = externalLabels.find((e) => e.key === expandedNodeId)
+    if (ext) return { kind: 'external' as const, item: ext }
+    return null
+  }, [expandedNodeId, pillLabels, externalLabels])
+
+  const showRelatedTooltip = parentTitleHover || relatedTooltipHover
+
   const dismissSubAnnotation = (nodeId: string) => {
     setDismissedSubAnnotationIds((prev) => new Set(prev).add(nodeId))
   }
@@ -711,22 +769,6 @@ export function SegmentAnnotations({
               onRequestDetailWikipedia={onRequestDetailWikipedia}
             />
           ))}
-          {visibleUndatedCluster ? (
-            <DetailClusterCard
-              key={visibleUndatedCluster.key}
-              cluster={visibleUndatedCluster}
-              clipLeft={expandedClip.clipLeft}
-              clipTop={expandedClip.clipTop}
-              parentQid={expandedParentQid}
-              selectedNodeId={selectedNodeId}
-              onDismiss={() =>
-                setDismissedClusterKeys((prev) =>
-                  new Set(prev).add(visibleUndatedCluster.key),
-                )
-              }
-              onRequestDetailWikipedia={onRequestDetailWikipedia}
-            />
-          ) : null}
         </div>
       ) : null}
       {subFocusLabels.map(({ kind, item }) => {
@@ -789,10 +831,18 @@ export function SegmentAnnotations({
           onZoomSegment={
             onZoomToSegment ? () => onZoomToSegment(item.key) : undefined
           }
+          onShowInfo={
+            onRequestWikipediaOverview
+              ? () => onRequestWikipediaOverview(item.key)
+              : undefined
+          }
           detailsActive={expandedNodeId === item.key}
           detailsLoading={loadingDetailsParentId === item.key}
           relationsActive={collectionSourceId === item.key}
           emphasized={highlightState.emphasizedNodeIds.has(item.key)}
+          onTitleHoverChange={
+            item.key === expandedNodeId ? setParentTitleHover : undefined
+          }
         />
       ))}
       {externalLabels.map((item) => (
@@ -815,12 +865,41 @@ export function SegmentAnnotations({
           onZoomSegment={
             onZoomToSegment ? () => onZoomToSegment(item.key) : undefined
           }
+          onShowInfo={
+            onRequestWikipediaOverview
+              ? () => onRequestWikipediaOverview(item.key)
+              : undefined
+          }
           detailsActive={expandedNodeId === item.key}
           detailsLoading={loadingDetailsParentId === item.key}
           relationsActive={collectionSourceId === item.key}
           emphasized={highlightState.emphasizedNodeIds.has(item.key)}
+          onTitleHoverChange={
+            item.key === expandedNodeId ? setParentTitleHover : undefined
+          }
         />
       ))}
+      {visibleUndatedCluster && expandedParentLabel ? (
+        <div
+          className={`segment-related-tooltip${showRelatedTooltip ? ' is-visible' : ''}`}
+          style={{
+            ...relatedTooltipPosition(expandedParentLabel.kind, expandedParentLabel.item),
+            maxWidth: visibleUndatedCluster.maxWidth,
+          }}
+          onPointerEnter={() => setRelatedTooltipHover(true)}
+          onPointerLeave={() => setRelatedTooltipHover(false)}
+          onPointerDown={stopPlotGesture}
+        >
+          <DetailClusterCard
+            cluster={visibleUndatedCluster}
+            parentQid={expandedParentQid}
+            selectedNodeId={selectedNodeId}
+            onSelectDetail={selectSubSegment}
+            onRequestDetailWikipedia={onRequestDetailWikipedia}
+            mode="tooltip"
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

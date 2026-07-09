@@ -51,7 +51,9 @@ function overlapLabel(primary: TimelineNode, companion: TimelineNode | null): st
 }
 
 function buildHeadline(primary: TimelineNode, companion: TimelineNode | null): string {
-  if (!companion) return `Did you know that ${primary.title} lasted from ${formatYearPlain(primary.time_start)} to ${formatYearPlain(primary.time_end)}?`
+  if (!companion) {
+    return `${primary.title} lasted from ${formatYearPlain(primary.time_start)} to ${formatYearPlain(primary.time_end)}?`
+  }
   const primaryIsPerson = primary.entity_type === 'person'
   const companionStartsInside =
     companion.time_start >= primary.time_start && companion.time_start <= primary.time_end
@@ -61,15 +63,15 @@ function buildHeadline(primary: TimelineNode, companion: TimelineNode | null): s
     primary.time_start >= companion.time_start && primary.time_start <= companion.time_end
 
   if (primaryIsPerson && companionStartsInside) {
-    return `Did you know that ${primary.title} lived when ${companion.title} began?`
+    return `${companion.title} began during ${primary.title}'s lifetime?`
   }
   if (primaryIsPerson && companionEndsInside) {
-    return `Did you know that ${primary.title} lived when ${companion.title} ended?`
+    return `${companion.title} ended during ${primary.title}'s lifetime?`
   }
   if (primaryStartsInside) {
-    return `Did you know that ${primary.title} began during ${companion.title}?`
+    return `${companion.title} was already underway when ${primary.title} began?`
   }
-  return `Did you know that ${primary.title} overlapped with ${companion.title}?`
+  return `${companion.title} overlapped with ${primary.title}?`
 }
 
 function buildSubhead(primary: TimelineNode, companion: TimelineNode | null): string {

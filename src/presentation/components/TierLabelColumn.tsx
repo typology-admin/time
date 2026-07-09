@@ -3,7 +3,8 @@ import { registerDoubleTap } from '../../state/doubleTap'
 import { useCoarsePointer } from '../../state/hooks/useCoarsePointer'
 import type { LodBand } from '../../data/types/lodBand'
 import type { LodTier } from '../../data/types/timeline'
-import { lodTierLabel } from '../../state/lod/tiers'
+import { lodBandForTier } from '../../data/queries/fetchLodBands'
+import { lodTierLabel, lodTierDescription } from '../../state/lod/tiers'
 import { tierRowAccentCss } from '../../state/lod/tierColors'
 import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
 import type { TierExpansionMode } from '../../state/tierExpansion'
@@ -177,6 +178,11 @@ export function TierLabelColumn({
         {filterMenu ? (
           <TierFilterMenu
             tier={filterMenu.tier}
+            rowLabel={lodTierLabel(filterMenu.tier, tierLabelMap)}
+            rowDescription={lodTierDescription(
+              filterMenu.tier,
+              lodBandForTier(lodBands, filterMenu.tier)?.description,
+            )}
             filters={filters}
             tierAccentHues={tierAccentHues}
             anchorRect={filterMenu.anchorRect}

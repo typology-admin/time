@@ -32,7 +32,7 @@ export function SegmentThumbnails({
     () => layout.rows.find((r) => r.node.id === expandedNodeId && !r.isDetail) ?? null,
     [layout.rows, expandedNodeId],
   )
-  const imageUrl = useSegmentThumbnail(parentNode?.wikidata_id ?? null)
+  const imageUrl = useSegmentThumbnail(parentNode?.wikidata_id ?? null, parentNode?.title)
 
   const placement = useMemo(() => {
     if (!parentRow || plotWidth <= 0) return null

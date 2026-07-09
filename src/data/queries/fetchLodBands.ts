@@ -52,3 +52,7 @@ export function lodBandLabelMap(bands: LodBand[]): Record<string, string> {
   }
   return out
 }
+
+export function lodBandForTier(bands: LodBand[], tier: LodTier): LodBand | undefined {
+  return bands.find((band) => band.id === tier)
+}

@@ -1,4 +1,7 @@
 const WIKIDATA_API = 'https://www.wikidata.org/w/api.php'
+const COMMONS_API = 'https://commons.wikimedia.org/w/api.php'
+
+const commonsThumbCache = new Map<string, string>()
 
 function normalizeQid(wikidataId: string): string | null {
   const match = wikidataId.match(/^(Q\d+)/i)
@@ -82,19 +85,95 @@ export function commonsImageUrl(filename: string, width = 96): string {
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=${width}`
 }
 
+function commonsFilenameFromFilePathUrl(url: string): string | null {
+  const match = url.match(/Special:FilePath\/([^?#]+)/i)
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+/** Direct upload.wikimedia.org thumb URL — required for canvas export (CORS-safe). */
+export async function fetchCommonsThumbUrl(filename: string, width = 96): Promise<string | null> {
+  const title = filename.startsWith('File:') ? filename : `File:${filename}`
+  const cacheKey = `${title}::${width}`
+  const cached = commonsThumbCache.get(cacheKey)
+  if (cached) return cached
+
+  const url = new URL(COMMONS_API)
+  url.searchParams.set('action', 'query')
+  url.searchParams.set('titles', title)
+  url.searchParams.set('prop', 'imageinfo')
+  url.searchParams.set('iiprop', 'url')
+  url.searchParams.set('iiurlwidth', String(width))
+  url.searchParams.set('format', 'json')
+  url.searchParams.set('origin', '*')
+
+  const res = await fetch(url.toString(), { headers: { Accept: 'application/json' } })
+  if (!res.ok) return null
+  const json = (await res.json()) as {
+    query?: { pages?: Record<string, { imageinfo?: Array<{ thumburl?: string; url?: string }> }> }
+  }
+  for (const page of Object.values(json.query?.pages ?? {})) {
+    const info = page.imageinfo?.[0]
+    const thumb = info?.thumburl ?? info?.url ?? null
+    if (thumb) {
+      commonsThumbCache.set(cacheKey, thumb)
+      return thumb
+    }
+  }
+  return null
+}
+
+export async function resolveCanvasImageUrl(src: string, width = 720): Promise<string> {
+  if (/commons\.wikimedia\.org\/wiki\/Special:FilePath\//i.test(src)) {
+    const filename = commonsFilenameFromFilePathUrl(src)
+    if (filename) {
+      const thumb = await fetchCommonsThumbUrl(filename, width)
+      if (thumb) return thumb
+    }
+  }
+  return src
+}
+
+export async function loadImageForCanvas(src: string, width = 720): Promise<HTMLImageElement | null> {
+  try {
+    const resolved = await resolveCanvasImageUrl(src, width)
+    const res = await fetch(resolved)
+    if (!res.ok) return null
+    const blob = await res.blob()
+    const objectUrl = URL.createObjectURL(blob)
+    try {
+      return await new Promise<HTMLImageElement>((resolve, reject) => {
+        const img = new Image()
+        img.onload = () => resolve(img)
+        img.onerror = () => reject(new Error('Image decode failed'))
+        img.src = objectUrl
+      })
+    } finally {
+      URL.revokeObjectURL(objectUrl)
+    }
+  } catch {
+    return null
+  }
+}
+
 export async function fetchWikidataImageUrl(
   wikidataId: string,
   width = 96,
+  options?: { expectedTitle?: string },
 ): Promise<string | null> {
   const qid = normalizeQid(wikidataId)
   if (!qid) return null
 
-  const entity = await getEntity(qid, 'claims')
+  const entity = await getEntity(qid, 'claims|labels')
+  const expected = options?.expectedTitle?.trim()
+  if (expected) {
+    const label = entity?.labels?.en?.value
+    if (!label || !wikidataLabelMatchesTitle(expected, label)) return null
+  }
   const claim = entity?.claims?.P18?.[0]?.mainsnak
   if (claim?.datavalue?.type !== 'string') return null
   const filename = claim.datavalue.value
   if (!filename) return null
-  return commonsImageUrl(filename, width)
+  return fetchCommonsThumbUrl(filename, width)
 }
 
 export async function fetchWikipediaArticleUrl(

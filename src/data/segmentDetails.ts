@@ -78,6 +78,8 @@ function promotionSpanForEvent(
   if (!event.relatedQid) return null
   // Works belong as dated sub-segments under the expanded parent, not cross-tier promotions.
   if (event.kind === 'work') return null
+  // Places without their own span stay as chips on the parent bar.
+  if (event.kind === 'location' && detailDateSource(event, parent) === 'parent-fallback') return null
   const title = event.relatedTitle ?? event.title
 
   if (
@@ -638,8 +640,15 @@ export function segmentParentId(node: TimelineNode): string {
 
 function relatedTierForEvent(parent: TimelineNode, event: SegmentDetailEvent): TimelineNode['lod_tier'] {
   if (event.relatedEntityType === 'person') return 'tier_5_human'
-  if (event.kind === 'work') return parent.lod_tier === 'tier_5_human' ? 'tier_4_cultural' : parent.lod_tier
-  if (event.kind === 'location') return parent.lod_tier
+  if (event.kind === 'work') {
+    return parent.lod_tier === 'tier_5_human' ? 'tier_4_cultural' : parent.lod_tier
+  }
+  if (event.kind === 'location') return 'tier_3_era'
+  if (event.kind === 'family') return 'tier_5_human'
+  if (event.relatedEntityType === 'entity' && parent.lod_tier === 'tier_5_human') {
+    return 'tier_4_cultural'
+  }
+  if (parent.lod_tier === 'tier_5_human') return 'tier_4_cultural'
   return parent.lod_tier
 }
 

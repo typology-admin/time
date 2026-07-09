@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { fetchWikidataImageUrl } from '../../data/fetchWikidataMedia'
-import { fetchWikipediaArticleUrl } from '../../data/fetchWikidataMedia'
+import { fetchWikidataImageUrl, loadImageForCanvas } from '../../data/fetchWikidataMedia'
 import { mergeCollectionNodes, resolveCollectionGroupMode, tiersNeededForCollection } from '../../data/collectionExpansion'
 import { lodTiersForTheme, timeRangeForTheme } from '../../data/segmentThemes'
 import { segmentParentId } from '../../data/segmentDetails'
@@ -19,6 +18,8 @@ import { usePersonalSegment } from '../../state/hooks/usePersonalSegment'
 import { useSegmentAnnotationsVisible } from '../../state/hooks/useSegmentAnnotationsVisible'
 import { timeframeVisibleInViewport } from '../../state/personalSegment'
 import { useTheme } from '../../state/hooks/useTheme'
+import { useLocale } from '../../state/hooks/useLocale'
+import { formatTimeRange } from '../../state/formatYear'
 import { buildAppShareUrl, parseAppHash, serializeAppHash } from '../../state/viewportHash'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
@@ -31,6 +32,7 @@ import { TimelineNavDock } from './TimelineNavDock'
 import { TimelineMinimap } from './TimelineMinimap'
 import { SocialStoryModal } from './SocialStoryModal'
 import { ThemeToggle } from './ThemeToggle'
+import { LanguageSelect } from './LanguageSelect'
 import { VersionBadge } from './VersionBadge'
 import { WikipediaConfirmModal } from './WikipediaConfirmModal'
 import {
@@ -42,6 +44,8 @@ import {
 interface WikipediaConfirmState {
   title: string
   qid: string | null
+  timeStart?: number
+  timeEnd?: number
 }
 
 interface SocialStoryHashState {
@@ -52,6 +56,7 @@ interface SocialStoryHashState {
 
 export function TimelineShell() {
   const { theme, toggleTheme } = useTheme()
+  const { locale, setLocale, t } = useLocale()
   const {
     zoom,
     setZoomLevel,
@@ -134,7 +139,6 @@ export function TimelineShell() {
   const { annotationsVisible, toggleAnnotationsVisible } = useSegmentAnnotationsVisible()
   const [aboutOpen, setAboutOpen] = useState(false)
   const [wikipediaConfirm, setWikipediaConfirm] = useState<WikipediaConfirmState | null>(null)
-  const [wikipediaOpening, setWikipediaOpening] = useState(false)
   const [socialStoryOpen, setSocialStoryOpen] = useState(false)
   const [socialStoryCompanionId, setSocialStoryCompanionId] = useState<string | null>(null)
   const [socialStoryHeadline, setSocialStoryHeadline] = useState('')
@@ -269,8 +273,18 @@ export function TimelineShell() {
       return
     }
     setSocialStoryCompanionId(socialStoryBaseIdea.companion?.id ?? null)
-    setSocialStoryHeadline(socialStoryBaseIdea.headline)
   }, [socialStoryBaseIdea])
+
+  useEffect(() => {
+    if (!socialStoryBaseIdea) return
+    const primary = socialStoryBaseIdea.primary
+    const companion =
+      socialStoryCompanionId === null
+        ? null
+        : socialStoryCompanionOptions.find((node) => node.id === socialStoryCompanionId) ?? null
+    const idea = buildSocialStoryIdeaForPair(primary, companion)
+    if (idea) setSocialStoryHeadline(idea.headline)
+  }, [socialStoryBaseIdea, socialStoryCompanionId, socialStoryCompanionOptions])
 
   useEffect(() => {
     if (!socialStoryHash) return
@@ -348,16 +362,38 @@ export function TimelineShell() {
     [rawWithCollection, ensureCollection, zoom.viewport, revealBands, resolveParent],
   )
 
+  const openWikipediaOverview = useCallback(
+    (node: TimelineNode) => {
+      const parentNode = node.metadata?.isDetail === true ? resolveParent(node, nodes) : node
+      const qid = parentNode.wikidata_id
+      if (!qid || !/^Q\d/i.test(qid)) {
+        setWikipediaConfirm({ title: parentNode.title, qid: null })
+        return
+      }
+      setWikipediaConfirm({
+        title: parentNode.title,
+        qid,
+        timeStart: parentNode.time_start,
+        timeEnd: parentNode.time_end,
+      })
+    },
+    [nodes, resolveParent],
+  )
+
   const handleRequestWikipediaConfirm = useCallback(
     (node: TimelineNode) => {
       const parentKey = segmentParentId(node)
-      const parentNode = resolveParent(node, nodes)
       if (expandedNodeId !== parentKey) return
-      const qid = parentNode.wikidata_id
-      if (!qid || !/^Q\d/i.test(qid)) return
-      setWikipediaConfirm({ title: parentNode.title, qid })
+      openWikipediaOverview(node)
     },
-    [nodes, expandedNodeId, resolveParent],
+    [expandedNodeId, openWikipediaOverview],
+  )
+
+  const handleRequestWikipediaOverview = useCallback(
+    (node: TimelineNode) => {
+      openWikipediaOverview(node)
+    },
+    [openWikipediaOverview],
   )
 
   const handleRequestDetailWikipedia = useCallback(
@@ -374,8 +410,13 @@ export function TimelineShell() {
   )
 
   const cancelWikipediaConfirm = useCallback(() => {
-    if (!wikipediaOpening) setWikipediaConfirm(null)
-  }, [wikipediaOpening])
+    setWikipediaConfirm(null)
+  }, [])
+
+  const openWikipediaArticle = useCallback((url: string) => {
+    window.open(url, '_blank', 'noopener,noreferrer')
+    setWikipediaConfirm(null)
+  }, [])
 
   const handleZoomToSegment = useCallback(
     (node: TimelineNode) => {
@@ -396,24 +437,9 @@ export function TimelineShell() {
     [rawNodes, zoomToTimeRange],
   )
 
-  const confirmWikipediaOpen = useCallback(async () => {
-    if (!wikipediaConfirm) return
-    setWikipediaOpening(true)
-    try {
-      let url: string | null = null
-      if (wikipediaConfirm.qid) {
-        url = await fetchWikipediaArticleUrl(wikipediaConfirm.qid, {
-          expectedTitle: wikipediaConfirm.title,
-        })
-      } else {
-        url = `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(wikipediaConfirm.title)}`
-      }
-      if (url) window.open(url, '_blank', 'noopener,noreferrer')
-    } finally {
-      setWikipediaOpening(false)
-      setWikipediaConfirm(null)
-    }
-  }, [wikipediaConfirm])
+  const confirmWikipediaOpen = useCallback((url: string) => {
+    openWikipediaArticle(url)
+  }, [openWikipediaArticle])
 
   const handlePreviewSocialStory = useCallback(() => {
     if (!socialStoryIdea) return
@@ -453,43 +479,15 @@ export function TimelineShell() {
 
   const handleExportSocialStoryImage = useCallback((images?: { primary: string | null; companion: string | null }) => {
     if (!socialStoryIdea) return
-    const loadImage = (src: string) =>
-      new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image()
-        img.crossOrigin = 'anonymous'
-        img.onload = () => resolve(img)
-        img.onerror = reject
-        img.src = src
-      })
-    const loadRemoteImageForCanvas = async (src: string) => {
-      const res = await fetch(src)
-      if (!res.ok) throw new Error(`Image fetch failed: ${res.status}`)
-      const blob = await res.blob()
-      const objectUrl = URL.createObjectURL(blob)
-      try {
-        const image = await loadImage(objectUrl)
-        return image
-      } finally {
-        URL.revokeObjectURL(objectUrl)
-      }
-    }
     const tryLoadWikidataImage = async (wikidataId: string | null) => {
       if (!wikidataId) return null
       const src = await fetchWikidataImageUrl(wikidataId, 720)
       if (!src) return null
-      try {
-        return await loadRemoteImageForCanvas(src)
-      } catch {
-        return null
-      }
+      return loadImageForCanvas(src, 720)
     }
     const tryLoadImageSource = async (src: string | null | undefined) => {
       if (!src) return null
-      try {
-        return await loadRemoteImageForCanvas(src)
-      } catch {
-        return null
-      }
+      return loadImageForCanvas(src, 720)
     }
     const exportImage = async () => {
       const width = 1080
@@ -549,6 +547,8 @@ export function TimelineShell() {
       const drawPortrait = (
         x: number,
         title: string,
+        timeStart: number,
+        timeEnd: number,
         image: HTMLImageElement | null,
         dark: boolean,
       ) => {
@@ -577,14 +577,36 @@ export function TimelineShell() {
         ctx.roundRect(x, cardTop, portraitW, portraitH, 28)
         ctx.stroke()
 
+        const badgeText = formatTimeRange(timeStart, timeEnd)
+        ctx.font = '700 22px Inter, Arial, sans-serif'
+        const badgePadX = 16
+        const badgeTextW = ctx.measureText(badgeText).width
+        const badgeW = badgeTextW + badgePadX * 2
+        const badgeH = 36
+        const badgeX = x + 16
+        const badgeY = cardTop + 16
+        ctx.fillStyle = dark ? 'rgba(15,23,42,0.78)' : 'rgba(255,255,255,0.9)'
+        ctx.beginPath()
+        ctx.roundRect(badgeX, badgeY, badgeW, badgeH, badgeH / 2)
+        ctx.fill()
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.96)' : '#0f172a'
+        ctx.fillText(badgeText, badgeX + badgePadX, badgeY + 25)
+
         ctx.fillStyle = dark ? 'rgba(255,255,255,0.94)' : '#0f172a'
         ctx.font = '700 26px Inter, Arial, sans-serif'
         drawWrapped(title, x + 24, cardTop + portraitH - 54, portraitW - 48, 30, 2, '700 26px Inter, Arial, sans-serif')
       }
 
-      drawPortrait(72, socialStoryIdea.primary.title, primaryImage, true)
+      drawPortrait(72, socialStoryIdea.primary.title, socialStoryIdea.primary.time_start, socialStoryIdea.primary.time_end, primaryImage, true)
       if (socialStoryIdea.companion) {
-        drawPortrait(72 + portraitW + gap, socialStoryIdea.companion.title, companionImage, false)
+        drawPortrait(
+          72 + portraitW + gap,
+          socialStoryIdea.companion.title,
+          socialStoryIdea.companion.time_start,
+          socialStoryIdea.companion.time_end,
+          companionImage,
+          false,
+        )
       }
 
       ctx.fillStyle = '#334155'
@@ -614,20 +636,20 @@ export function TimelineShell() {
   }, [socialStoryIdea])
 
   const statusSuffix = loading
-    ? ' · loading'
+    ? ` · ${t.status.loading}`
     : loadingParentId
-      ? ' · loading details'
+      ? ` · ${t.status.loadingDetails}`
       : loadingSourceId
-        ? ' · loading related'
+        ? ` · ${t.status.loadingRelated}`
         : loadingThemeId
-          ? ' · loading theme'
+          ? ` · ${t.status.loadingTheme}`
           : error
             ? ` · ${error}`
             : null
 
   const emptyHint =
     !loading && !error && nodes.length === 0
-      ? 'No events in this range — pan or zoom to explore'
+      ? t.empty.noEvents
       : null
 
   return (
@@ -641,16 +663,17 @@ export function TimelineShell() {
               className="timeline-chrome-btn"
               onClick={() => setAuthOpen(true)}
             >
-              {auth.profile ? auth.profile.displayName ?? 'Account' : 'Sign in'}
+              {auth.profile ? auth.profile.displayName ?? t.chrome.account : t.chrome.signIn}
             </button>
             <button
               type="button"
               className="timeline-chrome-btn"
               onClick={() => setAboutOpen(true)}
             >
-              About
+              {t.chrome.about}
             </button>
-            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+            <LanguageSelect locale={locale} onChange={setLocale} languageLabel={t.language.label} />
+            <ThemeToggle theme={theme} onToggle={toggleTheme} labels={t.theme} />
             <VersionBadge inline />
           </div>
         </div>
@@ -689,6 +712,7 @@ export function TimelineShell() {
           lodBands={bands}
           onRevealLodBand={revealBand}
           onRequestWikipediaConfirm={handleRequestWikipediaConfirm}
+          onRequestWikipediaOverview={handleRequestWikipediaOverview}
           onRequestDetailWikipedia={handleRequestDetailWikipedia}
           onZoomToSegment={handleZoomToSegment}
           subSegmentRevealKey={subSegmentRevealKey}
@@ -713,8 +737,10 @@ export function TimelineShell() {
       <WikipediaConfirmModal
         open={wikipediaConfirm !== null}
         title={wikipediaConfirm?.title ?? ''}
-        loading={wikipediaOpening}
-        onConfirm={() => void confirmWikipediaOpen()}
+        qid={wikipediaConfirm?.qid ?? null}
+        timeStart={wikipediaConfirm?.timeStart}
+        timeEnd={wikipediaConfirm?.timeEnd}
+        onConfirm={confirmWikipediaOpen}
         onCancel={cancelWikipediaConfirm}
       />
       <SocialStoryModal

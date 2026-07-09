@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { fetchWikidataImageUrl } from '../../data/fetchWikidataMedia'
-import { formatYearPlain } from '../../state/formatYear'
+import { formatTimeRange, formatYearPlain } from '../../state/formatYear'
 import type { TimelineNode } from '../../data/types/timeline'
 import type { SocialStoryIdea } from './socialStoryIdea'
 
@@ -132,7 +132,12 @@ export function SocialStoryModal({
               className={`timeline-social-story-card-media${idea.companion ? '' : ' timeline-social-story-card-media--single'}`}
             >
               <div className="timeline-social-story-card-portrait">
-                {displayedPrimaryImage ? <img src={displayedPrimaryImage} alt="" /> : <div className="timeline-social-story-card-placeholder" />}
+                <div className="timeline-social-story-card-portrait-frame">
+                  <span className="timeline-social-story-card-time-badge">
+                    {formatTimeRange(idea.primary.time_start, idea.primary.time_end)}
+                  </span>
+                  {displayedPrimaryImage ? <img src={displayedPrimaryImage} alt="" /> : <div className="timeline-social-story-card-placeholder" />}
+                </div>
                 <span>{idea.primary.title}</span>
                 <div className="timeline-social-story-card-image-tools">
                   <input
@@ -162,7 +167,12 @@ export function SocialStoryModal({
               </div>
               {idea.companion ? (
                 <div className="timeline-social-story-card-portrait timeline-social-story-card-portrait--alt">
-                  {displayedCompanionImage ? <img src={displayedCompanionImage} alt="" /> : <div className="timeline-social-story-card-placeholder" />}
+                  <div className="timeline-social-story-card-portrait-frame">
+                    <span className="timeline-social-story-card-time-badge">
+                      {formatTimeRange(idea.companion.time_start, idea.companion.time_end)}
+                    </span>
+                    {displayedCompanionImage ? <img src={displayedCompanionImage} alt="" /> : <div className="timeline-social-story-card-placeholder" />}
+                  </div>
                   <span>{idea.companion.title}</span>
                   <div className="timeline-social-story-card-image-tools">
                     <input

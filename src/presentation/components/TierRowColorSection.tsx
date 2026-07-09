@@ -6,6 +6,8 @@ import { TierRowColorPickerModal } from './TierRowColorPickerModal'
 
 export interface TierRowColorSectionProps {
   tier: LodTier
+  rowLabel: string
+  rowDescription: string
   overrides: TierAccentHueOverrides
   onHueChange: (tier: LodTier, hue: number) => void
   onReset: (tier: LodTier) => void
@@ -14,6 +16,8 @@ export interface TierRowColorSectionProps {
 
 export function TierRowColorSection({
   tier,
+  rowLabel,
+  rowDescription,
   overrides,
   onHueChange,
   onReset,
@@ -40,10 +44,8 @@ export function TierRowColorSection({
           title="Change row color"
         />
         <div className="tier-row-color-copy">
-          <p className="tier-filter-menu-title tier-filter-menu-title--inline">LOD rows</p>
-          <p className="tier-filter-menu-hint">
-            These rows reveal more detailed levels for this timeline band as you zoom in or open its scale bands.
-          </p>
+          <p className="tier-filter-menu-title tier-filter-menu-title--inline">{rowLabel} row</p>
+          <p className="tier-filter-menu-hint">{rowDescription}</p>
         </div>
       </div>
       <TierRowColorPickerModal

@@ -105,18 +105,36 @@ function entityTypeForItem(item: WikidataCollectionItem, parent: TimelineNode): 
   return 'entity'
 }
 
+function normalizeCollectionQid(qid: string): string | null {
+  const match = qid.match(/^(Q\d+)/i)
+  return match ? match[1].toUpperCase() : null
+}
+
+function lodTierForCollectionItem(item: WikidataCollectionItem, parent: TimelineNode): LodTier {
+  const itemQid = normalizeCollectionQid(item.qid)
+  const demo = itemQid
+    ? DEMO_TIMELINE_NODES.find(
+        (n) => normalizeCollectionQid(n.wikidata_id ?? '') === itemQid,
+      )
+    : undefined
+  if (demo) return demo.lod_tier
+
+  const entityType = String(item.entityType ?? '').toLowerCase()
+  if (entityType === 'person') return 'tier_5_human'
+  if (['history', 'era', 'geopolitics', 'region', 'event'].includes(entityType)) return 'tier_3_era'
+  if (['music', 'art', 'literature', 'culture', 'movement', 'film', 'theatre', 'design'].includes(entityType)) {
+    return 'tier_4_cultural'
+  }
+  if (['science', 'philosophy'].includes(entityType)) return 'tier_6_science'
+  if (entityType === 'evolution') return 'tier_3_evolution'
+
+  if (parent.lod_tier === 'tier_5_human') return 'tier_4_cultural'
+  return parent.lod_tier
+}
+
 function targetTierForCollection(parent: TimelineNode): LodTier {
   const raw = parent.metadata?.collectionTargetTier
   if (typeof raw === 'string') return raw as LodTier
-
-  const category = String(parent.metadata?.category ?? '')
-  const facet = String(parent.metadata?.facet ?? '')
-
-  if (category === 'person' || facet === 'person') return 'tier_5_human'
-  if (category === 'music-genre' || category === 'music' || facet === 'punk') return 'tier_5_human'
-  if (category === 'organization' || category === 'company' || category === 'team') return 'tier_5_human'
-  if (parent.lod_tier === 'tier_4_cultural') return 'tier_5_human'
-  if (parent.lod_tier === 'tier_3_era') return 'tier_5_human'
   return parent.lod_tier
 }
 
@@ -126,12 +144,13 @@ export function collectionNodesForParent(
   groupMode: CollectionGroupMode,
   totalEstimate: number | null,
 ): TimelineNode[] {
-  const lodTier = targetTierForCollection(parent)
+  const defaultTier = targetTierForCollection(parent)
   const { outerGroupCount } = summarizeCollectionGroups(items, groupMode)
 
   return items.map((item) => {
     const path = buildCollectionGroupPath(item, groupMode)
     const entityType = entityTypeForItem(item, parent)
+    const lodTier = lodTierForCollectionItem(item, parent) ?? defaultTier
     return {
       id: `${parent.id}--collection-${item.qid.toLowerCase()}`,
       mesh_source: 'global' as const,

@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode, ZoomState } from '../../data/types/timeline'
+import { useLocale } from '../../state/hooks/useLocale'
 import { NavIconButton } from './NavIconButton'
 import { IconShare, IconTimeframe } from './navIcons'
 import { TimelineDockMeta } from './TimelineDockMeta'
@@ -76,6 +77,7 @@ export function TimelineNavDock({
   onAddTemporaryNode,
   ...navProps
 }: TimelineNavDockProps) {
+  const { t } = useLocale()
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [searchOpen, setSearchOpen] = useState(false)
   const [rangesPanelOpen, setRangesPanelOpen] = useState(false)
@@ -132,32 +134,32 @@ export function TimelineNavDock({
           onClick={expand}
           aria-expanded={false}
           aria-controls="timeline-nav-panel"
-          title="Show timeline navigation"
+          title={t.nav.showNav}
         >
           <span className="timeline-nav-dock-fab-icon" aria-hidden>
             ⏱
           </span>
-          <span className="timeline-nav-dock-fab-label">Navigate time</span>
+          <span className="timeline-nav-dock-fab-label">{t.nav.navigateTime}</span>
         </button>
       ) : (
         <>
           <button
             type="button"
             className="timeline-nav-dock-backdrop"
-            aria-label="Minimize navigation"
+            aria-label={t.nav.minimizeNav}
             onClick={collapse}
           />
           <div
             id="timeline-nav-panel"
             className="timeline-nav-dock-panel"
             role="region"
-            aria-label="Navigate time"
+            aria-label={t.nav.navigateTime}
           >
             <div className="timeline-nav-dock-header">
-              <p className="timeline-nav-title">Navigate time</p>
+              <p className="timeline-nav-title">{t.nav.navigateTime}</p>
               <div className="timeline-nav-dock-header-end">
                 <NavIconButton
-                  label="Search timeline"
+                  label={t.nav.searchTimeline}
                   active={searchOpen}
                   onClick={toggleSearch}
                   aria-expanded={searchOpen}

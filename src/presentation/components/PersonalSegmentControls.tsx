@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import { formatYearPlain, parseYearInput } from '../../state/formatYear'
-import { HUMAN_TIME_MIN, PRESENT_YEAR } from '../../state/lod/zoomToLod'
+import { PRESENT_YEAR } from '../../state/lod/zoomToLod'
 import { DEFAULT_TIMEFRAME_LABEL } from '../../state/personalSegment'
 import { NavIconButton } from './NavIconButton'
-import { IconEye, IconSave, IconShare, IconTrash, IconZoomFit } from './navIcons'
+import { IconEye, IconInfo, IconSave, IconShare, IconTrash, IconZoomFit } from './navIcons'
 
-const TIMEFRAME_MIN = HUMAN_TIME_MIN
-const TIMEFRAME_MAX = PRESENT_YEAR + 120
+const TIMEFRAME_MIN = 0
+const TIMEFRAME_MAX = PRESENT_YEAR
+const DEFAULT_START_YEAR = 0
 
 function clampYear(year: number) {
   return Math.min(TIMEFRAME_MAX, Math.max(TIMEFRAME_MIN, Math.round(year)))
@@ -28,8 +29,8 @@ export function PersonalSegmentControls({
   onZoomTo,
   onShare,
 }: PersonalSegmentControlsProps) {
-  const [birth, setBirth] = useState('')
-  const [end, setEnd] = useState('')
+  const [birth, setBirth] = useState(String(DEFAULT_START_YEAR))
+  const [end, setEnd] = useState(String(PRESENT_YEAR))
   const [label, setLabel] = useState(DEFAULT_TIMEFRAME_LABEL)
   const [enabled, setEnabled] = useState(true)
   const [shareNote, setShareNote] = useState<string | null>(null)
@@ -42,7 +43,7 @@ export function PersonalSegmentControls({
       setLabel(personalSegment.label ?? DEFAULT_TIMEFRAME_LABEL)
       setEnabled(personalSegment.enabled !== false)
     } else {
-      setBirth('')
+      setBirth(String(DEFAULT_START_YEAR))
       setEnd(String(PRESENT_YEAR))
       setLabel(DEFAULT_TIMEFRAME_LABEL)
       setEnabled(true)
@@ -107,7 +108,7 @@ export function PersonalSegmentControls({
 
   const birthYearValue = parseYearInput(birth)
   const endYearValue = parseYearInput(end)
-  const sliderStart = clampYear(birthYearValue ?? 1990)
+  const sliderStart = clampYear(birthYearValue ?? DEFAULT_START_YEAR)
   const sliderEnd = clampYear(Math.max(endYearValue ?? PRESENT_YEAR, sliderStart))
   const sliderRange = TIMEFRAME_MAX - TIMEFRAME_MIN
   const startPct = ((sliderStart - TIMEFRAME_MIN) / sliderRange) * 100
@@ -115,10 +116,27 @@ export function PersonalSegmentControls({
 
   return (
     <div className="timeline-personal-segment">
-      <span className="timeline-time-window-label">Timeframe</span>
-      <p className="timeline-personal-segment-hint">
-        Updates on the timeline as you type. Share the link to send this timeframe to someone else.
-      </p>
+      <div className="timeline-personal-segment-heading">
+        <span className="timeline-time-window-label">Timeframe</span>
+        <span className="timeline-hover-tooltip">
+          <button
+            type="button"
+            className="timeline-hover-tooltip-trigger"
+            aria-label="Timeframe help"
+            aria-describedby="timeframe-hint-tooltip"
+          >
+            <IconInfo size={14} />
+          </button>
+          <span
+            id="timeframe-hint-tooltip"
+            role="tooltip"
+            className="timeline-personal-segment-hint timeline-hover-tooltip-bubble"
+          >
+            Updates on the timeline as you type. Share the link to send this timeframe to someone
+            else.
+          </span>
+        </span>
+      </div>
       <label className="timeline-time-window-field timeline-personal-segment-label-field">
         <span className="timeline-time-window-field-label">Label</span>
         <input
@@ -144,8 +162,8 @@ export function PersonalSegmentControls({
               className="timeline-time-window-slider-lens"
               aria-hidden
               style={{
-                left: `${startPct}%`,
-                width: `${Math.max(endPct - startPct, 1)}%`,
+                left: '0%',
+                width: `${Math.max(endPct, 1)}%`,
               }}
             />
             <input
@@ -193,7 +211,7 @@ export function PersonalSegmentControls({
               className="timeline-time-window-input"
               value={birth}
               onChange={(e) => setBirth(e.target.value)}
-              placeholder="1990"
+              placeholder="0"
               aria-label="Timeframe start year"
             />
           </label>

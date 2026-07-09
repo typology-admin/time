@@ -245,6 +245,42 @@ body,
   color: var(--color-fg);
 }
 
+.timeline-language-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline-language-select-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.timeline-language-select-input {
+  margin: 0;
+  padding: 4px 8px;
+  font: 500 11px var(--font-sans);
+  color: var(--color-fg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.timeline-language-select-input:focus-visible {
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 2px;
+}
+
 .timeline-chrome-bar {
   display: flex;
   flex-direction: row;
@@ -1191,7 +1227,7 @@ body,
 .segment-pill-label-wrap:focus-within .segment-label-actions,
 .segment-external-label-wrap:hover .segment-label-actions,
 .segment-external-label-wrap:focus-within .segment-label-actions {
-  max-width: 88px;
+  max-width: 120px;
   opacity: 1;
   pointer-events: auto;
   padding-right: 3px;
@@ -2010,6 +2046,7 @@ body,
   transform: translateY(-50%);
   border-radius: 999px;
   background: hsl(var(--foreground) / 0.08);
+  z-index: 0;
 }
 
 .timeline-time-window-slider-lens {
@@ -2025,6 +2062,7 @@ body,
     inset 0 0 24px hsl(var(--background) / 0.45);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
+  z-index: 1;
 }
 
 .timeline-time-window-slider {
@@ -2035,6 +2073,7 @@ body,
   background: transparent;
   appearance: none;
   pointer-events: none;
+  z-index: 2;
 }
 
 .timeline-time-window-slider::-webkit-slider-runnable-track {
@@ -2111,6 +2150,70 @@ body,
   width: 100%;
 }
 
+.timeline-personal-segment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.timeline-hover-tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.timeline-hover-tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: help;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.timeline-hover-tooltip-trigger:hover,
+.timeline-hover-tooltip:focus-within .timeline-hover-tooltip-trigger {
+  color: var(--color-fg);
+  background: hsl(var(--foreground) / 0.06);
+}
+
+.timeline-hover-tooltip-bubble {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(220px, 18rem);
+  max-width: min(280px, 72vw);
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: hsl(var(--background) / 0.96);
+  border: 1px solid hsl(var(--border) / 0.55);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 2;
+  transition:
+    opacity 0.14s ease,
+    visibility 0.14s ease;
+}
+
+.timeline-hover-tooltip:hover .timeline-hover-tooltip-bubble,
+.timeline-hover-tooltip:focus-within .timeline-hover-tooltip-bubble {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 .timeline-personal-segment-hint {
   margin: 0;
   font: 500 10px/1.35 var(--font-sans);
@@ -2159,6 +2262,111 @@ body,
 .timeline-confirm-panel {
   width: min(94vw, 380px);
   pointer-events: auto;
+}
+
+.timeline-wikipedia-overview-panel {
+  width: min(94vw, 520px);
+  max-height: min(88vh, 720px);
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+}
+
+.timeline-wikipedia-overview-kicker {
+  margin: 0 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.timeline-wikipedia-overview-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin-bottom: var(--space-3);
+  padding-right: 2px;
+}
+
+.timeline-wikipedia-overview-span {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.timeline-wikipedia-overview-media {
+  margin-bottom: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  max-height: 220px;
+}
+
+.timeline-wikipedia-overview-media img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+}
+
+.timeline-wikipedia-overview-lead {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+.timeline-wikipedia-overview-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.timeline-wikipedia-overview-fact {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.timeline-wikipedia-overview-fact dt {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.timeline-wikipedia-overview-fact dd {
+  margin: 0;
+  color: var(--color-fg);
+}
+
+.timeline-wikipedia-overview-extract {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-fg);
+  white-space: pre-wrap;
+}
+
+.timeline-wikipedia-overview-loading,
+.timeline-wikipedia-overview-error,
+.timeline-wikipedia-overview-empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.timeline-wikipedia-overview-error {
+  color: #b45309;
+}
+
+.timeline-wikipedia-overview-panel .timeline-confirm-actions {
+  flex-shrink: 0;
 }
 
 .timeline-confirm-body {
@@ -2524,6 +2732,35 @@ body,
   font: 500 8px/1.2 var(--font-sans);
   color: var(--color-muted);
   font-style: italic;
+}
+
+.segment-related-tooltip {
+  position: absolute;
+  z-index: 24;
+  box-sizing: border-box;
+  padding-top: 10px;
+  margin-top: -10px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition:
+    opacity 0.14s ease,
+    visibility 0.14s ease,
+    transform 0.14s ease;
+}
+
+.segment-related-tooltip.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.segment-detail-cluster--tooltip {
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.1),
+    0 0 0 1px hsl(var(--border) / 0.45);
 }
 
 .segment-wikipedia-offer {
@@ -3236,6 +3473,34 @@ body,
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.timeline-social-story-card-portrait-frame {
+  position: relative;
+}
+
+.timeline-social-story-card-time-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  background: hsl(var(--foreground) / 0.82);
+  color: hsl(var(--background));
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px hsl(var(--foreground) / 0.12);
+  pointer-events: none;
+}
+
+.timeline-social-story-card-portrait--alt .timeline-social-story-card-time-badge {
+  background: hsl(var(--background) / 0.9);
+  color: var(--color-fg);
+  border: 1px solid hsl(var(--border));
 }
 
 .timeline-social-story-card-portrait img,

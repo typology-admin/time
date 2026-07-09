@@ -3,10 +3,16 @@ import { fetchWikidataImageUrl } from '../../data/fetchWikidataMedia'
 
 const cache = new Map<string, string | null>()
 
-export function useSegmentThumbnail(wikidataId: string | null): string | null {
-  const [url, setUrl] = useState<string | null>(() =>
-    wikidataId ? (cache.get(wikidataId) ?? null) : null,
-  )
+function cacheKey(wikidataId: string, expectedTitle?: string | null): string {
+  return expectedTitle?.trim() ? `${wikidataId}::${expectedTitle.trim().toLowerCase()}` : wikidataId
+}
+
+export function useSegmentThumbnail(
+  wikidataId: string | null,
+  expectedTitle?: string | null,
+): string | null {
+  const key = wikidataId ? cacheKey(wikidataId, expectedTitle) : null
+  const [url, setUrl] = useState<string | null>(() => (key ? (cache.get(key) ?? null) : null))
 
   useEffect(() => {
     if (!wikidataId || !/^Q\d/i.test(wikidataId)) {
@@ -14,21 +20,25 @@ export function useSegmentThumbnail(wikidataId: string | null): string | null {
       setUrl(null)
       return
     }
-    if (cache.has(wikidataId)) {
-      setUrl(cache.get(wikidataId) ?? null)
+    const lookupKey = cacheKey(wikidataId, expectedTitle)
+    if (cache.has(lookupKey)) {
+      setUrl(cache.get(lookupKey) ?? null)
       return
     }
 
+    setUrl(null)
     let cancelled = false
-    void fetchWikidataImageUrl(wikidataId).then((imageUrl) => {
-      cache.set(wikidataId, imageUrl)
+    void fetchWikidataImageUrl(wikidataId, 96, {
+      expectedTitle: expectedTitle ?? undefined,
+    }).then((imageUrl) => {
+      cache.set(lookupKey, imageUrl)
       if (!cancelled) setUrl(imageUrl)
     })
 
     return () => {
       cancelled = true
     }
-  }, [wikidataId])
+  }, [wikidataId, expectedTitle])
 
   return url
 }

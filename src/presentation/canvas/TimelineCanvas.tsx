@@ -104,6 +104,7 @@ export interface TimelineCanvasProps {
   onSelectSegment: (node: TimelineNode | null) => void
   onExpandSegment: (node: TimelineNode) => void
   onRequestWikipediaConfirm: (node: TimelineNode) => void
+  onRequestWikipediaOverview: (node: TimelineNode) => void
   onRequestDetailWikipedia?: (
     title: string,
     wikidataId: string | null,
@@ -153,6 +154,7 @@ export function TimelineCanvas({
   onSelectSegment,
   onExpandSegment,
   onRequestWikipediaConfirm,
+  onRequestWikipediaOverview,
   onRequestDetailWikipedia,
   onZoomToSegment,
   subSegmentRevealKey = 0,
@@ -492,7 +494,7 @@ export function TimelineCanvas({
       const target = e.target as HTMLElement
       if (
         target.closest(
-          '.tier-label-btn, .tier-label-settings-btn, .tier-sidebar-toggle, .tier-lod-bands-toggle, .tier-filter-menu, .tier-lod-bands-menu, .timeline-nav-dock, .segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item',
+          '.tier-label-btn, .tier-label-settings-btn, .tier-sidebar-toggle, .tier-lod-bands-toggle, .tier-filter-menu, .tier-lod-bands-menu, .timeline-nav-dock, .segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip',
         )
       )
         return
@@ -518,7 +520,7 @@ export function TimelineCanvas({
 
       if (
         (e.target as HTMLElement).closest(
-          '.segment-pill-label, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item',
+          '.segment-pill-label, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip',
         )
       ) {
         return
@@ -736,6 +738,14 @@ export function TimelineCanvas({
               onExpandSegment={expandFromLabel}
               onExpandCollection={expandCollectionFromLabel}
               onRequestDetailWikipedia={onRequestDetailWikipedia}
+              onRequestWikipediaOverview={
+                onRequestWikipediaOverview
+                  ? (nodeId) => {
+                      const node = resolveSegmentNode(nodeId)
+                      if (node) onRequestWikipediaOverview(node)
+                    }
+                  : undefined
+              }
               onZoomToSegment={
                 onZoomToSegment
                   ? (nodeId) => {

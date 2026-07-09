@@ -106,7 +106,7 @@ export function timeframeVisibleInViewport(
 
 export function defaultPersonalSegmentDraft(): PersonalSegment {
   return {
-    birthYear: 1990,
+    birthYear: 0,
     endYear: PRESENT_YEAR,
     label: DEFAULT_TIMEFRAME_LABEL,
     enabled: true,

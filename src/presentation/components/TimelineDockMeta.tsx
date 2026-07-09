@@ -1,3 +1,4 @@
+import { useLocale } from '../../state/hooks/useLocale'
 import { SNAP_COUNT, ZOOM_SNAPS } from '../../state/lod/zoomSnaps'
 import { describeViewport, zoomSnapLabelPositions } from '../../state/viewportLabel'
 import type { ZoomState } from '../../data/types/timeline'
@@ -15,11 +16,12 @@ const SNAP_TOOLTIPS: Record<string, string> = {
 }
 
 export function TimelineDockMeta({ zoom, statusSuffix, onZoomLevel }: TimelineDockMetaProps) {
+  const { t } = useLocale()
   const labelPositions = zoomSnapLabelPositions()
 
   return (
     <div className="timeline-nav-dock-meta">
-      <span className="timeline-zoom-title">Zoom</span>
+      <span className="timeline-zoom-title">{t.nav.zoom}</span>
       <label className="timeline-zoom">
         <div className="timeline-zoom-track">
           <input

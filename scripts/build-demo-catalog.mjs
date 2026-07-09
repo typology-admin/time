@@ -24,6 +24,7 @@ import { SCIENCE_CATALOG } from './catalog-science.mjs'
 import { RELATIONS_CONTEXT_CATALOG } from './catalog-relations-context.mjs'
 import { ROMAN_EMPERORS_CATALOG } from './catalog-roman-emperors.mjs'
 import { HIDDEN_LOD_BANDS_CATALOG } from './catalog-hidden-lod-bands.mjs'
+import { DETAIL_TIER_CATALOG } from './catalog-detail-tier.mjs'
 
 /** Slug → award facet for laureates already in the main catalog (no duplicate bars). */
 const AWARD_BY_SLUG = {
@@ -223,13 +224,13 @@ const HISTORICAL_CATALOG = [
   ['hannibal', 'person', 'Hannibal', -247, -183, 'tier_5_human', 'politics', 'Q37134'],
   ['newton', 'person', 'Isaac Newton', 1643, 1727, 'tier_5_human', 'person', 'Q935'],
   ['bach', 'person', 'Johann Sebastian Bach', 1685, 1750, 'tier_5_human', 'person', 'Q1339'],
-  ['voltaire', 'person', 'Voltaire', 1694, 1778, 'tier_5_human', 'person', 'Q987'],
+  ['voltaire', 'person', 'Voltaire', 1694, 1778, 'tier_5_human', 'person', 'Q9068'],
   ['mozart', 'person', 'Wolfgang Amadeus Mozart', 1756, 1791, 'tier_5_human', 'person', 'Q254'],
   ['napoleon', 'person', 'Napoleon Bonaparte', 1769, 1821, 'tier_5_human', 'person', 'Q517'],
   ['beethoven', 'person', 'Ludwig van Beethoven', 1770, 1827, 'tier_5_human', 'person', 'Q255'],
   ['darwin', 'person', 'Charles Darwin', 1809, 1882, 'tier_5_human', 'person', 'Q1035'],
   ['lovelace', 'person', 'Ada Lovelace', 1815, 1852, 'tier_5_human', 'person', 'Q7259'],
-  ['marx', 'person', 'Karl Marx', 1818, 1883, 'tier_5_human', 'person', 'Q9068'],
+  ['marx', 'person', 'Karl Marx', 1818, 1883, 'tier_5_human', 'person', 'Q9061'],
   ['lincoln', 'person', 'Abraham Lincoln', 1809, 1865, 'tier_5_human', 'person', 'Q91'],
   ['pasteur', 'person', 'Louis Pasteur', 1822, 1895, 'tier_5_human', 'person', 'Q529'],
   ['edison', 'person', 'Thomas Edison', 1847, 1931, 'tier_5_human', 'person', 'Q8743'],
@@ -311,6 +312,7 @@ const CATALOG = dedupeOverlappingTitles(
     ...RELATIONS_CONTEXT_CATALOG,
     ...ROMAN_EMPERORS_CATALOG,
     ...HIDDEN_LOD_BANDS_CATALOG,
+    ...DETAIL_TIER_CATALOG,
     ...FUTURE_TIMELINE_CATALOG,
   ].map(normalizeCatalogRow),
   ),

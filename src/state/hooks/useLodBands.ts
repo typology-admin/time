@@ -7,7 +7,7 @@ import {
   lodBandsToDisplayTiers,
 } from '../../data/queries/fetchLodBands'
 import { DISPLAY_TIERS_TOP_TO_BOTTOM } from '../lod/displayTiers'
-import { LOD_LABELS } from '../lod/tiers'
+import { LOD_LABELS, LOD_DESCRIPTIONS } from '../lod/tiers'
 
 const ESSENTIAL_DEFAULT_VISIBLE = new Set<LodTier>([
   'tier_1_galactic',
@@ -21,7 +21,7 @@ const FALLBACK_BANDS: LodBand[] = DISPLAY_TIERS_TOP_TO_BOTTOM.map((id, index) =>
   slug: id.replace('tier_', '').replace(/_/g, '-'),
   label: LOD_LABELS[id],
   short_label: LOD_LABELS[id].split(/\s/)[0] ?? id,
-  description: '',
+  description: LOD_DESCRIPTIONS[id],
   scale_order: (DISPLAY_TIERS_TOP_TO_BOTTOM.length - index) * 10,
   scale_group: 'human_civilization',
   default_visible: ESSENTIAL_DEFAULT_VISIBLE.has(id),
