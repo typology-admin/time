@@ -82,7 +82,10 @@ export function commonsImageUrl(filename: string, width = 96): string {
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=${width}`
 }
 
-export async function fetchWikidataImageUrl(wikidataId: string): Promise<string | null> {
+export async function fetchWikidataImageUrl(
+  wikidataId: string,
+  width = 96,
+): Promise<string | null> {
   const qid = normalizeQid(wikidataId)
   if (!qid) return null
 
@@ -91,7 +94,7 @@ export async function fetchWikidataImageUrl(wikidataId: string): Promise<string 
   if (claim?.datavalue?.type !== 'string') return null
   const filename = claim.datavalue.value
   if (!filename) return null
-  return commonsImageUrl(filename, 96)
+  return commonsImageUrl(filename, width)
 }
 
 export async function fetchWikipediaArticleUrl(

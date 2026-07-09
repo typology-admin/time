@@ -282,7 +282,23 @@ function dedupeOfficeHolders(rows) {
   })
 }
 
-const CATALOG = dedupeOfficeHolders(
+/** Drop later rows that repeat the same title and span (e.g. era + religion band duplicates). */
+function dedupeOverlappingTitles(rows) {
+  const seen = new Set()
+  return rows.filter((row) => {
+    const title = String(row[2] ?? '').trim().toLowerCase()
+    const start = row[3]
+    const end = row[4]
+    if (!title || typeof start !== 'number' || typeof end !== 'number') return true
+    const key = `${title}|${start}|${end}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+const CATALOG = dedupeOverlappingTitles(
+  dedupeOfficeHolders(
   [
     ...HISTORICAL_CATALOG,
     ...GRANULARITY_CATALOG,
@@ -297,6 +313,7 @@ const CATALOG = dedupeOfficeHolders(
     ...HIDDEN_LOD_BANDS_CATALOG,
     ...FUTURE_TIMELINE_CATALOG,
   ].map(normalizeCatalogRow),
+  ),
 )
 
 function sqlEscape(s) {

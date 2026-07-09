@@ -1,4 +1,5 @@
 import type { LodTier } from '../../data/types/timeline'
+import type { TierAccentHueOverrides } from '../tierAccentColors'
 
 function tierHash01(tier: LodTier): number {
   let hash = 0
@@ -93,7 +94,41 @@ function hash01(text: string): number {
   return (Math.abs(hash) % 1000) / 1000
 }
 
+let tierHueOverrides: TierAccentHueOverrides = {}
+
+/** Apply user row-color overrides before canvas draw / label render. */
+export function setTierHueOverrides(overrides: TierAccentHueOverrides): void {
+  tierHueOverrides = overrides
+}
+
+export function defaultTierAccentHue(tier: LodTier): number {
+  return TIER_ANCHOR_HUE[tier] ?? 40 + tierHash01(tier) * 220
+}
+
+export function resolveTierAccentHue(
+  tier: LodTier,
+  overrides: TierAccentHueOverrides = {},
+): number {
+  const custom = overrides[tier]
+  if (typeof custom === 'number' && Number.isFinite(custom)) {
+    return ((custom % 360) + 360) % 360
+  }
+  return defaultTierAccentHue(tier)
+}
+
+export function tierAnchorHue(tier: LodTier): number {
+  const custom = tierHueOverrides[tier]
+  if (typeof custom === 'number' && Number.isFinite(custom)) {
+    return ((custom % 360) + 360) % 360
+  }
+  return defaultTierAccentHue(tier)
+}
+
 export function tierSegmentHue(tier: LodTier, category: string): number {
+  const custom = tierHueOverrides[tier]
+  if (typeof custom === 'number' && Number.isFinite(custom)) {
+    return tierAnchorHue(tier) - 12 + hash01(category) * 24
+  }
   const range = TIER_COLOR_RANGES[tier] ?? tierHueRange(tier)
   const { hueMin, hueMax } = range
   return hueMin + hash01(category) * (hueMax - hueMin)
@@ -165,7 +200,7 @@ export function canvasPalette(theme: CanvasTheme): CanvasPalette {
 }
 
 export function tierBandFill(tier: LodTier, theme: CanvasTheme): string {
-  const hue = TIER_ANCHOR_HUE[tier] ?? 40 + tierHash01(tier) * 220
+  const hue = tierAnchorHue(tier)
   if (tier === 'tier_7_economy') {
     if (theme === 'dark') {
       return `hsla(${hue}, 8%, 26%, 0.28)`
@@ -264,4 +299,17 @@ export function segmentAccentCss(tier: LodTier, category: string): string {
     return `hsl(${hue}, ${sat + 2}%, ${theme === 'dark' ? light + 6 : light - 14}%)`
   }
   return `hsl(${hue}, 52%, 44%)`
+}
+
+/** Sidebar row accent — matches the row's segment palette anchor. */
+export function tierRowAccentCss(tier: LodTier): string {
+  return segmentAccentCss(tier, 'row')
+}
+
+export function tierAccentCssFromHue(tier: LodTier, hue: number, theme: CanvasTheme = getCanvasTheme()): string {
+  const h = ((hue % 360) + 360) % 360
+  if (tier === 'tier_7_economy') {
+    return theme === 'dark' ? `hsl(${h}, 10%, 58%)` : `hsl(${h}, 12%, 42%)`
+  }
+  return theme === 'dark' ? `hsl(${h}, 62%, 62%)` : `hsl(${h}, 58%, 42%)`
 }

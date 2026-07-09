@@ -65,7 +65,6 @@ export const HIDDEN_LOD_BANDS_CATALOG = [
   ['judaism-origins', 'movement', 'Ancient Israelite religion', -1200, 500, 'tier_10_religion', 'religion', 'Q9268'],
   ['early-christianity', 'movement', 'Early Christianity', 30, 325, 'tier_10_religion', 'religion', 'Q5043'],
   ['islam-rise', 'movement', 'Early Islam', 610, 750, 'tier_10_religion', 'religion', 'Q432'],
-  ['protestant-reformation', 'movement', 'Protestant Reformation', 1517, 1648, 'tier_10_religion', 'religion', 'Q12562'],
   ['buddhism-spread', 'movement', 'Buddhism spreads in Asia', -500, 1200, 'tier_10_religion', 'religion', 'Q748'],
 
   // tier_11_linguistic

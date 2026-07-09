@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react'
 import type { PersonalSegment } from '../../data/types/personalSegment'
-import { parseYearInput } from '../../state/formatYear'
-import { PRESENT_YEAR } from '../../state/lod/zoomToLod'
+import { formatYearPlain, parseYearInput } from '../../state/formatYear'
+import { HUMAN_TIME_MIN, PRESENT_YEAR } from '../../state/lod/zoomToLod'
 import { DEFAULT_TIMEFRAME_LABEL } from '../../state/personalSegment'
 import { NavIconButton } from './NavIconButton'
 import { IconEye, IconSave, IconShare, IconTrash, IconZoomFit } from './navIcons'
+
+const TIMEFRAME_MIN = HUMAN_TIME_MIN
+const TIMEFRAME_MAX = PRESENT_YEAR + 120
+
+function clampYear(year: number) {
+  return Math.min(TIMEFRAME_MAX, Math.max(TIMEFRAME_MIN, Math.round(year)))
+}
 
 export interface PersonalSegmentControlsProps {
   personalSegment: PersonalSegment | null
@@ -98,6 +105,14 @@ export function PersonalSegmentControls({
     return () => clearTimeout(t)
   }, [birth, end, label, enabled, personalSegment, onApply])
 
+  const birthYearValue = parseYearInput(birth)
+  const endYearValue = parseYearInput(end)
+  const sliderStart = clampYear(birthYearValue ?? 1990)
+  const sliderEnd = clampYear(Math.max(endYearValue ?? PRESENT_YEAR, sliderStart))
+  const sliderRange = TIMEFRAME_MAX - TIMEFRAME_MIN
+  const startPct = ((sliderStart - TIMEFRAME_MIN) / sliderRange) * 100
+  const endPct = ((sliderEnd - TIMEFRAME_MIN) / sliderRange) * 100
+
   return (
     <div className="timeline-personal-segment">
       <span className="timeline-time-window-label">Timeframe</span>
@@ -115,34 +130,89 @@ export function PersonalSegmentControls({
           aria-label="Timeframe label"
         />
       </label>
-      <div className="timeline-time-window-fields">
-        <label className="timeline-time-window-field">
-          <span className="timeline-time-window-field-label">Start</span>
-          <input
-            type="text"
-            inputMode="numeric"
-            className="timeline-time-window-input"
-            value={birth}
-            onChange={(e) => setBirth(e.target.value)}
-            placeholder="1990"
-            aria-label="Timeframe start year"
-          />
-        </label>
-        <span className="timeline-time-window-sep" aria-hidden>
-          –
-        </span>
-        <label className="timeline-time-window-field">
-          <span className="timeline-time-window-field-label">End</span>
-          <input
-            type="text"
-            inputMode="numeric"
-            className="timeline-time-window-input"
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-            placeholder={String(PRESENT_YEAR)}
-            aria-label="Timeframe end year"
-          />
-        </label>
+      <div className="timeline-time-window-fields timeline-time-window-fields--stacked">
+        <div className="timeline-time-window-minimap">
+          <div className="timeline-time-window-minimap-head">
+            <span className="timeline-time-window-field-label">Timeframe range</span>
+            <span className="timeline-time-window-minimap-range">
+              {formatYearPlain(sliderStart)} - {formatYearPlain(sliderEnd)}
+            </span>
+          </div>
+          <div className="timeline-time-window-slider-wrap">
+            <div className="timeline-time-window-slider-track" aria-hidden />
+            <div
+              className="timeline-time-window-slider-lens"
+              aria-hidden
+              style={{
+                left: `${startPct}%`,
+                width: `${Math.max(endPct - startPct, 1)}%`,
+              }}
+            />
+            <input
+              type="range"
+              min={TIMEFRAME_MIN}
+              max={TIMEFRAME_MAX}
+              step={1}
+              className="timeline-time-window-slider timeline-time-window-slider--start"
+              value={sliderStart}
+              onChange={(e) => {
+                const next = clampYear(Number(e.target.value))
+                setBirth(String(Math.min(next, sliderEnd)))
+              }}
+              aria-label="Timeframe start slider"
+            />
+            <input
+              type="range"
+              min={TIMEFRAME_MIN}
+              max={TIMEFRAME_MAX}
+              step={1}
+              className="timeline-time-window-slider timeline-time-window-slider--end"
+              value={sliderEnd}
+              onChange={(e) => {
+                const next = clampYear(Number(e.target.value))
+                setEnd(String(Math.max(next, sliderStart)))
+              }}
+              aria-label="Timeframe end slider"
+            />
+          </div>
+          <div className="timeline-time-window-annotations">
+            <span className="timeline-time-window-annotation" style={{ left: `${startPct}%` }}>
+              {formatYearPlain(sliderStart)}
+            </span>
+            <span className="timeline-time-window-annotation" style={{ left: `${endPct}%` }}>
+              {formatYearPlain(sliderEnd)}
+            </span>
+          </div>
+        </div>
+        <div className="timeline-time-window-fields">
+          <label className="timeline-time-window-field">
+            <span className="timeline-time-window-field-label">Start</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              className="timeline-time-window-input"
+              value={birth}
+              onChange={(e) => setBirth(e.target.value)}
+              placeholder="1990"
+              aria-label="Timeframe start year"
+            />
+          </label>
+          <span className="timeline-time-window-sep" aria-hidden>
+            –
+          </span>
+          <label className="timeline-time-window-field">
+            <span className="timeline-time-window-field-label">End</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              className="timeline-time-window-input"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+              placeholder={String(PRESENT_YEAR)}
+              aria-label="Timeframe end year"
+            />
+          </label>
+        </div>
       </div>
       <div className="timeline-personal-segment-toolbar">
         <NavIconButton

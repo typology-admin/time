@@ -3,7 +3,7 @@ import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode, ZoomState } from '../../data/types/timeline'
 import { NavIconButton } from './NavIconButton'
-import { IconEye, IconTimeframe } from './navIcons'
+import { IconShare, IconTimeframe } from './navIcons'
 import { TimelineDockMeta } from './TimelineDockMeta'
 import { TimelineNavBar, type TimelineNavBarProps } from './TimelineNavBar'
 import { TimelineSearch } from './TimelineSearch'
@@ -13,9 +13,6 @@ import { SegmentSuggestPanel } from './SegmentSuggestPanel'
 import { PersonalNodeForm } from './PersonalNodeForm'
 import { EditorReviewPanel } from './EditorReviewPanel'
 import { LodBandAdminPanel } from './LodBandAdminPanel'
-import { LodBandRevealPanel } from './LodBandRevealPanel'
-import type { LodBand } from '../../data/types/lodBand'
-import type { LodTier } from '../../data/types/timeline'
 
 type AuthSlice = Pick<
   ReturnType<typeof useAuth>,
@@ -46,17 +43,15 @@ export interface TimelineNavDockProps extends TimelineNavBarProps {
   onClearPersonalSegment: () => void
   onZoomToPersonalSegment: (segment: PersonalSegment) => void
   onSharePersonalSegment: (segment: PersonalSegment) => void
-  annotationsVisible: boolean
-  onToggleAnnotationsVisible: () => void
   activeThemeId: string | null
   onSelectTheme: (themeId: string | null) => void
   auth: AuthSlice
   selectedNode: TimelineNode | null
+  socialStoryAvailable: boolean
+  onOpenSocialStory: () => void
   onLodBandsChanged: () => void
   onMeshRefresh: () => void
-  lodBands: LodBand[]
-  displayTiers: LodTier[]
-  onRevealLodBand: (bandId: LodTier) => void
+  onAddTemporaryNode?: (node: TimelineNode) => void
 }
 
 export function TimelineNavDock({
@@ -70,17 +65,15 @@ export function TimelineNavDock({
   onClearPersonalSegment,
   onZoomToPersonalSegment,
   onSharePersonalSegment,
-  annotationsVisible,
-  onToggleAnnotationsVisible,
   activeThemeId,
   onSelectTheme,
   auth,
   selectedNode,
+  socialStoryAvailable,
+  onOpenSocialStory,
   onLodBandsChanged,
   onMeshRefresh,
-  lodBands,
-  displayTiers,
-  onRevealLodBand,
+  onAddTemporaryNode,
   ...navProps
 }: TimelineNavDockProps) {
   const [collapsed, setCollapsed] = useState(readCollapsed)
@@ -182,16 +175,13 @@ export function TimelineNavDock({
                   <IconTimeframe />
                 </NavIconButton>
                 <NavIconButton
-                  label={
-                    annotationsVisible
-                      ? 'Hide segment and event labels'
-                      : 'Show segment and event labels'
-                  }
-                  active={annotationsVisible}
-                  onClick={onToggleAnnotationsVisible}
-                  aria-pressed={annotationsVisible}
+                  label="Create social story"
+                  active={socialStoryAvailable}
+                  onClick={onOpenSocialStory}
+                  aria-disabled={!socialStoryAvailable}
+                  disabled={!socialStoryAvailable}
                 >
-                  <IconEye off={!annotationsVisible} />
+                  <IconShare />
                 </NavIconButton>
                 <NavIconButton label="Minimize navigation" onClick={collapse} aria-expanded>
                   <MinimizeIcon />
@@ -201,7 +191,7 @@ export function TimelineNavDock({
             {searchOpen ? (
               <div id="timeline-nav-search" ref={searchWrapRef} className="timeline-nav-dock-search">
                 <ThemeTagCloud activeThemeId={activeThemeId} onSelectTheme={onSelectTheme} />
-                <TimelineSearch variant="dock" nodes={nodes} onJumpToNode={onJumpToNode} />
+                <TimelineSearch variant="dock" nodes={nodes} onJumpToNode={onJumpToNode} onAddTemporaryNode={onAddTemporaryNode} />
               </div>
             ) : null}
             {auth.isAuthenticated && auth.profile ? (
@@ -229,15 +219,6 @@ export function TimelineNavDock({
               </div>
             ) : null}
             <TimelineDockMeta zoom={zoom} statusSuffix={statusSuffix} onZoomLevel={onZoomLevel} />
-            {rangesPanelOpen ? (
-              <div className="timeline-nav-dock-ranges">
-                <LodBandRevealPanel
-                  bands={lodBands}
-                  displayTiers={displayTiers}
-                  onRevealBand={onRevealLodBand}
-                />
-              </div>
-            ) : null}
             <TimelineNavBar
               {...navProps}
               hideTitle

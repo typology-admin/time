@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import { createPortal } from 'react-dom'
 import type { LodBand } from '../../data/types/lodBand'
 import type { LodTier } from '../../data/types/timeline'
+import type { TierRowLayoutMode } from '../../state/tierRowLayout'
 import { LodBandRevealPanel } from './LodBandRevealPanel'
 
 export interface LodBandRevealMenuProps {
@@ -9,6 +10,10 @@ export interface LodBandRevealMenuProps {
   displayTiers: LodTier[]
   anchorRect: DOMRect
   ignoreRef?: RefObject<HTMLElement | null>
+  rowLayoutMode: TierRowLayoutMode
+  onRowLayoutModeChange: (mode: TierRowLayoutMode) => void
+  annotationsVisible: boolean
+  onToggleAnnotationsVisible: () => void
   onRevealBand: (bandId: LodTier) => void
   onClose: () => void
 }
@@ -18,6 +23,10 @@ export function LodBandRevealMenu({
   displayTiers,
   anchorRect,
   ignoreRef,
+  rowLayoutMode,
+  onRowLayoutModeChange,
+  annotationsVisible,
+  onToggleAnnotationsVisible,
   onRevealBand,
   onClose,
 }: LodBandRevealMenuProps) {
@@ -66,10 +75,18 @@ export function LodBandRevealMenu({
       className="tier-filter-menu tier-lod-bands-menu"
       style={{ top: position.top, left: position.left }}
       role="dialog"
-      aria-label="Scale bands"
+      aria-label="Row and scale band settings"
       onClick={(e) => e.stopPropagation()}
     >
-      <LodBandRevealPanel bands={bands} displayTiers={displayTiers} onRevealBand={onRevealBand} />
+      <LodBandRevealPanel
+        bands={bands}
+        displayTiers={displayTiers}
+        onRevealBand={onRevealBand}
+        rowLayoutMode={rowLayoutMode}
+        onRowLayoutModeChange={onRowLayoutModeChange}
+        annotationsVisible={annotationsVisible}
+        onToggleAnnotationsVisible={onToggleAnnotationsVisible}
+      />
     </div>,
     document.body,
   )

@@ -4,6 +4,9 @@ import type { TimelineNode } from './types/timeline'
 
 export type SegmentDetailKind = 'location' | 'work' | 'family' | 'relationship' | 'event'
 
+/** How the detail event's visible timespan was derived. */
+export type SegmentDetailDateSource = 'point' | 'resolved' | 'parent-fallback'
+
 export interface SegmentDetailEvent {
   id: string
   title: string
@@ -12,6 +15,111 @@ export interface SegmentDetailEvent {
   kind: SegmentDetailKind
   /** Wikidata Q-id of the related entity (for Wikipedia links & timeline cross-highlight). */
   relatedQid?: string
+  /** Canonical label for the related entity when we can promote it to a first-class segment. */
+  relatedTitle?: string
+  /** Standalone timespan of the related entity itself (e.g. birth/death or inception/dissolution). */
+  relatedTimeStart?: number
+  relatedTimeEnd?: number
+  relatedEntityType?: 'person' | 'entity'
+  dateSource?: SegmentDetailDateSource
+}
+
+export interface UndatedDetailAnnotation {
+  id: string
+  title: string
+  kind: SegmentDetailKind
+  wikidataId: string | null
+}
+
+function parentSpanMargin(parent: Pick<TimelineNode, 'time_start' | 'time_end'>): number {
+  return Math.max(1, (parent.time_end - parent.time_start) * 0.02)
+}
+
+function spansMatchParent(
+  start: number,
+  end: number,
+  parent: Pick<TimelineNode, 'time_start' | 'time_end'>,
+): boolean {
+  const margin = parentSpanMargin(parent)
+  return (
+    Math.abs(start - parent.time_start) <= margin && Math.abs(end - parent.time_end) <= margin
+  )
+}
+
+export function isPointDetailEvent(event: Pick<SegmentDetailEvent, 'time_start' | 'time_end'>): boolean {
+  return Math.abs(event.time_end - event.time_start) < 0.5
+}
+
+export function detailDateSource(
+  event: SegmentDetailEvent,
+  parent: Pick<TimelineNode, 'time_start' | 'time_end'>,
+): SegmentDetailDateSource {
+  if (event.dateSource) return event.dateSource
+  if (isPointDetailEvent(event)) return 'point'
+  if (spansMatchParent(event.time_start, event.time_end, parent)) return 'parent-fallback'
+  return 'resolved'
+}
+
+/** True when the event has a real point or interval, not a parent-clamped placeholder span. */
+export function hasDefensibleDetailSpan(
+  event: SegmentDetailEvent,
+  parent: Pick<TimelineNode, 'time_start' | 'time_end'>,
+): boolean {
+  const source = detailDateSource(event, parent)
+  if (source === 'parent-fallback') return false
+  if (source === 'point') return true
+  return !spansMatchParent(event.time_start, event.time_end, parent)
+}
+
+function promotionSpanForEvent(
+  event: SegmentDetailEvent,
+  parent: Pick<TimelineNode, 'time_start' | 'time_end'>,
+): { time_start: number; time_end: number; title: string } | null {
+  if (!event.relatedQid) return null
+  // Works belong as dated sub-segments under the expanded parent, not cross-tier promotions.
+  if (event.kind === 'work') return null
+  const title = event.relatedTitle ?? event.title
+
+  if (
+    event.relatedEntityType === 'person' &&
+    typeof event.relatedTimeStart === 'number' &&
+    typeof event.relatedTimeEnd === 'number'
+  ) {
+    return {
+      time_start: event.relatedTimeStart,
+      time_end: event.relatedTimeEnd,
+      title,
+    }
+  }
+
+  if (
+    typeof event.relatedTimeStart === 'number' &&
+    typeof event.relatedTimeEnd === 'number' &&
+    !spansMatchParent(event.relatedTimeStart, event.relatedTimeEnd, parent)
+  ) {
+    return {
+      time_start: event.relatedTimeStart,
+      time_end: event.relatedTimeEnd,
+      title,
+    }
+  }
+
+  if (hasDefensibleDetailSpan(event, parent) && !isPointDetailEvent(event)) {
+    return {
+      time_start: event.time_start,
+      time_end: event.time_end,
+      title,
+    }
+  }
+
+  return null
+}
+
+export function isPromotableRelatedDetail(
+  event: SegmentDetailEvent,
+  parent: Pick<TimelineNode, 'time_start' | 'time_end'>,
+): boolean {
+  return promotionSpanForEvent(event, parent) != null
 }
 
 /** Canonical detail sets keyed by demo catalog slug. */
@@ -528,27 +636,114 @@ export function segmentParentId(node: TimelineNode): string {
   return typeof parent === 'string' ? parent : node.id
 }
 
+function relatedTierForEvent(parent: TimelineNode, event: SegmentDetailEvent): TimelineNode['lod_tier'] {
+  if (event.relatedEntityType === 'person') return 'tier_5_human'
+  if (event.kind === 'work') return parent.lod_tier === 'tier_5_human' ? 'tier_4_cultural' : parent.lod_tier
+  if (event.kind === 'location') return parent.lod_tier
+  return parent.lod_tier
+}
+
+export function promotedRelatedNodesForParent(
+  parent: TimelineNode,
+  events: SegmentDetailEvent[],
+  existingNodes: TimelineNode[] = [],
+): TimelineNode[] {
+  const existingQids = new Set(
+    existingNodes
+      .map((node) => node.wikidata_id?.match(/^(Q\d+)/i)?.[1]?.toUpperCase() ?? null)
+      .filter((qid): qid is string => Boolean(qid)),
+  )
+  const seenPromoted = new Set<string>()
+  const targets = events
+    .map((event) => {
+      const span = promotionSpanForEvent(event, parent)
+      if (!span || !event.relatedQid) return null
+      return { event, span }
+    })
+    .filter((entry): entry is { event: SegmentDetailEvent; span: { time_start: number; time_end: number; title: string } } =>
+      entry != null,
+    )
+
+  return targets
+    .map(({ event, span }) => ({
+      id: `${parent.id}--promoted-${event.id}`,
+      mesh_source: 'global' as const,
+      owner_id: null,
+      entity_type: event.relatedEntityType === 'person' ? 'person' : 'entity',
+      title: span.title,
+      time_start: span.time_start,
+      time_end: span.time_end,
+      lod_tier: relatedTierForEvent(parent, event),
+      metadata: {
+        category: event.relatedEntityType === 'person' ? 'person' : event.kind,
+        detailKind: event.kind,
+        isDetail: false,
+        isPromotedRelated: true,
+        relationLabel: event.title,
+        expansionSourceId: parent.id,
+        expansionSourceQid: parent.wikidata_id,
+        demo: false,
+      },
+      wikidata_id: event.relatedQid ?? null,
+    }))
+    .filter((node) => {
+      const qid = node.wikidata_id?.match(/^(Q\d+)/i)?.[1]?.toUpperCase() ?? null
+      if (!qid) return true
+      if (existingQids.has(qid) || seenPromoted.has(qid)) return false
+      seenPromoted.add(qid)
+      return true
+    })
+}
+
 export function detailNodesForParent(
   parent: TimelineNode,
   events: SegmentDetailEvent[] = getStaticSegmentDetails(parent),
 ): TimelineNode[] {
-  return events.map((d) => ({
-    id: `${parent.id}--detail-${d.id}`,
-    mesh_source: 'global' as const,
-    owner_id: null,
-    entity_type: 'detail',
-    title: d.title,
-    time_start: d.time_start,
-    time_end: d.time_end,
-    lod_tier: parent.lod_tier,
-    metadata: {
-      category: d.kind,
-      detailKind: d.kind,
-      parentId: parent.id,
-      isDetail: true,
-    },
-    wikidata_id: d.relatedQid ?? null,
-  }))
+  const remaining = events.filter(
+    (d) => !isPromotableRelatedDetail(d, parent) && hasDefensibleDetailSpan(d, parent),
+  )
+  return remaining.map((d) => {
+    const usePublicationYear =
+      d.kind === 'work' &&
+      typeof d.relatedTimeStart === 'number' &&
+      typeof d.relatedTimeEnd === 'number' &&
+      !spansMatchParent(d.relatedTimeStart, d.relatedTimeEnd, parent)
+    const time_start = usePublicationYear ? d.relatedTimeStart! : d.time_start
+    const time_end = usePublicationYear ? d.relatedTimeEnd! : d.time_end
+    const title = d.kind === 'work' && d.relatedTitle ? d.relatedTitle : d.title
+    return {
+      id: `${parent.id}--detail-${d.id}`,
+      mesh_source: 'global' as const,
+      owner_id: null,
+      entity_type: 'detail',
+      title,
+      time_start,
+      time_end,
+      lod_tier: parent.lod_tier,
+      metadata: {
+        category: d.kind,
+        detailKind: d.kind,
+        parentId: parent.id,
+        isDetail: true,
+        dateSource: detailDateSource(d, parent),
+      },
+      wikidata_id: d.relatedQid ?? null,
+    }
+  })
+}
+
+export function undatedDetailAnnotationsForParent(
+  parent: TimelineNode,
+  events: SegmentDetailEvent[] = getStaticSegmentDetails(parent),
+): UndatedDetailAnnotation[] {
+  return events
+    .filter((d) => !isPromotableRelatedDetail(d, parent) && !hasDefensibleDetailSpan(d, parent))
+    .map((d) => ({
+      id: d.id,
+      title: d.title,
+      kind: d.kind,
+      wikidataId: d.relatedQid ?? null,
+    }))
 }
 
 const KIND_PREFIX: Record<SegmentDetailKind, string> = {
@@ -557,6 +752,10 @@ const KIND_PREFIX: Record<SegmentDetailKind, string> = {
   family: '◦ ',
   relationship: '♥ ',
   event: '• ',
+}
+
+export function detailKindPrefix(kind: SegmentDetailKind): string {
+  return KIND_PREFIX[kind] ?? ''
 }
 
 export function detailLabelPrefix(node: TimelineNode): string {

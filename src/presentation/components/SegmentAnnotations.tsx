@@ -6,7 +6,8 @@ import {
   type PointerEvent,
 } from 'react'
 import { EMPTY_MULTI_TAP, registerMultiTap, type MultiTapState } from '../../state/doubleTap'
-import { detailLabelPrefix } from '../../data/segmentDetails'
+import { detailLabelPrefix, undatedDetailAnnotationsForParent } from '../../data/segmentDetails'
+import type { SegmentDetailEvent } from '../../data/segmentDetails'
 import type { LodTier, ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import { expandedGroupBounds } from '../../state/segmentAgeAxis'
 import { segmentAccentCss } from '../../state/lod/tierColors'
@@ -19,6 +20,7 @@ import { buildSegmentHighlightState } from '../../state/segmentHighlight'
 import {
   expandedParentChrome,
   layoutDetailClusters,
+  layoutUndatedDetailCluster,
   type DetailClusterAnnotation,
   type DetailClusterItem,
 } from './detailClusterLayout'
@@ -38,6 +40,8 @@ export interface SegmentAnnotationsProps {
   collectionSourceId?: string | null
   themeAnchorIds?: readonly string[]
   subSegmentRevealKey?: number
+  expandedDetails?: SegmentDetailEvent[]
+  loadingDetailsParentId?: string | null
   onRequestDetailWikipedia?: (title: string, wikidataId: string | null, fallbackQid?: string | null) => void
 }
 
@@ -93,6 +97,7 @@ function SegmentLabelButton({
   onZoomSegment,
   emphasized = false,
   detailsActive = false,
+  detailsLoading = false,
   relationsActive = false,
 }: {
   kind: 'pill' | 'external'
@@ -107,6 +112,7 @@ function SegmentLabelButton({
   onZoomSegment?: () => void
   emphasized?: boolean
   detailsActive?: boolean
+  detailsLoading?: boolean
   relationsActive?: boolean
 }) {
   const tapRef = useRef<MultiTapState>(EMPTY_MULTI_TAP)
@@ -171,7 +177,7 @@ function SegmentLabelButton({
             onPointerDown={stopPlotGesture}
             onClick={handleLabelClick}
           >
-            <span className="segment-label-chip">
+            <span className="segment-label-chip" style={{ height: pill.height, borderRadius: pill.height / 2 }}>
               <span className="segment-label-short">{showExpanded ? pill.full : pill.short}</span>
             </span>
           </button>
@@ -181,6 +187,7 @@ function SegmentLabelButton({
               onExpandDetails={onExpandSegment}
               onExpandRelations={onExpandCollection}
               detailsActive={detailsActive}
+              detailsLoading={detailsLoading}
               relationsActive={relationsActive}
             />
           ) : null}
@@ -221,6 +228,7 @@ function SegmentLabelButton({
             onExpandDetails={onExpandSegment}
             onExpandRelations={onExpandCollection}
             detailsActive={detailsActive}
+            detailsLoading={detailsLoading}
             relationsActive={relationsActive}
           />
         ) : null}
@@ -369,6 +377,8 @@ export function SegmentAnnotations({
   collectionSourceId = null,
   themeAnchorIds = [],
   subSegmentRevealKey = 0,
+  expandedDetails = [],
+  loadingDetailsParentId = null,
   onRequestDetailWikipedia,
 }: SegmentAnnotationsProps & { activeThemeId?: string | null }) {
   const [expandedLabelKey, setExpandedLabelKey] = useState<string | null>(null)
@@ -442,6 +452,22 @@ export function SegmentAnnotations({
       ),
     [layout, expandedNodeId, viewport, plotWidth, scaleMode, tierLabelWidth],
   )
+
+  const undatedDetailCluster = useMemo(() => {
+    if (!expandedNodeId || expandedDetails.length === 0) return null
+    const parent = layout.rows.find((r) => r.node.id === expandedNodeId)?.node
+    if (!parent) return null
+    const undated = undatedDetailAnnotationsForParent(parent, expandedDetails)
+    return layoutUndatedDetailCluster(
+      layout,
+      expandedNodeId,
+      undated,
+      viewport,
+      plotWidth,
+      scaleMode,
+      tierLabelWidth,
+    )
+  }, [layout, expandedNodeId, expandedDetails, viewport, plotWidth, scaleMode, tierLabelWidth])
 
   const expandedParentQid = useMemo(() => {
     if (!expandedNodeId) return null
@@ -629,6 +655,7 @@ export function SegmentAnnotations({
     tierLabelWidth,
     selectedNodeId,
     expandedNodeId,
+    loadingDetailsParentId,
     selectedDetailParentId,
     dismissedSubAnnotationIds,
     groupBounds,
@@ -638,6 +665,11 @@ export function SegmentAnnotations({
     () => detailClusters.filter((c) => !dismissedClusterKeys.has(c.key)),
     [detailClusters, dismissedClusterKeys],
   )
+
+  const visibleUndatedCluster =
+    undatedDetailCluster && !dismissedClusterKeys.has(undatedDetailCluster.key)
+      ? undatedDetailCluster
+      : null
 
   const dismissSubAnnotation = (nodeId: string) => {
     setDismissedSubAnnotationIds((prev) => new Set(prev).add(nodeId))
@@ -679,6 +711,22 @@ export function SegmentAnnotations({
               onRequestDetailWikipedia={onRequestDetailWikipedia}
             />
           ))}
+          {visibleUndatedCluster ? (
+            <DetailClusterCard
+              key={visibleUndatedCluster.key}
+              cluster={visibleUndatedCluster}
+              clipLeft={expandedClip.clipLeft}
+              clipTop={expandedClip.clipTop}
+              parentQid={expandedParentQid}
+              selectedNodeId={selectedNodeId}
+              onDismiss={() =>
+                setDismissedClusterKeys((prev) =>
+                  new Set(prev).add(visibleUndatedCluster.key),
+                )
+              }
+              onRequestDetailWikipedia={onRequestDetailWikipedia}
+            />
+          ) : null}
         </div>
       ) : null}
       {subFocusLabels.map(({ kind, item }) => {
@@ -742,6 +790,7 @@ export function SegmentAnnotations({
             onZoomToSegment ? () => onZoomToSegment(item.key) : undefined
           }
           detailsActive={expandedNodeId === item.key}
+          detailsLoading={loadingDetailsParentId === item.key}
           relationsActive={collectionSourceId === item.key}
           emphasized={highlightState.emphasizedNodeIds.has(item.key)}
         />
@@ -767,6 +816,7 @@ export function SegmentAnnotations({
             onZoomToSegment ? () => onZoomToSegment(item.key) : undefined
           }
           detailsActive={expandedNodeId === item.key}
+          detailsLoading={loadingDetailsParentId === item.key}
           relationsActive={collectionSourceId === item.key}
           emphasized={highlightState.emphasizedNodeIds.has(item.key)}
         />

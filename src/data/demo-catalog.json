@@ -2612,7 +2612,7 @@
     1648,
     "tier_3_era",
     "history",
-    "Q12508",
+    "Q12562",
     "medieval"
   ],
   [
@@ -6599,16 +6599,6 @@
     "medieval"
   ],
   [
-    "tiberius",
-    "person",
-    "Tiberius",
-    -42,
-    37,
-    "tier_5_human",
-    "politics",
-    "Q1407"
-  ],
-  [
     "caligula",
     "person",
     "Caligula",
@@ -6757,16 +6747,6 @@
     "tier_0_cosmological",
     "cosmology",
     "Q747522"
-  ],
-  [
-    "inflation-cosmo",
-    "epoch",
-    "Cosmic inflation",
-    -13800000000,
-    -13799500000,
-    "tier_0_cosmological",
-    "cosmology",
-    "Q31990"
   ],
   [
     "bb-nucleosynthesis",
@@ -7089,16 +7069,6 @@
     "Q75450b"
   ],
   [
-    "montreal-protocol",
-    "event",
-    "Montreal Protocol signed",
-    1987,
-    1987,
-    "tier_8_environment",
-    "ecology",
-    "Q188822"
-  ],
-  [
     "paris-agreement",
     "event",
     "Paris Agreement adopted",
@@ -7187,16 +7157,6 @@
     "tier_10_religion",
     "religion",
     "Q432"
-  ],
-  [
-    "protestant-reformation",
-    "movement",
-    "Protestant Reformation",
-    1517,
-    1648,
-    "tier_10_religion",
-    "religion",
-    "Q12562"
   ],
   [
     "buddhism-spread",
@@ -7417,16 +7377,6 @@
     "tier_4_cultural",
     "future:tech",
     "FT:ft-2020-ps5"
-  ],
-  [
-    "ft-2020-jwst",
-    "prediction",
-    "James Webb Space Telescope launched",
-    2021,
-    2021,
-    "tier_4_cultural",
-    "future:space",
-    "FT:ft-2020-jwst"
   ],
   [
     "ft-2021-perseverance",

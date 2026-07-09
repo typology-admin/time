@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>time · typology — Production Readiness &amp; UX/UI Assessment</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --fg: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --card: #ffffff;
+    --good: #16a34a;
+    --warn: #d97706;
+    --bad: #dc2626;
+    --accent: #2563eb;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #09090b;
+      --fg: #fafafa;
+      --muted: #a1a1aa;
+      --border: #27272a;
+      --card: #18181b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.6 -apple-system, "Helvetica Neue", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 26px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); margin: 0 0 32px; font-size: 14px; }
+  h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin: 48px 0 16px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { font-size: 16px; margin: 28px 0 8px; }
+  p { margin: 8px 0; }
+  code { font-family: var(--mono); font-size: 12.5px; background: var(--border); padding: 1px 5px; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .grade { font-family: var(--mono); font-weight: 700; }
+  .g-a { color: var(--good); } .g-b { color: var(--accent); }
+  .g-c { color: var(--warn); } .g-d { color: var(--bad); }
+  .status { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  .ok { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 24px; margin: 16px 0;
+  }
+  ul.check { list-style: none; padding: 0; margin: 8px 0; }
+  ul.check li { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; }
+  ul.check input[type="checkbox"] { margin-top: 4px; accent-color: var(--accent); }
+  ul.check label { cursor: pointer; }
+  .tag {
+    display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+    padding: 1px 7px; border-radius: 99px; margin-right: 6px; vertical-align: 1px;
+  }
+  .p0 { background: #dc262622; color: var(--bad); }
+  .p1 { background: #d9770622; color: var(--warn); }
+  .p2 { background: #2563eb22; color: var(--accent); }
+  .pattern { font-style: italic; color: var(--muted); }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0; }
+  .summary-cell { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .summary-cell .num { font-size: 22px; font-weight: 700; font-family: var(--mono); }
+  .summary-cell .lbl { font-size: 12px; color: var(--muted); }
+  footer { margin-top: 64px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Production Readiness &amp; UX/UI Assessment</h1>
+  <p class="subtitle">time · typology.network — reviewed July 2026 · overall grade <span class="grade g-b">B−</span> (“impressive prototype, not yet a production-grade open source project”)</p>
+
+  <div class="summary-grid">
+    <div class="summary-cell"><div class="num g-a">A−</div><div class="lbl">Product concept &amp; interaction design</div></div>
+    <div class="summary-cell"><div class="num g-b">B</div><div class="lbl">Architecture &amp; internal docs</div></div>
+    <div class="summary-cell"><div class="num g-c">C</div><div class="lbl">Accessibility</div></div>
+    <div class="summary-cell"><div class="num g-d">D</div><div class="lbl">OSS hygiene (license, tests, CI gates)</div></div>
+  </div>
+
+  <h2>Executive summary</h2>
+  <div class="card">
+    <p><strong>What this is:</strong> a seamless zoomable timeline (deep log-time → linear history) built on React 19 + canvas, Supabase/PostGIS viewport queries, LOD tiers, and Cloudflare Pages deploys. The core interaction model — map-like pan/zoom, progressive disclosure via LOD, shareable URL-hash viewports — is genuinely strong and follows the best patterns in the zoomable-UI genre (Google Maps, Figma, ChronoZoom).</p>
+    <p><strong>Verdict:</strong> the product design is ahead of the engineering hygiene. Before calling this a production-grade <em>open source</em> project, four things are non-negotiable: a <strong>LICENSE</strong> (currently missing — the project is legally “all rights reserved” and not open source at all), <strong>a test suite</strong> (currently zero tests), <strong>CI quality gates</strong> (CI currently only deploys), and <strong>community files</strong> (CONTRIBUTING, SECURITY, issue templates).</p>
+  </div>
+
+  <h2>Scorecard</h2>
+  <table>
+    <thead><tr><th>Area</th><th>Grade</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td>Interaction design</td><td class="grade g-a">A−</td><td>Cursor-anchored wheel/pinch zoom, pan, double-tap expand, triple-tap zoom-to-segment, URL hash sync, minimap, LOD bands. Matches map-navigation conventions users already know.</td></tr>
+      <tr><td>Visual design</td><td class="grade g-b">B+</td><td>Coherent “Rams-minimal” token system, glassmorphism panels, dark mode, per-tier accent hues with custom picker. Distinct identity.</td></tr>
+      <tr><td>Information architecture</td><td class="grade g-b">B</td><td>LOD tiers as progressive disclosure is excellent. Tier naming (“Galactic / cosmological” vs “Cosmological”) and the combined/divided row modes need clearer mental-model framing.</td></tr>
+      <tr><td>Accessibility</td><td class="grade g-c">C</td><td>Good: ARIA roles/labels on overlays, HTML buttons for segment labels, <code>:focus-visible</code> styles, Escape handling. Missing: keyboard timeline navigation, <code>prefers-reduced-motion</code>, color-blind-safe redundant encoding, only one responsive breakpoint (520px).</td></tr>
+      <tr><td>Performance</td><td class="grade g-b">B</td><td>Canvas + HTML overlay split is the right pattern. Full repaint per frame with no layer caching or offscreen canvas; fine at current data volume (~800 events), unproven at Wikidata scale.</td></tr>
+      <tr><td>Code quality</td><td class="grade g-b">B</td><td>Strict TypeScript, clean layering (<code>data / state / presentation</code>), ESLint. No tests whatsoever.</td></tr>
+      <tr><td>OSS hygiene</td><td class="grade g-d">D</td><td>No LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue/PR templates. README references a private deploy key workflow. CI deploys without lint/test gates.</td></tr>
+      <tr><td>Docs</td><td class="grade g-b">B+</td><td><code>docs/</code> has ARCHITECTURE, ROADMAP, DEPLOY, DATA-AT-SCALE, LOD-AND-VISIBILITY — better than most young projects. Missing: user-facing docs and a contributor quick-start.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>UX / UI deep dive — pattern-by-pattern</h2>
+
+  <h3>What follows best practice</h3>
+  <table>
+    <thead><tr><th>Observation</th><th>Pattern referenced</th></tr></thead>
+    <tbody>
+      <tr><td>Canvas for thousands of bars, HTML/DOM for labels and actions (buttons, dialogs)</td><td class="pattern">Hybrid canvas–DOM rendering (Figma, Google Sheets) — keeps a11y tree and hover semantics without sacrificing paint performance</td></tr>
+      <tr><td>Viewport encoded in URL hash (<code>#z=…&amp;min=…&amp;max=…</code>)</td><td class="pattern">Deep-linkable state (Google Maps) — supports sharing, back button, and “visibility of system status” (Nielsen #1)</td></tr>
+      <tr><td>LOD tiers reveal detail as you zoom; “Expand details / related” on demand</td><td class="pattern">Progressive disclosure; semantic zoom (Shneiderman’s “overview first, zoom and filter, details on demand”)</td></tr>
+      <tr><td>Confirmation modal before opening Wikipedia externally</td><td class="pattern">User control &amp; freedom (Nielsen #3); no surprise context loss</td></tr>
+      <tr><td>Empty-state copy distinct from error state; build-time env validation with clear runtime error</td><td class="pattern">Helpful empty states; fail loudly, fail early</td></tr>
+      <tr><td>Segment edge-fade when bars continue past the viewport</td><td class="pattern">Off-screen continuation affordance (scroll shadows / fade hints)</td></tr>
+      <tr><td>Custom color picker with SV square, hue slider, RGB, eyedropper</td><td class="pattern">Familiarity — mirrors the macOS/Chrome native picker layout users already know (Jakob’s Law)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>UX concerns to address</h3>
+  <table>
+    <thead><tr><th>Concern</th><th>Pattern violated / recommendation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Gesture overload:</strong> 1 click = select, 2 = expand, 2 again = Wikipedia, 3 = zoom, shift+2 = collection. None are discoverable without reading the About modal.</td><td class="pattern">Recognition over recall (Nielsen #6). Add a first-run coach-mark tour and a persistent context menu (right-click / long-press) exposing the same actions as visible menu items.</td></tr>
+      <tr><td><strong>Hover-revealed controls</strong> (gear, sidebar toggles) are invisible on touch devices.</td><td class="pattern">Hover is not a contract (touch-first design). Show controls persistently at reduced opacity, or on tap.</td></tr>
+      <tr><td><strong>Keyboard access:</strong> canvas pan/zoom and segment traversal are pointer-only; only 2 components handle keys.</td><td class="pattern">WCAG 2.1.1 (keyboard). Add arrow-key pan, +/− zoom, Tab/roving-tabindex through visible segments.</td></tr>
+      <tr><td><strong>Color as sole differentiator</strong> for tiers/rows.</td><td class="pattern">WCAG 1.4.1 (use of color). Row labels help; consider subtle texture or icon per tier and verify contrast of pastel bars in light mode.</td></tr>
+      <tr><td><strong>No motion preferences:</strong> animated transitions ignore <code>prefers-reduced-motion</code>.</td><td class="pattern">WCAG 2.3.3. One media query gates all transitions.</td></tr>
+      <tr><td><strong>Single 520px breakpoint;</strong> dense sidebar + canvas on tablets untested.</td><td class="pattern">Responsive design; test 768/1024 breakpoints, and small-height landscape phones.</td></tr>
+      <tr><td><strong>Preferences live in localStorage only</strong> (tier colors, layout mode) though accounts exist.</td><td class="pattern">Preference sync — users expect settings to follow their account (see Linear, Figma).</td></tr>
+      <tr><td><strong>Undo:</strong> destructive-ish actions (reset colors, hide segments) have no undo, only reset.</td><td class="pattern">Forgiveness / undo over confirm (Nielsen #3, #5). Add toast-with-undo.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Production-readiness checklist</h2>
+  <p style="color:var(--muted); font-size:13px">Checkbox state persists in your browser (localStorage).</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">Open source hygiene <span class="status bad">— blocking</span></h3>
+    <ul class="check">
+      <li><input type="checkbox" id="c1"><label for="c1"><span class="tag p0">P0</span>Add a <strong>LICENSE</strong> file (decide: MIT/Apache-2.0 for adoption vs AGPL for copyleft). Without it the project is not legally open source.</label></li>
+      <li><input type="checkbox" id="c2"><label for="c2"><span class="tag p0">P0</span>Add <strong>CONTRIBUTING.md</strong> (setup, PR flow, code style) and <strong>CODE_OF_CONDUCT.md</strong>.</label></li>
+      <li><input type="checkbox" id="c3"><label for="c3"><span class="tag p0">P0</span>Add <strong>SECURITY.md</strong> with a disclosure contact (app handles auth + user data via Supabase).</label></li>
+      <li><input type="checkbox" id="c4"><label for="c4"><span class="tag p1">P1</span>GitHub issue &amp; PR templates; enable Discussions for questions.</label></li>
+      <li><input type="checkbox" id="c5"><label for="c5"><span class="tag p1">P1</span>Scrub README of private-infra details (deploy key path, Supabase project ref) into a maintainer-only doc; keep public README contributor-focused.</label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Quality &amp; testing <span class="status bad">— blocking</span></h3>
+    <ul class="check">
+      <li><input type="checkbox" id="c6"><label for="c6"><span class="tag p0">P0</span>Introduce Vitest; unit-test the pure math first: <code>timeAxis</code> (log/linear mapping), <code>tierLayout</code> lane packing, <code>segmentHitTest</code>, <code>tierColorUtils</code>.</label></li>
+      <li><input type="checkbox" id="c7"><label for="c7"><span class="tag p1">P1</span>Playwright smoke test: app loads, segments render, zoom updates URL hash, expand shows details.</label></li>
+      <li><input type="checkbox" id="c8"><label for="c8"><span class="tag p0">P0</span>CI gate on PRs: <code>lint + typecheck + test</code> must pass before deploy job (currently deploy-only on push to main).</label></li>
+      <li><input type="checkbox" id="c9"><label for="c9"><span class="tag p2">P2</span>Visual regression snapshots for canvas rendering (the stripe-artifact bug this week would have been caught).</label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Accessibility (WCAG 2.2 AA target)</h3>
+    <ul class="check">
+      <li><input type="checkbox" id="c10"><label for="c10"><span class="tag p1">P1</span>Keyboard navigation: arrow-key pan, <code>+/−</code> zoom, focusable segment traversal.</label></li>
+      <li><input type="checkbox" id="c11"><label for="c11"><span class="tag p1">P1</span><code>prefers-reduced-motion</code> media query gating all transitions/animations.</label></li>
+      <li><input type="checkbox" id="c12"><label for="c12"><span class="tag p1">P1</span>Contrast audit of pastel segment fills + label chips in both themes (WCAG 1.4.3/1.4.11).</label></li>
+      <li><input type="checkbox" id="c13"><label for="c13"><span class="tag p2">P2</span>Screen-reader review: the canvas has one <code>aria-label</code>; expose a parallel list/table view of visible segments (also great for SEO).</label></li>
+      <li><input type="checkbox" id="c14"><label for="c14"><span class="tag p2">P2</span>Touch targets ≥ 24×24 px (WCAG 2.5.8) — audit 28px swatch, dismiss ×, hue thumbs.</label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Product / UX</h3>
+    <ul class="check">
+      <li><input type="checkbox" id="c15"><label for="c15"><span class="tag p1">P1</span>First-run onboarding: 3-step coach marks (drag to pan · scroll to zoom · double-click to expand).</label></li>
+      <li><input type="checkbox" id="c16"><label for="c16"><span class="tag p1">P1</span>Context menu (right-click / long-press) on segments exposing select / expand / zoom / Wikipedia as labeled items.</label></li>
+      <li><input type="checkbox" id="c17"><label for="c17"><span class="tag p2">P2</span>Sync user preferences (tier colors, layout, hidden bands) to Supabase profile when signed in.</label></li>
+      <li><input type="checkbox" id="c18"><label for="c18"><span class="tag p2">P2</span>Toast-with-undo for reset color / hide segment actions.</label></li>
+      <li><input type="checkbox" id="c19"><label for="c19"><span class="tag p2">P2</span>Loading skeletons for detail expansion (Wikidata fetches can be slow / 429-throttled).</label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Data, performance &amp; ops</h3>
+    <ul class="check">
+      <li><input type="checkbox" id="c20"><label for="c20"><span class="tag p1">P1</span>Finish Wikidata ingestion pipeline with validation (<code>time_start/end</code>, LOD assignment) — currently demo catalog (~800 events).</label></li>
+      <li><input type="checkbox" id="c21"><label for="c21"><span class="tag p1">P1</span>Client-side error tracking (e.g. Sentry) + basic web-vitals reporting.</label></li>
+      <li><input type="checkbox" id="c22"><label for="c22"><span class="tag p2">P2</span>Render profiling at 10k+ segments; consider dirty-rect or offscreen-canvas caching before scale-up.</label></li>
+      <li><input type="checkbox" id="c23"><label for="c23"><span class="tag p2">P2</span>Wire the KV edge cache (<code>workers/cache/</code> stub) keyed by viewport + LOD.</label></li>
+      <li><input type="checkbox" id="c24"><label for="c24"><span class="tag p1">P1</span>Commit or split the current large uncommitted working set; adopt small reviewable PRs going forward.</label></li>
+    </ul>
+  </div>
+
+  <h2>Resolved clarifications</h2>
+  <table>
+    <thead><tr><th>#</th><th>Decision</th><th>Implication</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>MIT license</strong></td><td>Proceed with permissive OSS packaging; the demo catalog should be MIT-compatible too.</td></tr>
+      <tr><td>2</td><td><strong>Audience = general public + education</strong></td><td>Bias onboarding, copy, shareability, and classroom-safe defaults toward explainability over expert density.</td></tr>
+      <tr><td>3</td><td><strong>Demo content should be MIT-licensed too</strong></td><td>Document provenance and avoid shipping any incompatible editorial additions.</td></tr>
+      <tr><td>4</td><td><strong>Personal timelines private first, shareable by user choice</strong></td><td>Default RLS must remain private; sharing should be explicit and revocable.</td></tr>
+      <tr><td>5</td><td><strong>Add mobile mode</strong></td><td>Touch-first affordances move from nice-to-have to roadmap requirement.</td></tr>
+      <tr><td>6</td><td><strong>Scale the demo catalog; reserve API calls for deep-dive detail/related fetches</strong></td><td>Push more breadth into seeded data, and use live calls sparingly for rich exploration.</td></tr>
+      <tr><td>7</td><td><strong>Repo rename deferred</strong></td><td>Keep current name for now; treat any brand rename as a separate migration event.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Extracted implementation roadmap</h2>
+  <div class="card">
+    <ul class="check">
+      <li><input type="checkbox" id="r1"><label for="r1"><span class="tag p0">P0</span>Add <strong>MIT LICENSE</strong> plus CONTRIBUTING, SECURITY, and CODE_OF_CONDUCT files so the project is actually open source.</label></li>
+      <li><input type="checkbox" id="r2"><label for="r2"><span class="tag p0">P0</span>Add Vitest and CI quality gates (<code>lint + typecheck + test</code>) before deploy.</label></li>
+      <li><input type="checkbox" id="r3"><label for="r3"><span class="tag p1">P1</span>Build a <strong>mobile mode</strong> with visible controls on touch, larger targets, and at least tablet/phone breakpoints.</label></li>
+      <li><input type="checkbox" id="r4"><label for="r4"><span class="tag p1">P1</span>Expand the demo catalog substantially so the default public/education experience relies less on live API fetches.</label></li>
+      <li><input type="checkbox" id="r5"><label for="r5"><span class="tag p1">P1</span>Keep live API calls for <strong>details and related deep dives</strong>, not for baseline browsing.</label></li>
+      <li><input type="checkbox" id="r6"><label for="r6"><span class="tag p1">P1</span>Add classroom-friendly onboarding and a shareable “Did you know?” story flow for public education distribution.</label></li>
+      <li><input type="checkbox" id="r7"><label for="r7"><span class="tag p2">P2</span>Design explicit private-by-default sharing controls for personal timelines (generate/revoke links, visibility indicator, copy link).</label></li>
+    </ul>
+  </div>
+
+  <h2>Things to clarify (decisions needed from the maintainer)</h2>
+  <table>
+    <thead><tr><th>#</th><th>Question</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>License intent</strong> — permissive (MIT/Apache-2.0) or copyleft (AGPL)?</td><td>Blocks every other OSS decision; AGPL deters SaaS forks, MIT maximizes adoption.</td></tr>
+      <tr><td>2</td><td><strong>Audience</strong> — education/general public, researchers, or personal-timeline users?</td><td>Drives onboarding depth, data curation standards, and GTM below.</td></tr>
+      <tr><td>3</td><td><strong>Is the demo catalog editorially owned?</strong> Who arbitrates disputed dates/labels (e.g. empire boundaries)?</td><td>Historical data invites disputes; need a documented sourcing policy (Wikidata QIDs already help).</td></tr>
+      <tr><td>4</td><td><strong>Personal mesh scope</strong> — private only, or shareable/public personal timelines?</td><td>Changes RLS design, moderation needs, and the GTM story.</td></tr>
+      <tr><td>5</td><td><strong>Mobile ambition</strong> — first-class touch product or desktop-first with graceful degradation?</td><td>Determines how much to invest in touch affordances vs. keyboard/desktop polish.</td></tr>
+      <tr><td>6</td><td><strong>Wikidata dependency policy</strong> — live API calls from clients (rate limits, privacy) vs. server-side ingestion snapshots?</td><td>Client-side calls leak user IPs to Wikimedia and hit 429s; ingestion adds ops burden.</td></tr>
+      <tr><td>7</td><td><strong>Name/brand</strong> — “time · typology” vs a standalone project name for OSS discoverability?</td><td>Affects repo name, domain, and searchability on GitHub.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Go-to-market strategy (brief)</h2>
+  <div class="card">
+    <p><strong>Positioning:</strong> “Google Maps for time” — the only open source timeline that zooms seamlessly from the Big Bang to yesterday, backed by Wikidata. Lead with the demo, not the tech.</p>
+    <p><strong>Wedge audiences (in order):</strong></p>
+    <ol>
+      <li><strong>Educators &amp; students</strong> — history/earth-science classrooms; shareable URL views map directly to lesson plans. Low acquisition cost, high word-of-mouth.</li>
+      <li><strong>Data-viz &amp; OSS community</strong> — Hacker News / r/dataisbeautiful launch; the deep-time log-zoom demo is inherently screenshot-able. Prepare a 30-second screen capture and a “how the LOD system works” technical blog post (developers share architecture writeups).</li>
+      <li><strong>Wikimedia ecosystem</strong> — present as a Wikidata visualization client; their community amplifies tools that showcase their data and may contribute curation.</li>
+    </ol>
+    <p><strong>Launch sequence:</strong> (1) fix P0 hygiene → (2) polish one jaw-drop default view + onboarding → (3) Show HN + Wikidata mailing list + a niche-education newsletter, same week → (4) convert interest into contributors via good-first-issues on the curation pipeline (data tasks are the easiest first PRs).</p>
+    <p><strong>Sustainability:</strong> keep the viewer free/open; optional paths later — hosted accounts with synced personal timelines (freemium), GitHub Sponsors/Open Collective, and institutional licensing for schools (embeddable widget). Avoid ads; they would poison both the aesthetic and the education wedge.</p>
+    <p><strong>North-star metric:</strong> weekly shared-view links opened (captures both engagement and viral loop). Guardrail: contributor count and time-to-first-PR.</p>
+  </div>
+
+  <footer>
+    Generated as part of a production-readiness review · assessment reflects the repository state on July 9, 2026 (798-event demo catalog, Phase 3 “Navigation &amp; scale” ~90% per ROADMAP.md). Checkbox state is stored locally in your browser only.
+  </footer>
+</main>
+<script>
+  for (const box of document.querySelectorAll('ul.check input[type="checkbox"]')) {
+    const key = 'time-prod-readiness:' + box.id
+    box.checked = localStorage.getItem(key) === '1'
+    box.addEventListener('change', () => {
+      localStorage.setItem(key, box.checked ? '1' : '0')
+    })
+  }
+</script>
+</body>
+</html>

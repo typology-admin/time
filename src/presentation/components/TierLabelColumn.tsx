@@ -4,23 +4,16 @@ import { useCoarsePointer } from '../../state/hooks/useCoarsePointer'
 import type { LodBand } from '../../data/types/lodBand'
 import type { LodTier } from '../../data/types/timeline'
 import { lodTierLabel } from '../../state/lod/tiers'
-import { TIER_FILTER_OPTIONS, type TierFilterState } from '../../state/tierFilters'
+import { tierRowAccentCss } from '../../state/lod/tierColors'
+import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
 import type { TierExpansionMode } from '../../state/tierExpansion'
+import { TIER_FILTER_OPTIONS, type TierFilterState } from '../../state/tierFilters'
+import type { TierRowLayoutMode } from '../../state/tierRowLayout'
 import { TIER_LABEL_WIDTH_COLLAPSED, TIER_LABEL_WIDTH_EXPANDED } from '../../state/tierSidebar'
 import type { TierBandLayout } from '../canvas/tierLayout'
 import { IconGear } from './navIcons'
 import { LodBandRevealMenu } from './LodBandRevealMenu'
 import { TierFilterMenu } from './TierFilterMenu'
-
-const TIER_ACCENT_CLASS: Partial<Record<LodTier, string>> = {
-  tier_5_human: 'tier-label-btn--human',
-  tier_7_economy: 'tier-label-btn--economy',
-  tier_6_science: 'tier-label-btn--science',
-  tier_4_cultural: 'tier-label-btn--cultural',
-  tier_3_era: 'tier-label-btn--era',
-  tier_2_geologic: 'tier-label-btn--geologic',
-  tier_1_galactic: 'tier-label-btn--galactic',
-}
 
 const TIER_SHORT: Partial<Record<LodTier, string>> = {
   tier_5_human: 'H',
@@ -48,6 +41,13 @@ export interface TierLabelColumnProps {
   onToggleFilter: (tier: LodTier, filterId: string) => void
   onResetTierFilters: (tier: LodTier) => void
   onRevealLodBand: (bandId: LodTier) => void
+  rowLayoutMode: TierRowLayoutMode
+  onRowLayoutModeChange: (mode: TierRowLayoutMode) => void
+  annotationsVisible: boolean
+  onToggleAnnotationsVisible: () => void
+  tierAccentHues: TierAccentHueOverrides
+  onTierAccentHueChange: (tier: LodTier, hue: number) => void
+  onResetTierAccentHue: (tier: LodTier) => void
 }
 
 export function TierLabelColumn({
@@ -62,6 +62,13 @@ export function TierLabelColumn({
   onToggleFilter,
   onResetTierFilters,
   onRevealLodBand,
+  rowLayoutMode,
+  onRowLayoutModeChange,
+  annotationsVisible,
+  onToggleAnnotationsVisible,
+  tierAccentHues,
+  onTierAccentHueChange,
+  onResetTierAccentHue,
 }: TierLabelColumnProps) {
   const coarsePointer = useCoarsePointer()
   const lodBandsBtnRef = useRef<HTMLButtonElement>(null)
@@ -71,6 +78,8 @@ export function TierLabelColumn({
   } | null>(null)
   const [lodBandsMenu, setLodBandsMenu] = useState<DOMRect | null>(null)
   const width = sidebarCollapsed ? TIER_LABEL_WIDTH_COLLAPSED : TIER_LABEL_WIDTH_EXPANDED
+  const holistic = bands.length > 0 && bands.every((b) => b.holistic)
+  const holisticHeight = bands[0]?.height ?? 0
 
   const toggleLodBandsMenu = () => {
     if (lodBandsMenu) {
@@ -86,43 +95,8 @@ export function TierLabelColumn({
 
   return (
     <div className="tier-label-column-wrap" style={{ width }}>
-      <div
-        className={`tier-label-column${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}
-        style={{ minHeight: '100%' }}
-      >
-        {bands.map((band) => {
-          const hasFilters = Boolean(TIER_FILTER_OPTIONS[band.tier]?.length)
-          return (
-            <TierLabelRow
-              key={band.tier}
-              band={band}
-              sidebarCollapsed={sidebarCollapsed}
-              hasFilters={hasFilters}
-              filterOpen={filterMenu?.tier === band.tier}
-              coarsePointer={coarsePointer}
-              tierLabelMap={tierLabelMap}
-              onCycleTier={onCycleTier}
-              onToggleFilterMenu={(rect) => {
-                setLodBandsMenu(null)
-                if (filterMenu?.tier === band.tier) setFilterMenu(null)
-                else setFilterMenu({ tier: band.tier, anchorRect: rect })
-              }}
-            />
-          )
-        })}
-
-        {filterMenu ? (
-          <TierFilterMenu
-            tier={filterMenu.tier}
-            filters={filters}
-            anchorRect={filterMenu.anchorRect}
-            onToggle={onToggleFilter}
-            onReset={onResetTierFilters}
-            onClose={() => setFilterMenu(null)}
-          />
-        ) : null}
-      </div>
-      <div className="tier-sidebar-controls">
+      <div className="tier-sidebar-controls-anchor" aria-hidden>
+        <div className="tier-sidebar-controls">
         <button
           type="button"
           className="tier-sidebar-toggle"
@@ -146,12 +120,73 @@ export function TierLabelColumn({
             e.stopPropagation()
             toggleLodBandsMenu()
           }}
-          title="Show more scale bands"
-          aria-label="Show more scale bands"
+          title="Row and scale band settings"
+          aria-label="Row and scale band settings"
           aria-expanded={lodBandsMenu !== null}
         >
           <IconGear size={14} />
         </button>
+        </div>
+      </div>
+      <div
+        className={`tier-label-column${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}
+        style={{ minHeight: '100%' }}
+      >
+        {holistic ? (
+          <div
+            className="tier-label-holistic-stack"
+            style={{ top: 0, height: holisticHeight }}
+          >
+            {bands.map((band) => (
+                <TierLabelRow
+                  key={band.tier}
+                  band={band}
+                  sidebarCollapsed={sidebarCollapsed}
+                  filterOpen={filterMenu?.tier === band.tier}
+                  coarsePointer={coarsePointer}
+                  tierLabelMap={tierLabelMap}
+                  onCycleTier={onCycleTier}
+                  onToggleFilterMenu={(rect) => {
+                    setLodBandsMenu(null)
+                    if (filterMenu?.tier === band.tier) setFilterMenu(null)
+                    else setFilterMenu({ tier: band.tier, anchorRect: rect })
+                  }}
+                  holistic
+                />
+              ))}
+          </div>
+        ) : (
+          bands.map((band) => (
+              <TierLabelRow
+                key={band.tier}
+                band={band}
+                sidebarCollapsed={sidebarCollapsed}
+                filterOpen={filterMenu?.tier === band.tier}
+                coarsePointer={coarsePointer}
+                tierLabelMap={tierLabelMap}
+                onCycleTier={onCycleTier}
+                onToggleFilterMenu={(rect) => {
+                  setLodBandsMenu(null)
+                  if (filterMenu?.tier === band.tier) setFilterMenu(null)
+                  else setFilterMenu({ tier: band.tier, anchorRect: rect })
+                }}
+              />
+            ))
+        )}
+
+        {filterMenu ? (
+          <TierFilterMenu
+            tier={filterMenu.tier}
+            filters={filters}
+            tierAccentHues={tierAccentHues}
+            anchorRect={filterMenu.anchorRect}
+            onToggle={onToggleFilter}
+            onReset={onResetTierFilters}
+            onTierAccentHueChange={onTierAccentHueChange}
+            onResetTierAccentHue={onResetTierAccentHue}
+            onClose={() => setFilterMenu(null)}
+          />
+        ) : null}
       </div>
       {lodBandsMenu ? (
         <LodBandRevealMenu
@@ -159,6 +194,10 @@ export function TierLabelColumn({
           displayTiers={displayTiers}
           anchorRect={lodBandsMenu}
           ignoreRef={lodBandsBtnRef}
+          rowLayoutMode={rowLayoutMode}
+          onRowLayoutModeChange={onRowLayoutModeChange}
+          annotationsVisible={annotationsVisible}
+          onToggleAnnotationsVisible={onToggleAnnotationsVisible}
           onRevealBand={onRevealLodBand}
           onClose={() => setLodBandsMenu(null)}
         />
@@ -191,24 +230,26 @@ function LayersIcon({ collapsed }: { collapsed: boolean }) {
 function TierLabelRow({
   band,
   sidebarCollapsed,
-  hasFilters,
   filterOpen,
   coarsePointer,
   tierLabelMap,
   onCycleTier,
   onToggleFilterMenu,
+  holistic = false,
 }: {
   band: TierBandLayout
   sidebarCollapsed: boolean
-  hasFilters: boolean
   filterOpen: boolean
   coarsePointer: boolean
   tierLabelMap?: Record<string, string>
   onCycleTier: (tier: LodTier) => void
   onToggleFilterMenu: (rect: DOMRect) => void
+  holistic?: boolean
 }) {
   const rowRef = useRef<HTMLDivElement>(null)
   const lastTapRef = useRef({ time: 0, x: 0, y: 0 })
+  const hasFilters = Boolean(TIER_FILTER_OPTIONS[band.tier]?.length)
+  const rowAccent = tierRowAccentCss(band.tier)
 
   const openFilterMenu = () => {
     const rect = rowRef.current?.getBoundingClientRect()
@@ -218,12 +259,13 @@ function TierLabelRow({
   return (
     <div
       ref={rowRef}
-      className="tier-label-row"
-      style={{ top: band.yTop, height: band.height }}
+      className={`tier-label-row${holistic ? ' tier-label-row--holistic' : ''}`}
+      style={holistic ? undefined : { top: band.yTop, height: band.height }}
     >
       <button
         type="button"
-        className={`tier-label-btn ${TIER_ACCENT_CLASS[band.tier] ?? 'tier-label-btn--era'} tier-label-btn--${band.expansion}${filterOpen ? ' is-filter-open' : ''}`}
+        className={`tier-label-btn tier-label-btn--${band.expansion}${filterOpen ? ' is-filter-open' : ''}`}
+        style={{ borderLeftColor: rowAccent }}
         title="Tap ▾ to collapse or expand this row"
         aria-expanded={band.expansion !== 'collapsed'}
         onClick={(e) => {
@@ -276,12 +318,12 @@ function TierLabelRow({
           <span className="tier-label-text">{lodTierLabel(band.tier, tierLabelMap)}</span>
         )}
       </button>
-      {hasFilters && !sidebarCollapsed ? (
+      {!sidebarCollapsed ? (
         <button
           type="button"
           className={`tier-label-settings-btn${filterOpen ? ' is-filter-open is-visible' : ''}`}
-          title="Choose which segments appear"
-          aria-label={`Filter segments in ${lodTierLabel(band.tier, tierLabelMap)}`}
+          title="Row settings"
+          aria-label={`Settings for ${lodTierLabel(band.tier, tierLabelMap)}`}
           aria-expanded={filterOpen}
           onClick={(e) => {
             e.stopPropagation()

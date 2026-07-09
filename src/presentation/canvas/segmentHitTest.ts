@@ -1,4 +1,5 @@
 import type { TimelineNode, ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
+import { flowThicknessAtX } from '../../data/timeflowSeries'
 import { yearToX } from '../../state/timeAxis'
 import type { LaidOutNode, TimelineLayout } from './tierLayout'
 
@@ -63,8 +64,17 @@ export function hitTestSegment(
     if (!geom) continue
     if (x < geom.left || x > geom.right) continue
 
-    const y0 = row.y
-    const y1 = row.y + row.barHeight
+    const flowBand = flowThicknessAtX(
+      row.node,
+      x,
+      row.y,
+      row.barHeight,
+      viewport,
+      width,
+      scaleMode,
+    )
+    const y0 = flowBand?.y0 ?? row.y
+    const y1 = flowBand?.y1 ?? row.y + row.barHeight
     const yMiss = y < y0 ? y0 - y : y > y1 ? y - y1 : 0
     if (yMiss > LANE_HIT_SLOP_PX) continue
 

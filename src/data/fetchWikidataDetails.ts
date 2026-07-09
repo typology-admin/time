@@ -1,4 +1,4 @@
-import type { SegmentDetailEvent, SegmentDetailKind } from './segmentDetails'
+import type { SegmentDetailDateSource, SegmentDetailEvent, SegmentDetailKind } from './segmentDetails'
 
 const WIKIDATA_API = 'https://www.wikidata.org/w/api.php'
 
@@ -48,6 +48,8 @@ type WikidataEntity = {
   labels?: { en?: { value: string } }
 }
 
+const PERSON_INSTANCE_QID = 'Q5'
+
 function normalizeQid(wikidataId: string): string | null {
   const match = wikidataId.match(/^(Q\d+)/i)
   return match ? match[1].toUpperCase() : null
@@ -92,6 +94,50 @@ function yearsFromRelatedEntity(entity: WikidataEntity | undefined): {
   }
   if (years.length === 0) return null
   return { start: Math.min(...years), end: Math.max(...years) }
+}
+
+function personLifespanFromEntity(
+  entity: WikidataEntity | undefined,
+  presentYear = new Date().getFullYear(),
+): { start: number; end: number } | null {
+  if (!entity?.claims) return null
+  const birth = entity.claims.P569?.[0]?.mainsnak
+  const death = entity.claims.P570?.[0]?.mainsnak
+  const birthYear =
+    birth?.snaktype === 'value' && birth.datavalue?.type === 'time'
+      ? parseWikidataYear(String(birth.datavalue.value?.time ?? ''))
+      : null
+  const deathYear =
+    death?.snaktype === 'value' && death.datavalue?.type === 'time'
+      ? parseWikidataYear(String(death.datavalue.value?.time ?? ''))
+      : null
+  if (birthYear == null && deathYear == null) return null
+  return {
+    start: birthYear ?? deathYear!,
+    end: deathYear ?? Math.max(birthYear ?? presentYear, presentYear),
+  }
+}
+
+function entityInstanceQids(entity: WikidataEntity | undefined): string[] {
+  if (!entity?.claims) return []
+  const out: string[] = []
+  for (const claim of entity.claims.P31 ?? []) {
+    const qid = entityQidFromSnak(claim.mainsnak)
+    if (qid) out.push(qid)
+  }
+  return out
+}
+
+function relatedEntityType(entity: WikidataEntity | undefined): 'person' | 'entity' {
+  if (!entity?.claims) return 'entity'
+  if ((entity.claims.P569?.length ?? 0) > 0 || (entity.claims.P570?.length ?? 0) > 0) return 'person'
+  return entityInstanceQids(entity).includes(PERSON_INSTANCE_QID) ? 'person' : 'entity'
+}
+
+function standaloneRelatedSpan(
+  entity: WikidataEntity | undefined,
+): { start: number; end: number } | null {
+  return personLifespanFromEntity(entity) ?? yearsFromRelatedEntity(entity)
 }
 
 function resolveEntityClaimYears(
@@ -198,7 +244,10 @@ export async function fetchWikidataSegmentDetails(
     time_start: number,
     time_end: number,
     idSuffix: string,
+    dateSource: SegmentDetailDateSource,
     relatedQid?: string,
+    relatedTitle?: string,
+    relatedEntity?: WikidataEntity,
   ) => {
     if (!spanOverlapsParent(time_start, time_end, parent.time_start, parent.time_end)) return
     const [s, e] = clampRange(time_start, time_end, parent.time_start, parent.time_end)
@@ -211,22 +260,48 @@ export async function fetchWikidataSegmentDetails(
       time_start: s,
       time_end: e,
       kind: spec.kind,
+      dateSource,
       relatedQid,
+      relatedTitle,
+      relatedTimeStart: standaloneRelatedSpan(relatedEntity)?.start,
+      relatedTimeEnd: standaloneRelatedSpan(relatedEntity)?.end,
+      relatedEntityType: relatedEntityType(relatedEntity),
     })
   }
 
   for (const item of pendingTime) {
-    pushEvent(item.spec, item.spec.title(''), item.time_start, item.time_end, String(item.time_start))
+    pushEvent(
+      item.spec,
+      item.spec.title(''),
+      item.time_start,
+      item.time_end,
+      String(item.time_start),
+      'point',
+    )
   }
 
   for (const item of pendingEntities) {
-    let resolved = resolveEntityClaimYears(item.claim, related[item.entityQid])
+    const relatedEntity = related[item.entityQid]
+    let resolved = resolveEntityClaimYears(item.claim, relatedEntity)
+    let dateSource: SegmentDetailDateSource = 'resolved'
     if (!resolved && item.spec.parentSpanFallback !== false) {
       resolved = { start: parent.time_start, end: parent.time_end }
+      dateSource = 'parent-fallback'
     }
     if (!resolved) continue
-    const title = item.spec.title(labelFor(labels, item.entityQid))
-    pushEvent(item.spec, title, resolved.start, resolved.end, item.entityQid, item.entityQid)
+    const entityLabel = labelFor(labels, item.entityQid)
+    const title = item.spec.title(entityLabel)
+    pushEvent(
+      item.spec,
+      title,
+      resolved.start,
+      resolved.end,
+      item.entityQid,
+      dateSource,
+      item.entityQid,
+      entityLabel,
+      relatedEntity,
+    )
   }
 
   return events.sort((a, b) => a.time_start - b.time_start).slice(0, 36)

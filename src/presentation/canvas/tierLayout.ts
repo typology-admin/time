@@ -6,7 +6,7 @@ import {
   SEGMENT_AXIS_HEIGHT,
 } from '../../state/segmentAgeAxis'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
-import { detailNodesForParent } from '../../data/segmentDetails'
+import { detailNodesForParent, promotedRelatedNodesForParent } from '../../data/segmentDetails'
 import {
   buildSegmentHighlightState,
   emphasisForNode,
@@ -14,6 +14,8 @@ import {
 } from '../../state/segmentHighlight'
 import { DISPLAY_TIERS_TOP_TO_BOTTOM } from '../../state/lod/displayTiers'
 import type { TierExpansionMode } from '../../state/tierExpansion'
+import type { TierRowLayoutMode } from '../../state/tierRowLayout'
+import { getSegmentThickness } from '../../state/lod/timeflowMetrics'
 
 /** @deprecated Use tierLabelWidth() from state/tierSidebar — width is passed into layout consumers. */
 export const TIER_LABEL_WIDTH = 172
@@ -33,6 +35,8 @@ export interface TierBandLayout {
   height: number
   laneCount: number
   expansion: TierExpansionMode
+  /** When true, all bands share one plot row (holistic overlap layout). */
+  holistic?: boolean
 }
 
 export interface LaidOutNode {
@@ -183,22 +187,32 @@ function packTierWithDetailsBelowParent(
   return [...bumpedMain, ...detailPlaced]
 }
 
-function computeTierLaneCount(
+function computeTierLaneHeights(
   tierNodes: TimelineNode[],
   mode: TierExpansionMode,
   expandedNodeId: string | null,
-): number {
-  if (mode === 'collapsed' || tierNodes.length === 0) return 0
+): number[] {
+  if (mode === 'collapsed' || tierNodes.length === 0) return []
   const { mainNodes, detailNodes } = splitTierNodes(tierNodes)
-  if (mainNodes.length === 0) return 0
+  if (mainNodes.length === 0) return []
   const packed = packTierWithDetailsBelowParent(mainNodes, detailNodes, expandedNodeId)
-  return maxLaneIndex(packed)
+  const laneCount = maxLaneIndex(packed)
+  const heights = new Array(laneCount).fill(0)
+  for (const { node, tierLane } of packed) {
+    if (tierLane >= 0 && tierLane < laneCount) {
+      const h = getSegmentThickness(node)
+      if (h > heights[tierLane]) {
+        heights[tierLane] = h
+      }
+    }
+  }
+  return heights
 }
 
-function naturalBandHeight(laneCount: number, mode: TierExpansionMode): number {
-  if (mode === 'collapsed') return COLLAPSED_BAND_HEIGHT
-  if (laneCount === 0) return COLLAPSED_BAND_HEIGHT
-  return LANE_PAD_TOP + laneCount * (BAR_HEIGHT + LANE_GAP) - LANE_GAP + 4
+function naturalBandHeight(laneHeights: number[], mode: TierExpansionMode): number {
+  if (mode === 'collapsed' || laneHeights.length === 0) return COLLAPSED_BAND_HEIGHT
+  const sumHeights = laneHeights.reduce((sum, h) => sum + h, 0)
+  return LANE_PAD_TOP + sumHeights + (laneHeights.length - 1) * LANE_GAP + 4
 }
 
 function placeNodesInBand(
@@ -219,21 +233,28 @@ function placeNodesInBand(
   })
   const { mainNodes, detailNodes } = splitTierNodes(tierNodes)
   const packed = packTierWithDetailsBelowParent(mainNodes, detailNodes, expandedNodeId)
-  const innerTop = band.yTop + LANE_PAD_TOP
-  const laneStride = BAR_HEIGHT + LANE_GAP
+
+  const laneHeights = computeTierLaneHeights(tierNodes, band.expansion, expandedNodeId)
+  const laneYOffsets = new Array(laneHeights.length).fill(0)
+  let currentY = band.yTop + LANE_PAD_TOP
+  for (let l = 0; l < laneHeights.length; l++) {
+    laneYOffsets[l] = currentY
+    currentY += laneHeights[l] + LANE_GAP
+  }
 
   return packed.map(({ node, tierLane }) => {
     const isDetail = node.metadata?.isDetail === true
     const isCollection = node.metadata?.isCollectionExpand === true
-    const barHeight = isDetail ? SUB_BAR_HEIGHT : BAR_HEIGHT
-    const yBase = innerTop + tierLane * laneStride
-    const y = isDetail ? yBase + (BAR_HEIGHT - SUB_BAR_HEIGHT) / 2 : yBase
+    const barHeight = getSegmentThickness(node)
+    const laneMaxHeight = laneHeights[tierLane] ?? BAR_HEIGHT
+    const yBase = laneYOffsets[tierLane] ?? (band.yTop + LANE_PAD_TOP)
+    const y = yBase + (laneMaxHeight - barHeight) / 2
 
     return {
       node,
       y,
       barHeight,
-      tier: band.tier,
+      tier: node.lod_tier,
       tierLane,
       tierBandIndex: band.tierBandIndex,
       isDetail,
@@ -244,6 +265,7 @@ function placeNodesInBand(
     }
   })
 }
+
 
 export interface TimelineLayout {
   bands: TierBandLayout[]
@@ -259,7 +281,9 @@ function nodesForLayout(
   if (!expandedNodeId || expandedDetails.length === 0) return nodes
   const parent = nodes.find((n) => n.id === expandedNodeId)
   if (!parent) return nodes
-  return [...nodes, ...detailNodesForParent(parent, expandedDetails)]
+  const detailNodes = detailNodesForParent(parent, expandedDetails)
+  const promotedNodes = promotedRelatedNodesForParent(parent, expandedDetails, nodes)
+  return [...nodes, ...detailNodes, ...promotedNodes]
 }
 
 /** Natural band heights — content may exceed viewport and scroll vertically. */
@@ -268,6 +292,7 @@ export function layoutTimeline(
   expansion: Record<LodTier, TierExpansionMode>,
   layoutOptions: TimelineLayoutOptions = {},
   displayTiers: readonly LodTier[] = DISPLAY_TIERS_TOP_TO_BOTTOM,
+  rowLayoutMode: TierRowLayoutMode = 'combined',
 ): TimelineLayout {
   const expandedNodeId = layoutOptions.expandedNodeId ?? null
   const expandedDetails = layoutOptions.expandedDetails ?? []
@@ -284,6 +309,81 @@ export function layoutTimeline(
     byTier.set(node.lod_tier, list)
   }
 
+  if (rowLayoutMode === 'divided') {
+    return layoutTimelineDivided(
+      byTier,
+      expansion,
+      displayTiers,
+      expandedNodeId,
+      layoutOptionsWithNodes,
+    )
+  }
+
+  return layoutTimelineCombined(
+    byTier,
+    expansion,
+    displayTiers,
+    expandedNodeId,
+    layoutOptionsWithNodes,
+  )
+}
+
+function layoutTimelineCombined(
+  byTier: Map<LodTier, TimelineNode[]>,
+  expansion: Record<LodTier, TierExpansionMode>,
+  displayTiers: readonly LodTier[],
+  expandedNodeId: string | null,
+  layoutOptionsWithNodes: TimelineLayoutOptions,
+): TimelineLayout {
+  const activeTiers = displayTiers.filter((tier) => (expansion[tier] ?? 'compact') !== 'collapsed')
+  const holisticNodes: TimelineNode[] = []
+  for (const tier of activeTiers) {
+    holisticNodes.push(...(byTier.get(tier) ?? []))
+  }
+
+  const laneHeights = computeTierLaneHeights(holisticNodes, 'compact', expandedNodeId)
+  const holisticHeight =
+    activeTiers.length === 0
+      ? COLLAPSED_BAND_HEIGHT
+      : naturalBandHeight(laneHeights, 'compact')
+
+  const holisticBand: TierBandLayout = {
+    tier: activeTiers[0] ?? displayTiers[0],
+    tierBandIndex: 0,
+    yTop: 0,
+    height: holisticHeight,
+    laneCount: laneHeights.length,
+    expansion: 'compact',
+    holistic: true,
+  }
+
+  const bands: TierBandLayout[] = displayTiers.map((tier, tierBandIndex) => ({
+    tier,
+    tierBandIndex,
+    yTop: 0,
+    height: holisticHeight,
+    laneCount: laneHeights.length,
+    expansion: expansion[tier] ?? 'compact',
+    holistic: true,
+  }))
+
+  const plotHeight = Math.max(holisticHeight, COLLAPSED_BAND_HEIGHT)
+
+  const rows: LaidOutNode[] =
+    activeTiers.length > 0
+      ? placeNodesInBand(holisticBand, holisticNodes, layoutOptionsWithNodes)
+      : []
+
+  return finalizeTimelineLayout(rows, bands, plotHeight, layoutOptionsWithNodes)
+}
+
+function layoutTimelineDivided(
+  byTier: Map<LodTier, TimelineNode[]>,
+  expansion: Record<LodTier, TierExpansionMode>,
+  displayTiers: readonly LodTier[],
+  expandedNodeId: string | null,
+  layoutOptionsWithNodes: TimelineLayoutOptions,
+): TimelineLayout {
   const bands: TierBandLayout[] = []
   let yTop = 0
   let tierBandIndex = 0
@@ -291,16 +391,17 @@ export function layoutTimeline(
   for (const tier of displayTiers) {
     const mode = expansion[tier] ?? 'compact'
     const tierNodes = byTier.get(tier) ?? []
-    const laneCount = computeTierLaneCount(tierNodes, mode, expandedNodeId)
-    const height = naturalBandHeight(laneCount, mode)
+    const laneHeights = computeTierLaneHeights(tierNodes, mode, expandedNodeId)
+    const height = naturalBandHeight(laneHeights, mode)
 
     bands.push({
       tier,
       tierBandIndex,
       yTop,
       height,
-      laneCount,
+      laneCount: laneHeights.length,
       expansion: mode,
+      holistic: false,
     })
 
     yTop += height + TIER_BAND_GAP
@@ -317,6 +418,15 @@ export function layoutTimeline(
     rows.push(...placeNodesInBand(band, byTier.get(band.tier) ?? [], layoutOptionsWithNodes))
   }
 
+  return finalizeTimelineLayout(rows, bands, plotHeight, layoutOptionsWithNodes)
+}
+
+function finalizeTimelineLayout(
+  rows: LaidOutNode[],
+  bands: TierBandLayout[],
+  plotHeight: number,
+  layoutOptions: TimelineLayoutOptions,
+): TimelineLayout {
   const expanded = layoutOptions.expandedNodeId ?? null
   shiftRowsForSegmentAxis(rows, expanded)
 
@@ -337,7 +447,7 @@ export function layoutTimeline(
   return { bands, rows, plotHeight: totalHeight }
 }
 
-/** @deprecated Use computeTierLaneCount via layoutTimeline; kept for tests if any. */
+/** @deprecated Use computeTierLaneHeights via layoutTimeline; kept for tests if any. */
 export function tierLaneCount(tierNodes: TimelineNode[], mode: TierExpansionMode): number {
-  return computeTierLaneCount(tierNodes, mode, null)
+  return computeTierLaneHeights(tierNodes, mode, null).length
 }

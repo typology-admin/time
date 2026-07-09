@@ -9,6 +9,7 @@ export interface SegmentLabelActionsProps {
   onExpandDetails?: () => void
   onExpandRelations?: () => void
   detailsActive?: boolean
+  detailsLoading?: boolean
   relationsActive?: boolean
 }
 
@@ -17,6 +18,7 @@ export function SegmentLabelActions({
   onExpandDetails,
   onExpandRelations,
   detailsActive = false,
+  detailsLoading = false,
   relationsActive = false,
 }: SegmentLabelActionsProps) {
   if (!onZoom && !onExpandDetails && !onExpandRelations) return null
@@ -41,16 +43,16 @@ export function SegmentLabelActions({
       {onExpandDetails ? (
         <button
           type="button"
-          className={`segment-label-action-btn${detailsActive ? ' is-active' : ''}`}
-          aria-label="Expand details"
-          title="Expand details"
+          className={`segment-label-action-btn${detailsActive ? ' is-active' : ''}${detailsLoading ? ' is-loading' : ''}`}
+          aria-label={detailsLoading ? 'Loading details' : 'Expand details'}
+          title={detailsLoading ? 'Loading details…' : 'Expand details'}
           onPointerDown={stop}
           onClick={(e) => {
             stop(e)
             onExpandDetails()
           }}
         >
-          <IconExpandDetails />
+          {detailsLoading ? <IconLoadingSpinner /> : <IconExpandDetails />}
         </button>
       ) : null}
       {onExpandRelations ? (
@@ -85,6 +87,24 @@ function IconExpandDetails() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
       <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconLoadingSpinner() {
+  return (
+    <svg
+      className="segment-label-action-spinner"
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden
+    >
+      <circle cx="12" cy="12" r="8" opacity="0.25" />
+      <path d="M20 12a8 8 0 0 0-8-8" strokeLinecap="round" />
     </svg>
   )
 }

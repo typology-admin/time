@@ -64,7 +64,7 @@ export const GRANULARITY_CATALOG = [
   ['mycenaean', 'era', 'Mycenaean Greece', -1600, -1100, 'tier_3_era', 'history', 'Q11772c', 'ancient'],
   ['viking-age', 'era', 'Viking Age', 793, 1066, 'tier_3_era', 'history', 'Q12506b', 'medieval'],
   ['hundred-years', 'era', "Hundred Years' War", 1337, 1453, 'tier_3_era', 'history', 'Q12507', 'medieval'],
-  ['reformation', 'era', 'Protestant Reformation', 1517, 1648, 'tier_3_era', 'history', 'Q12508', 'medieval'],
+  ['reformation', 'era', 'Protestant Reformation', 1517, 1648, 'tier_3_era', 'history', 'Q12562', 'medieval'],
   ['qing', 'era', 'Qing dynasty', 1636, 1912, 'tier_3_era', 'history', 'Q8733', 'modern'],
   ['meiji-era', 'era', 'Meiji era', 1868, 1912, 'tier_3_era', 'history', 'Q122327b', 'modern'],
   ['great-depression', 'era', 'Great Depression', 1929, 1939, 'tier_3_era', 'history', 'Q8691', 'modern'],

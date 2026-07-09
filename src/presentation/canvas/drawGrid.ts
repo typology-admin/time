@@ -72,10 +72,21 @@ function drawTierBandBackgrounds(
   canvasHeight: number,
   theme: CanvasTheme,
 ): void {
-  for (const band of bands) {
-    const { yTop, height: bandHeight, tier } = band
-    ctx.fillStyle = tierBandFill(tier, theme)
-    ctx.fillRect(0, yTop, width, bandHeight)
+  if (bands.length === 0) return
+
+  const holistic = bands.every((b) => b.holistic)
+  if (holistic) {
+    const band = bands[0]
+    ctx.fillStyle = tierBandFill(band.tier, theme)
+    ctx.globalAlpha = 0.35
+    ctx.fillRect(0, band.yTop, width, band.height)
+    ctx.globalAlpha = 1
+  } else {
+    for (const band of bands) {
+      const { yTop, height: bandHeight, tier } = band
+      ctx.fillStyle = tierBandFill(tier, theme)
+      ctx.fillRect(0, yTop, width, bandHeight)
+    }
   }
 
   const fillBottom = Math.max(plotHeight, canvasHeight)
@@ -84,7 +95,9 @@ function drawTierBandBackgrounds(
     const lastBottom = last.yTop + last.height
     if (fillBottom > lastBottom) {
       ctx.fillStyle = tierBandFill(last.tier, theme)
+      ctx.globalAlpha = holistic ? 0.35 : 1
       ctx.fillRect(0, lastBottom, width, fillBottom - lastBottom)
+      ctx.globalAlpha = 1
     }
   }
 }
@@ -353,6 +366,7 @@ export function drawTimelineNodes(
                 : 'normal',
         isDetail,
         isCollection,
+        node,
       },
     )
   }

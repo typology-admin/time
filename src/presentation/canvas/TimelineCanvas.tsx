@@ -7,6 +7,8 @@ import type { LodTier, TimelineNode, ViewportBounds, TimeScaleMode } from '../..
 import type { Theme } from '../../state/hooks/useTheme'
 import type { TierFilterState } from '../../state/tierFilters'
 import type { TierExpansionMode } from '../../state/tierExpansion'
+import type { TierRowLayoutMode } from '../../state/tierRowLayout'
+import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
 import { tierLabelWidth } from '../../state/tierSidebar'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
 import { CollectionGroupHeaders } from '../components/CollectionGroupHeaders'
@@ -14,18 +16,67 @@ import { layoutCollectionGroupHeaders } from '../components/collectionGroupLayou
 import { SegmentThumbnails } from '../components/SegmentThumbnails'
 import { EMPTY_MULTI_TAP, registerMultiTap, type MultiTapState } from '../../state/doubleTap'
 import { segmentParentId } from '../../data/segmentDetails'
+import { yearToX } from '../../state/timeAxis'
 import { TierLabelColumn } from '../components/TierLabelColumn'
 import { TimeframeFocusVeil } from '../components/TimeframeFocusOverlay'
 import { TimelineAxisBar } from './TimelineAxisBar'
 import { drawTimelineGrid, drawTimelineNodes } from './drawGrid'
 import { hitTestSegment } from './segmentHitTest'
-import { layoutTimeline } from './tierLayout'
+import { layoutTimeline, type TimelineLayout } from './tierLayout'
 
 const DOUBLE_TAP_MS = 520
 const DOUBLE_TAP_PX = 36
 const TAP_MOVE_CANCEL_PX = 10
 /** Block Wikipedia right after expand (pointer double-tap + dblclick fire together). */
 const EXPAND_TO_WIKI_COOLDOWN_MS = 800
+const FOCUS_LENS_PAD_X = 18
+const FOCUS_LENS_PAD_Y = 12
+const FOCUS_LENS_RADIUS = 24
+const FOCUS_LENS_SHADOW = 26
+
+function buildFocusLensPath(
+  ctx: CanvasRenderingContext2D,
+  rect: { x: number; y: number; w: number; h: number },
+) {
+  ctx.beginPath()
+  ctx.roundRect(rect.x, rect.y, rect.w, rect.h, FOCUS_LENS_RADIUS)
+}
+
+function selectedLensRect(
+  layout: TimelineLayout,
+  selectedNodeId: string | null,
+  expandedNodeId: string | null,
+  viewport: ViewportBounds,
+  scaleMode: TimeScaleMode,
+  width: number,
+): { x: number; y: number; w: number; h: number } | null {
+  if (!selectedNodeId || expandedNodeId || width <= 0) return null
+  const row = layout.rows.find((entry) => entry.node.id === selectedNodeId)
+  if (!row) return null
+  const x0 = yearToX(row.node.time_start, viewport, width, scaleMode)
+  const x1 = yearToX(row.node.time_end, viewport, width, scaleMode)
+  const barW = Math.max(x1 - x0, row.barHeight)
+  const left = Math.max(x0 - FOCUS_LENS_PAD_X, 0)
+  const top = Math.max(row.y - FOCUS_LENS_PAD_Y, 0)
+  const right = Math.min(x0 + barW + FOCUS_LENS_PAD_X, width)
+  const bottom = row.y + row.barHeight + FOCUS_LENS_PAD_Y
+  return {
+    x: left,
+    y: top,
+    w: Math.max(right - left, row.barHeight + FOCUS_LENS_PAD_X * 2),
+    h: Math.max(bottom - top, row.barHeight + FOCUS_LENS_PAD_Y * 2),
+  }
+}
+
+function createScratchCanvas(width: number, height: number, dpr: number) {
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.floor(width * dpr)
+  canvas.height = Math.floor(height * dpr)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  return { canvas, ctx }
+}
 
 export interface TimelineCanvasProps {
   theme: Theme
@@ -46,6 +97,7 @@ export interface TimelineCanvasProps {
   selectedNodeId: string | null
   expandedNodeId: string | null
   expandedDetails: SegmentDetailEvent[]
+  loadingDetailsParentId?: string | null
   activeThemeId?: string | null
   timeWindow: TimeWindow | null
   personalSegment: PersonalSegment | null
@@ -65,8 +117,14 @@ export interface TimelineCanvasProps {
   onRevealLodBand: (bandId: LodTier) => void
   onExpandCollection: (node: TimelineNode) => void
   annotationsVisible?: boolean
+  onToggleAnnotationsVisible?: () => void
   collectionSourceId?: string | null
   themeAnchorIds?: readonly string[]
+  rowLayoutMode: TierRowLayoutMode
+  onRowLayoutModeChange: (mode: TierRowLayoutMode) => void
+  tierAccentHues: TierAccentHueOverrides
+  onTierAccentHueChange: (tier: LodTier, hue: number) => void
+  onResetTierAccentHue: (tier: LodTier) => void
 }
 
 export function TimelineCanvas({
@@ -88,6 +146,7 @@ export function TimelineCanvas({
   selectedNodeId,
   expandedNodeId,
   expandedDetails,
+  loadingDetailsParentId = null,
   activeThemeId = null,
   timeWindow,
   personalSegment,
@@ -98,6 +157,7 @@ export function TimelineCanvas({
   onZoomToSegment,
   subSegmentRevealKey = 0,
   annotationsVisible = true,
+  onToggleAnnotationsVisible,
   displayTiers,
   tierLabelMap,
   lodBands,
@@ -105,6 +165,11 @@ export function TimelineCanvas({
   onExpandCollection,
   collectionSourceId = null,
   themeAnchorIds = [],
+  rowLayoutMode,
+  onRowLayoutModeChange,
+  tierAccentHues,
+  onTierAccentHueChange,
+  onResetTierAccentHue,
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -137,8 +202,9 @@ export function TimelineCanvas({
           themeAnchorIds,
         },
         displayTiers,
+        rowLayoutMode,
       ),
-    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails, activeThemeId, collectionSourceId, themeAnchorIds, displayTiers],
+    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails, activeThemeId, collectionSourceId, themeAnchorIds, displayTiers, rowLayoutMode],
   )
 
   const resolveSegmentNode = useCallback(
@@ -207,7 +273,72 @@ export function TimelineCanvas({
       }
       ctx.clearRect(0, 0, width, height)
       drawTimelineGrid(base)
-      drawTimelineNodes(base, layout, { expandedNodeId, timeWindow, personalSegment })
+      const focusRect = selectedLensRect(
+        layout,
+        selectedNodeId,
+        expandedNodeId,
+        viewport,
+        scaleMode,
+        width,
+      )
+      if (!focusRect) {
+        drawTimelineNodes(base, layout, { expandedNodeId, timeWindow, personalSegment })
+        return
+      }
+
+      const nodeLayer = createScratchCanvas(width, height, dpr)
+      if (!nodeLayer) {
+        drawTimelineNodes(base, layout, { expandedNodeId, timeWindow, personalSegment })
+        return
+      }
+      drawTimelineNodes({ ...base, ctx: nodeLayer.ctx }, layout, {
+        expandedNodeId,
+        timeWindow,
+        personalSegment,
+      })
+
+      const blurLayer = createScratchCanvas(width, height, dpr)
+      if (!blurLayer) {
+        ctx.drawImage(nodeLayer.canvas, 0, 0, width, height)
+      } else {
+        blurLayer.ctx.filter = 'blur(2px) saturate(0.99)'
+        blurLayer.ctx.drawImage(nodeLayer.canvas, 0, 0, width, height)
+        blurLayer.ctx.filter = 'none'
+
+        ctx.save()
+        ctx.drawImage(blurLayer.canvas, 0, 0, width, height)
+        ctx.fillStyle = 'rgba(244, 247, 252, 0.06)'
+        ctx.fillRect(0, 0, width, height)
+        buildFocusLensPath(ctx, focusRect)
+        ctx.clip()
+        ctx.drawImage(nodeLayer.canvas, 0, 0, width, height)
+        ctx.restore()
+      }
+
+      ctx.save()
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.22)'
+      ctx.shadowBlur = FOCUS_LENS_SHADOW
+      ctx.fillStyle = 'rgba(255,255,255,0.10)'
+      buildFocusLensPath(ctx, focusRect)
+      ctx.fill()
+      ctx.restore()
+
+      ctx.save()
+      buildFocusLensPath(ctx, focusRect)
+      const edgeGlow = ctx.createLinearGradient(
+        focusRect.x,
+        focusRect.y,
+        focusRect.x,
+        focusRect.y + focusRect.h,
+      )
+      edgeGlow.addColorStop(0, 'rgba(255,255,255,0.78)')
+      edgeGlow.addColorStop(0.18, 'rgba(255,255,255,0.18)')
+      edgeGlow.addColorStop(0.82, 'rgba(255,255,255,0.12)')
+      edgeGlow.addColorStop(1, 'rgba(15,23,42,0.14)')
+      ctx.strokeStyle = edgeGlow
+      ctx.lineWidth = 1.5
+      ctx.stroke()
+      ctx.restore()
     }
 
     paint()
@@ -221,8 +352,10 @@ export function TimelineCanvas({
     contentHeight,
     theme,
     expandedNodeId,
+    selectedNodeId,
     timeWindow,
     personalSegment,
+    tierAccentHues,
   ])
 
   const collectionGroupHeaders = useMemo(
@@ -576,6 +709,13 @@ export function TimelineCanvas({
             onToggleFilter={onToggleTierFilter}
             onResetTierFilters={onResetTierFilters}
             onRevealLodBand={onRevealLodBand}
+            rowLayoutMode={rowLayoutMode}
+            onRowLayoutModeChange={onRowLayoutModeChange}
+            annotationsVisible={annotationsVisible}
+            onToggleAnnotationsVisible={onToggleAnnotationsVisible ?? (() => {})}
+            tierAccentHues={tierAccentHues}
+            onTierAccentHueChange={onTierAccentHueChange}
+            onResetTierAccentHue={onResetTierAccentHue}
           />
           {annotationsVisible ? (
             <>
@@ -607,6 +747,8 @@ export function TimelineCanvas({
               collectionSourceId={collectionSourceId}
               themeAnchorIds={themeAnchorIds}
               subSegmentRevealKey={subSegmentRevealKey}
+              expandedDetails={expandedDetails}
+              loadingDetailsParentId={loadingDetailsParentId}
             />
             </>
           ) : null}

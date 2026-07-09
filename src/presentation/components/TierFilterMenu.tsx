@@ -1,31 +1,40 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { LodTier } from '../../data/types/timeline'
+import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
 import {
   TIER_FILTER_OPTIONS,
   filterKeysForTier,
   type TierFilterState,
 } from '../../state/tierFilters'
+import { TierRowColorSection } from './TierRowColorSection'
 
 export interface TierFilterMenuProps {
   tier: LodTier
   filters: TierFilterState
+  tierAccentHues: TierAccentHueOverrides
   anchorRect: DOMRect
   onToggle: (tier: LodTier, filterId: string) => void
   onReset: (tier: LodTier) => void
+  onTierAccentHueChange: (tier: LodTier, hue: number) => void
+  onResetTierAccentHue: (tier: LodTier) => void
   onClose: () => void
 }
 
 export function TierFilterMenu({
   tier,
   filters,
+  tierAccentHues,
   anchorRect,
   onToggle,
   onReset,
+  onTierAccentHueChange,
+  onResetTierAccentHue,
   onClose,
 }: TierFilterMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState({ top: 0, left: 0 })
+  const [colorPickerOpen, setColorPickerOpen] = useState(false)
   const options = TIER_FILTER_OPTIONS[tier]
 
   useLayoutEffect(() => {
@@ -44,14 +53,16 @@ export function TierFilterMenu({
     }
 
     setPosition({ top, left })
-  }, [anchorRect])
+  }, [anchorRect, options?.length])
 
   useEffect(() => {
     const onDocPointer = (e: PointerEvent) => {
+      if (colorPickerOpen) return
       if (panelRef.current?.contains(e.target as Node)) return
       onClose()
     }
     const onKey = (e: KeyboardEvent) => {
+      if (colorPickerOpen) return
       if (e.key === 'Escape') onClose()
     }
     document.addEventListener('pointerdown', onDocPointer)
@@ -60,11 +71,11 @@ export function TierFilterMenu({
       document.removeEventListener('pointerdown', onDocPointer)
       document.removeEventListener('keydown', onKey)
     }
-  }, [onClose])
+  }, [onClose, colorPickerOpen])
 
-  if (!options?.length) return null
-
-  const allOn = filterKeysForTier(tier).every((k) => filters[tier]?.[k] !== false)
+  const allOn = options?.length
+    ? filterKeysForTier(tier).every((k) => filters[tier]?.[k] !== false)
+    : true
 
   return createPortal(
     <div
@@ -72,56 +83,67 @@ export function TierFilterMenu({
       className="tier-filter-menu"
       style={{ top: position.top, left: position.left }}
       role="dialog"
-      aria-label="Tier segment filters"
+      aria-label="Row settings"
       onClick={(e) => e.stopPropagation()}
     >
-      <p className="tier-filter-menu-title">Show segments</p>
-      <ul className="tier-filter-menu-list">
-        {options.map((opt) => {
-          const parentOn = filters[tier]?.[opt.id] !== false
-          return (
-            <li key={opt.id} className="tier-filter-menu-group">
-              <label className="tier-filter-menu-option">
-                <input
-                  type="checkbox"
-                  checked={parentOn}
-                  onChange={() => onToggle(tier, opt.id)}
-                />
-                <span>{opt.label}</span>
-              </label>
-              {opt.facets?.length ? (
-                <ul className="tier-filter-menu-sublist">
-                  {opt.facets.map((facet) => {
-                    const facetKey = `${opt.id}:${facet.id}`
-                    const facetOn = filters[tier]?.[facetKey] !== false
-                    return (
-                      <li key={facetKey}>
-                        <label className="tier-filter-menu-option tier-filter-menu-option--sub">
-                          <input
-                            type="checkbox"
-                            checked={facetOn && parentOn}
-                            disabled={!parentOn}
-                            onChange={() => onToggle(tier, facetKey)}
-                          />
-                          <span>{facet.label}</span>
-                        </label>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : null}
-            </li>
-          )
-        })}
-      </ul>
-      <button
-        type="button"
-        className="tier-filter-menu-reset"
-        onClick={() => onReset(tier)}
-        disabled={allOn}
-      >
-        Show all
-      </button>
+      <TierRowColorSection
+        tier={tier}
+        overrides={tierAccentHues}
+        onHueChange={onTierAccentHueChange}
+        onReset={onResetTierAccentHue}
+        onPickerOpenChange={setColorPickerOpen}
+      />
+      {options?.length ? (
+        <>
+          <p className="tier-filter-menu-title tier-filter-menu-title--section">Show segments</p>
+          <ul className="tier-filter-menu-list">
+            {options.map((opt) => {
+              const parentOn = filters[tier]?.[opt.id] !== false
+              return (
+                <li key={opt.id} className="tier-filter-menu-group">
+                  <label className="tier-filter-menu-option">
+                    <input
+                      type="checkbox"
+                      checked={parentOn}
+                      onChange={() => onToggle(tier, opt.id)}
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                  {opt.facets?.length ? (
+                    <ul className="tier-filter-menu-sublist">
+                      {opt.facets.map((facet) => {
+                        const facetKey = `${opt.id}:${facet.id}`
+                        const facetOn = filters[tier]?.[facetKey] !== false
+                        return (
+                          <li key={facetKey}>
+                            <label className="tier-filter-menu-option tier-filter-menu-option--sub">
+                              <input
+                                type="checkbox"
+                                checked={facetOn && parentOn}
+                                disabled={!parentOn}
+                                onChange={() => onToggle(tier, facetKey)}
+                              />
+                              <span>{facet.label}</span>
+                            </label>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  ) : null}
+                </li>
+              )
+            })}
+          </ul>
+          <button
+            type="button"
+            className="tier-filter-menu-reset"
+            onClick={() => onReset(tier)}
+            disabled={allOn}
+          >
+            Show all
+          </button>
+        </>
+      ) : null}
     </div>,
     document.body,
   )

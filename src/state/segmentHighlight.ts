@@ -71,7 +71,12 @@ export function buildSegmentHighlightState(
     emphasized.add(options.expandedNodeId)
     addRelated(options.expandedNodeId)
     for (const node of nodes) {
-      if (node.metadata?.parentId === options.expandedNodeId) emphasized.add(node.id)
+      if (
+        node.metadata?.parentId === options.expandedNodeId ||
+        node.metadata?.expansionSourceId === options.expandedNodeId
+      ) {
+        emphasized.add(node.id)
+      }
     }
     for (const id of wikidataCrossRefNodeIds(options.expandedNodeId, nodes)) emphasized.add(id)
   }

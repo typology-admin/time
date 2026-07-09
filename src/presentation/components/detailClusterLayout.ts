@@ -1,5 +1,5 @@
-import { detailLabelPrefix } from '../../data/segmentDetails'
-import type { SegmentDetailKind } from '../../data/segmentDetails'
+import { detailKindPrefix, detailLabelPrefix } from '../../data/segmentDetails'
+import type { SegmentDetailKind, UndatedDetailAnnotation } from '../../data/segmentDetails'
 import type { ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import {
   expandedGroupBounds,
@@ -302,6 +302,73 @@ export function layoutDetailClusters(
   }
 
   return out
+}
+
+const UNDISMISSABLE_UNDATED_CLUSTER_KEY = 'undated-related'
+
+/** Chip cluster for expanded details with no defensible dated span (e.g. "Lived in Galilee"). */
+export function layoutUndatedDetailCluster(
+  layout: TimelineLayout,
+  expandedNodeId: string | null,
+  undated: UndatedDetailAnnotation[],
+  viewport: ViewportBounds,
+  plotWidth: number,
+  scaleMode: TimeScaleMode,
+  tierLabelWidth: number,
+): DetailClusterAnnotation | null {
+  if (!expandedNodeId || undated.length === 0 || plotWidth <= 0) return null
+
+  const parentRow = layout.rows.find((r) => r.node.id === expandedNodeId && !r.isDetail)
+  if (!parentRow) return null
+
+  const bounds = expandedGroupBounds(layout.rows, expandedNodeId, viewport, plotWidth, scaleMode)
+  if (!bounds) return null
+
+  const geom = rowBarGeom(parentRow, viewport, plotWidth, scaleMode)
+  const innerLeft = Math.max(bounds.x0, tierLabelWidth) + 4
+  const innerRight = bounds.x1 - 8
+  const innerW = Math.max(innerRight - innerLeft, 40)
+  const maxWidth = Math.min(CLUSTER_MAX_WIDTH, innerW)
+
+  const sorted = [...undated].sort((a, b) => a.title.localeCompare(b.title))
+  const items: DetailClusterItem[] = sorted.map((entry) => ({
+    id: entry.id,
+    nodeId: `${expandedNodeId}--undated-${entry.id}`,
+    title: entry.title,
+    short: shortTitle(`${detailKindPrefix(entry.kind)}${entry.title}`, 24),
+    kind: entry.kind,
+    wikidataId: entry.wikidataId,
+  }))
+  const overflow = Math.max(0, items.length - CLUSTER_MAX_ITEMS)
+  const visible = items.slice(0, CLUSTER_MAX_ITEMS)
+  const h = clusterHeight(visible.length + (overflow > 0 ? 1 : 0))
+
+  const anchorX = geom.centerX
+  const bandBottom = geom.yBottom
+  let left = Math.max(innerLeft, Math.min(anchorX - maxWidth / 2, innerRight - maxWidth))
+  let top = bandBottom + CLUSTER_BAR_GAP
+  let placement: 'above' | 'below' = 'below'
+  let anchorY = bandBottom
+
+  if (top + h > bounds.detailsBottom + 2) {
+    placement = 'above'
+    top = geom.y - h - CLUSTER_BAR_GAP
+    anchorY = geom.y
+  }
+
+  return {
+    key: UNDISMISSABLE_UNDATED_CLUSTER_KEY,
+    timeLabel: 'Related',
+    left,
+    top,
+    maxWidth,
+    maxHeight: h,
+    items: visible,
+    overflow,
+    anchorX,
+    anchorY,
+    placement,
+  }
 }
 
 function segmentParentIdFromRow(row: LaidOutNode): string {

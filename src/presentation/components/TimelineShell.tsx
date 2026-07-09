@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { fetchWikidataImageUrl } from '../../data/fetchWikidataMedia'
 import { fetchWikipediaArticleUrl } from '../../data/fetchWikidataMedia'
 import { mergeCollectionNodes, resolveCollectionGroupMode, tiersNeededForCollection } from '../../data/collectionExpansion'
 import { lodTiersForTheme, timeRangeForTheme } from '../../data/segmentThemes'
@@ -9,6 +10,8 @@ import { useLodBands } from '../../state/hooks/useLodBands'
 import { useTimelineData } from '../../state/hooks/useTimelineData'
 import { useTimelineNavigation } from '../../state/hooks/useTimelineNavigation'
 import { useTierExpansion } from '../../state/hooks/useTierExpansion'
+import { useTierRowLayout } from '../../state/hooks/useTierRowLayout'
+import { useTierAccentColors } from '../../state/hooks/useTierAccentColors'
 import { useTierFilters } from '../../state/hooks/useTierFilters'
 import { useTierSidebar } from '../../state/hooks/useTierSidebar'
 import { filterTimelineNodes } from '../../state/tierFilters'
@@ -16,7 +19,7 @@ import { usePersonalSegment } from '../../state/hooks/usePersonalSegment'
 import { useSegmentAnnotationsVisible } from '../../state/hooks/useSegmentAnnotationsVisible'
 import { timeframeVisibleInViewport } from '../../state/personalSegment'
 import { useTheme } from '../../state/hooks/useTheme'
-import { buildAppShareUrl, serializeAppHash } from '../../state/viewportHash'
+import { buildAppShareUrl, parseAppHash, serializeAppHash } from '../../state/viewportHash'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode } from '../../data/types/timeline'
@@ -26,13 +29,25 @@ import { AuthLoginModal } from './AuthLoginModal'
 import { TimelineAboutModal } from './TimelineAboutModal'
 import { TimelineNavDock } from './TimelineNavDock'
 import { TimelineMinimap } from './TimelineMinimap'
+import { SocialStoryModal } from './SocialStoryModal'
 import { ThemeToggle } from './ThemeToggle'
 import { VersionBadge } from './VersionBadge'
 import { WikipediaConfirmModal } from './WikipediaConfirmModal'
+import {
+  buildSocialStoryIdea,
+  buildSocialStoryIdeaForPair,
+  socialStoryCandidatesFor,
+} from './socialStoryIdea'
 
 interface WikipediaConfirmState {
   title: string
   qid: string | null
+}
+
+interface SocialStoryHashState {
+  primaryId: string
+  companionId: string
+  open: boolean
 }
 
 export function TimelineShell() {
@@ -52,6 +67,8 @@ export function TimelineShell() {
   } = useTimelineNavigation()
   const { displayTiers, labelMap, bands, revealBand, revealBands, reload: reloadLodBands } = useLodBands()
   const { expansion, cycleTier } = useTierExpansion(displayTiers)
+  const { rowLayoutMode, setRowLayout } = useTierRowLayout()
+  const { tierAccentHues, setTierAccentHue, resetTierAccentHue } = useTierAccentColors()
   const { sidebarCollapsed, toggleSidebar } = useTierSidebar()
   const { filters, toggleFilter, resetTierFilters } = useTierFilters()
   const auth = useAuth()
@@ -85,13 +102,25 @@ export function TimelineShell() {
     fetchLodTiers,
   )
 
+  const [temporaryNodes, setTemporaryNodes] = useState<TimelineNode[]>([])
+
+  const handleAddTemporaryNode = useCallback((node: TimelineNode) => {
+    setTemporaryNodes((prev) => {
+      if (prev.some((n) => n.id === node.id)) return prev
+      return [...prev, node]
+    })
+  }, [])
+
   const rawWithCollection = useMemo(
     () =>
       mergeCollectionNodes(
-        mergeCollectionNodes(rawNodes, activeCollectionNodes),
-        themeCollectionNodes,
+        mergeCollectionNodes(
+          mergeCollectionNodes(rawNodes, activeCollectionNodes),
+          themeCollectionNodes,
+        ),
+        temporaryNodes,
       ),
-    [rawNodes, activeCollectionNodes, themeCollectionNodes],
+    [rawNodes, activeCollectionNodes, themeCollectionNodes, temporaryNodes],
   )
 
   const nodes = useMemo(() => filterTimelineNodes(rawWithCollection, filters), [rawWithCollection, filters])
@@ -106,6 +135,13 @@ export function TimelineShell() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [wikipediaConfirm, setWikipediaConfirm] = useState<WikipediaConfirmState | null>(null)
   const [wikipediaOpening, setWikipediaOpening] = useState(false)
+  const [socialStoryOpen, setSocialStoryOpen] = useState(false)
+  const [socialStoryCompanionId, setSocialStoryCompanionId] = useState<string | null>(null)
+  const [socialStoryHeadline, setSocialStoryHeadline] = useState('')
+  const [socialStoryHash, setSocialStoryHash] = useState<SocialStoryHashState | null>(() => {
+    if (typeof window === 'undefined') return null
+    return parseAppHash(window.location.hash).story ?? null
+  })
 
   const applyTimeWindow = useCallback((window: TimeWindow) => {
     setTimeWindow(window)
@@ -182,23 +218,74 @@ export function TimelineShell() {
       hashReady.current = true
       return
     }
-    const next = serializeAppHash(zoom.level, zoom.viewport, personalSegment)
+    const next = serializeAppHash(
+      zoom.level,
+      zoom.viewport,
+      personalSegment,
+      socialStoryHash,
+    )
     if (window.location.hash !== next) {
       window.history.replaceState(null, '', next)
     }
-  }, [zoom.level, zoom.viewport, personalSegment])
+  }, [zoom.level, zoom.viewport, personalSegment, socialStoryHash])
   const { ensureDetails, detailsForParent, resolveParent, loadingParentId } = useSegmentDetails()
   const expandedDetails = detailsForParent(expandedNodeId)
   const selectedNode = useMemo(
     () => (selectedNodeId ? nodes.find((n) => n.id === selectedNodeId) ?? null : null),
     [nodes, selectedNodeId],
   )
+  const socialStoryCompanionOptions = useMemo(
+    () => socialStoryCandidatesFor(selectedNode, nodes),
+    [selectedNode, nodes],
+  )
+  const socialStoryBaseIdea = useMemo(() => {
+    if (socialStoryHash) {
+      const primary = nodes.find((n) => n.id === socialStoryHash.primaryId) ?? null
+      const companion = nodes.find((n) => n.id === socialStoryHash.companionId) ?? null
+      const idea = buildSocialStoryIdeaForPair(primary, companion)
+      if (idea) return idea
+    }
+    return buildSocialStoryIdea(selectedNode, nodes)
+  }, [selectedNode, nodes, socialStoryHash])
+  const socialStoryIdea = useMemo(() => {
+    const primary = socialStoryBaseIdea?.primary ?? selectedNode
+    if (!primary) return null
+    const companion =
+      socialStoryCompanionId === null
+        ? null
+        : socialStoryCompanionOptions.find((node) => node.id === socialStoryCompanionId) ??
+          socialStoryBaseIdea?.companion ??
+          null
+    const idea = buildSocialStoryIdeaForPair(primary, companion)
+    if (!idea) return null
+    return { ...idea, headline: socialStoryHeadline || idea.headline }
+  }, [selectedNode, socialStoryBaseIdea, socialStoryCompanionId, socialStoryCompanionOptions, socialStoryHeadline])
   const bumpMesh = useCallback(() => setMeshRefreshKey((k) => k + 1), [])
+
+  useEffect(() => {
+    if (!socialStoryBaseIdea) {
+      setSocialStoryCompanionId(null)
+      setSocialStoryHeadline('')
+      return
+    }
+    setSocialStoryCompanionId(socialStoryBaseIdea.companion?.id ?? null)
+    setSocialStoryHeadline(socialStoryBaseIdea.headline)
+  }, [socialStoryBaseIdea])
+
+  useEffect(() => {
+    if (!socialStoryHash) return
+    const primary = nodes.find((n) => n.id === socialStoryHash.primaryId)
+    const companion = nodes.find((n) => n.id === socialStoryHash.companionId)
+    if (!primary || !companion) return
+    setSelectedNodeId(primary.id)
+    if (socialStoryHash.open) setSocialStoryOpen(true)
+  }, [nodes, socialStoryHash])
 
   const handleSelectSegment = useCallback(
     (node: TimelineNode | null) => {
       if (!node) {
         setSelectedNodeId(null)
+        setSocialStoryHash(null)
         clearCollection()
         return
       }
@@ -213,6 +300,7 @@ export function TimelineShell() {
       }
 
       setSelectedNodeId(node.id)
+      setSocialStoryHash(null)
       if (isDetailOfExpanded) {
         setSubSegmentRevealKey((k) => k + 1)
         return
@@ -232,9 +320,11 @@ export function TimelineShell() {
       const parentNode = resolveParent(node, nodes)
       if (expandedNodeId === parentKey && !node.metadata?.isDetail) {
         setExpandedNodeId(null)
+        setSocialStoryHash(null)
         setSelectedNodeId(parentKey)
         return
       }
+      setSocialStoryHash(null)
       setSelectedNodeId(node.metadata?.isDetail ? parentKey : node.id)
       setExpandedNodeId(parentKey)
       void ensureDetails(parentNode)
@@ -325,6 +415,204 @@ export function TimelineShell() {
     }
   }, [wikipediaConfirm])
 
+  const handlePreviewSocialStory = useCallback(() => {
+    if (!socialStoryIdea) return
+    setSocialStoryHash(
+      socialStoryIdea.companion
+        ? {
+            primaryId: socialStoryIdea.primary.id,
+            companionId: socialStoryIdea.companion.id,
+            open: true,
+          }
+        : null,
+    )
+    setTimeWindow(socialStoryIdea.viewport)
+    zoomToTimeRange(socialStoryIdea.viewport.timeMin, socialStoryIdea.viewport.timeMax)
+  }, [socialStoryIdea, zoomToTimeRange])
+
+  const handleCopySocialStoryLink = useCallback(async () => {
+    if (!socialStoryIdea) return
+    const url = buildAppShareUrl(
+      zoom.level,
+      socialStoryIdea.viewport,
+      null,
+      socialStoryIdea.companion
+        ? {
+            primaryId: socialStoryIdea.primary.id,
+            companionId: socialStoryIdea.companion.id,
+            open: true,
+          }
+        : null,
+    )
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch {
+      window.prompt('Copy this link:', url)
+    }
+  }, [socialStoryIdea, zoom.level])
+
+  const handleExportSocialStoryImage = useCallback((images?: { primary: string | null; companion: string | null }) => {
+    if (!socialStoryIdea) return
+    const loadImage = (src: string) =>
+      new Promise<HTMLImageElement>((resolve, reject) => {
+        const img = new Image()
+        img.crossOrigin = 'anonymous'
+        img.onload = () => resolve(img)
+        img.onerror = reject
+        img.src = src
+      })
+    const loadRemoteImageForCanvas = async (src: string) => {
+      const res = await fetch(src)
+      if (!res.ok) throw new Error(`Image fetch failed: ${res.status}`)
+      const blob = await res.blob()
+      const objectUrl = URL.createObjectURL(blob)
+      try {
+        const image = await loadImage(objectUrl)
+        return image
+      } finally {
+        URL.revokeObjectURL(objectUrl)
+      }
+    }
+    const tryLoadWikidataImage = async (wikidataId: string | null) => {
+      if (!wikidataId) return null
+      const src = await fetchWikidataImageUrl(wikidataId, 720)
+      if (!src) return null
+      try {
+        return await loadRemoteImageForCanvas(src)
+      } catch {
+        return null
+      }
+    }
+    const tryLoadImageSource = async (src: string | null | undefined) => {
+      if (!src) return null
+      try {
+        return await loadRemoteImageForCanvas(src)
+      } catch {
+        return null
+      }
+    }
+    const exportImage = async () => {
+      const width = 1080
+      const height = 1350
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+
+      const [primaryImage, companionImage] = await Promise.all([
+        images?.primary
+          ? tryLoadImageSource(images.primary)
+          : tryLoadWikidataImage(socialStoryIdea.primary.wikidata_id),
+        images?.companion
+          ? tryLoadImageSource(images.companion)
+          : tryLoadWikidataImage(socialStoryIdea.companion?.wikidata_id ?? null),
+      ])
+
+      const gradient = ctx.createLinearGradient(0, 0, width, height)
+      gradient.addColorStop(0, '#eef4ff')
+      gradient.addColorStop(1, '#f7ecff')
+      ctx.fillStyle = gradient
+      ctx.fillRect(0, 0, width, height)
+
+      ctx.fillStyle = '#64748b'
+      ctx.font = '700 30px Inter, Arial, sans-serif'
+      ctx.letterSpacing = '2px'
+      ctx.fillText('DID YOU KNOW?', 72, 92)
+
+      ctx.fillStyle = '#0f172a'
+      const drawWrapped = (text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines: number, font: string) => {
+        ctx.font = font
+        const words = text.split(/\s+/)
+        const lines: string[] = []
+        let current = ''
+        for (const word of words) {
+          const next = current ? `${current} ${word}` : word
+          if (ctx.measureText(next).width > maxWidth && current) {
+            lines.push(current)
+            current = word
+            if (lines.length === maxLines - 1) break
+          } else {
+            current = next
+          }
+        }
+        if (current && lines.length < maxLines) lines.push(current)
+        lines.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight))
+      }
+      drawWrapped(socialStoryIdea.headline, 72, 160, width - 144, 58, 4, '700 56px Inter, Arial, sans-serif')
+
+      const cardTop = 430
+      const hasCompanion = Boolean(socialStoryIdea.companion)
+      const portraitW = hasCompanion ? 432 : 936
+      const portraitH = 540
+      const gap = 24
+      const drawPortrait = (
+        x: number,
+        title: string,
+        image: HTMLImageElement | null,
+        dark: boolean,
+      ) => {
+        ctx.save()
+        ctx.beginPath()
+        ctx.roundRect(x, cardTop, portraitW, portraitH, 28)
+        ctx.clip()
+        if (image) {
+          const scale = Math.max(portraitW / image.width, portraitH / image.height)
+          const drawW = image.width * scale
+          const drawH = image.height * scale
+          const dx = x + (portraitW - drawW) / 2
+          const dy = cardTop + (portraitH - drawH) / 2
+          ctx.drawImage(image, dx, dy, drawW, drawH)
+        } else {
+          const g = ctx.createLinearGradient(x, cardTop, x + portraitW, cardTop + portraitH)
+          g.addColorStop(0, dark ? 'rgba(15,23,42,0.88)' : 'rgba(37,99,235,0.2)')
+          g.addColorStop(1, dark ? 'rgba(59,130,246,0.36)' : 'rgba(244,114,182,0.18)')
+          ctx.fillStyle = g
+          ctx.fillRect(x, cardTop, portraitW, portraitH)
+        }
+        ctx.restore()
+        ctx.strokeStyle = 'rgba(15,23,42,0.08)'
+        ctx.lineWidth = 2
+        ctx.beginPath()
+        ctx.roundRect(x, cardTop, portraitW, portraitH, 28)
+        ctx.stroke()
+
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.94)' : '#0f172a'
+        ctx.font = '700 26px Inter, Arial, sans-serif'
+        drawWrapped(title, x + 24, cardTop + portraitH - 54, portraitW - 48, 30, 2, '700 26px Inter, Arial, sans-serif')
+      }
+
+      drawPortrait(72, socialStoryIdea.primary.title, primaryImage, true)
+      if (socialStoryIdea.companion) {
+        drawPortrait(72 + portraitW + gap, socialStoryIdea.companion.title, companionImage, false)
+      }
+
+      ctx.fillStyle = '#334155'
+      drawWrapped(socialStoryIdea.subhead, 72, 1038, width - 144, 38, 3, '500 28px Inter, Arial, sans-serif')
+
+      ctx.fillStyle = '#64748b'
+      ctx.font = '500 24px Inter, Arial, sans-serif'
+      ctx.fillText(`${socialStoryIdea.overlapLabel} · ${socialStoryIdea.viewport.timeMin} to ${socialStoryIdea.viewport.timeMax}`, 72, 1224)
+
+      ctx.fillStyle = '#0f172a'
+      ctx.font = '700 24px Inter, Arial, sans-serif'
+      ctx.fillText('time.typology.network', 72, 1278)
+
+      canvas.toBlob((blob) => {
+        if (!blob) return
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `time-story-${socialStoryIdea.primary.id}-${socialStoryIdea.companion?.id ?? 'solo'}.png`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        URL.revokeObjectURL(url)
+      }, 'image/png')
+    }
+    void exportImage()
+  }, [socialStoryIdea])
+
   const statusSuffix = loading
     ? ' · loading'
     : loadingParentId
@@ -382,6 +670,7 @@ export function TimelineShell() {
           selectedNodeId={selectedNodeId}
           expandedNodeId={expandedNodeId}
           expandedDetails={expandedDetails}
+          loadingDetailsParentId={loadingParentId}
           activeThemeId={activeThemeId}
           timeWindow={timeWindow}
           personalSegment={personalSegment}
@@ -404,6 +693,12 @@ export function TimelineShell() {
           onZoomToSegment={handleZoomToSegment}
           subSegmentRevealKey={subSegmentRevealKey}
           annotationsVisible={annotationsVisible}
+          onToggleAnnotationsVisible={toggleAnnotationsVisible}
+          rowLayoutMode={rowLayoutMode}
+          onRowLayoutModeChange={setRowLayout}
+          tierAccentHues={tierAccentHues}
+          onTierAccentHueChange={setTierAccentHue}
+          onResetTierAccentHue={resetTierAccentHue}
         />
       </div>
       <AuthLoginModal
@@ -422,6 +717,21 @@ export function TimelineShell() {
         onConfirm={() => void confirmWikipediaOpen()}
         onCancel={cancelWikipediaConfirm}
       />
+      <SocialStoryModal
+        open={socialStoryOpen}
+        idea={socialStoryIdea}
+        companionOptions={socialStoryCompanionOptions}
+        customHeadline={socialStoryHeadline}
+        onClose={() => {
+          setSocialStoryOpen(false)
+          setSocialStoryHash((prev) => (prev ? { ...prev, open: false } : prev))
+        }}
+        onHeadlineChange={setSocialStoryHeadline}
+        onCompanionChange={setSocialStoryCompanionId}
+        onPreview={handlePreviewSocialStory}
+        onCopyLink={() => void handleCopySocialStoryLink()}
+        onExportImage={handleExportSocialStoryImage}
+      />
       <TimelineMinimap
         nodes={rawWithCollection}
         viewport={zoom.viewport}
@@ -433,6 +743,7 @@ export function TimelineShell() {
         statusSuffix={statusSuffix}
         onZoomLevel={setZoomLevel}
         onJumpToNode={(node: TimelineNode) => {
+          setSocialStoryHash(null)
           setSelectedNodeId(node.id)
           setExpandedNodeId(null)
           zoomToTimeRange(node.time_start, node.time_end)
@@ -450,17 +761,27 @@ export function TimelineShell() {
         onClearPersonalSegment={clearPersonalSegment}
         onZoomToPersonalSegment={zoomToPersonalSegment}
         onSharePersonalSegment={sharePersonalSegment}
-        annotationsVisible={annotationsVisible}
-        onToggleAnnotationsVisible={toggleAnnotationsVisible}
         activeThemeId={activeThemeId}
         onSelectTheme={handleSelectTheme}
         auth={auth}
         selectedNode={selectedNode}
+        socialStoryAvailable={socialStoryIdea !== null}
+        onOpenSocialStory={() => {
+          if (!socialStoryIdea) return
+          setSocialStoryHash(
+            socialStoryIdea.companion
+              ? {
+                  primaryId: socialStoryIdea.primary.id,
+                  companionId: socialStoryIdea.companion.id,
+                  open: true,
+                }
+              : null,
+          )
+          setSocialStoryOpen(true)
+        }}
         onLodBandsChanged={() => void reloadLodBands()}
         onMeshRefresh={bumpMesh}
-        lodBands={bands}
-        displayTiers={displayTiers}
-        onRevealLodBand={revealBand}
+        onAddTemporaryNode={handleAddTemporaryNode}
       />
     </div>
   )
