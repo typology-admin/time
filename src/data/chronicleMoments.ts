@@ -23,6 +23,8 @@ export type ChronicleMomentKind =
 
 export type ChronicleDatePrecision = 'day' | 'year'
 
+export type ChronicleMomentSource = 'catalog' | 'wikipedia'
+
 export interface ChronicleMoment {
   /** Stable id for share links (`cid` hash param). */
   id: string
@@ -38,6 +40,13 @@ export interface ChronicleMoment {
   precision: ChronicleDatePrecision
   kind: ChronicleMomentKind
   wikidata_id: string | null
+  source?: ChronicleMomentSource
+  /** Demo-catalog node when this moment maps to an on-mesh segment. */
+  catalogNodeId?: string | null
+  description?: string | null
+  wikipediaTitle?: string | null
+  wikipediaUrl?: string | null
+  thumbnailUrl?: string | null
 }
 
 interface PreciseDateRow {
@@ -305,9 +314,21 @@ function kindBoost(kind: ChronicleMomentKind): number {
   }
 }
 
+let runtimeMomentRegistry = new Map<string, ChronicleMoment>()
+
+export function findCatalogNodeByWikidataId(qid: string | null | undefined): TimelineNode | null {
+  const norm = qid?.match(/^(Q\d+)/i)?.[1]?.toUpperCase()
+  if (!norm) return null
+  return DEMO_TIMELINE_NODES.find((node) => node.wikidata_id?.match(/^(Q\d+)/i)?.[1]?.toUpperCase() === norm) ?? null
+}
+
+export function registerChronicleMoments(moments: ChronicleMoment[]): void {
+  runtimeMomentRegistry = new Map(moments.map((moment) => [moment.id, moment]))
+}
+
 export function findChronicleMomentById(id: string | null | undefined): ChronicleMoment | null {
   if (!id) return null
-  return allChronicleMoments().find((moment) => moment.id === id) ?? null
+  return runtimeMomentRegistry.get(id) ?? null
 }
 
 export function chronicleMomentLabel(

@@ -4,6 +4,7 @@ import type { ChronicleMoment } from '../../data/chronicleMoments'
 import { interpolate } from '../../i18n/interpolate'
 import { formatYearPlain } from '../../state/formatYear'
 import { useLocale } from '../../state/hooks/useLocale'
+import { useSegmentThumbnail } from '../../state/hooks/useSegmentThumbnail'
 import {
   chronicleKindLabel,
   formatChronicleMomentDate,
@@ -13,9 +14,34 @@ import {
 
 const OFFSETS: ChronicleOffset[] = [1, 10, 100]
 
+function ChronicleMomentThumb({ moment }: { moment: ChronicleMoment }) {
+  const fallbackUrl = useSegmentThumbnail(moment.thumbnailUrl ? null : moment.wikidata_id, moment.title)
+  const src = moment.thumbnailUrl ?? fallbackUrl
+
+  if (!src) {
+    return (
+      <span className="timeline-chronicles-moment-thumb timeline-chronicles-moment-thumb--placeholder" aria-hidden>
+        {moment.title.charAt(0).toUpperCase()}
+      </span>
+    )
+  }
+
+  return (
+    <img
+      className="timeline-chronicles-moment-thumb"
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  )
+}
+
 export interface ChroniclesModalProps {
   open: boolean
   idea: ChronicleIdea | null
+  loading?: boolean
+  error?: string | null
   selectedOffset: ChronicleOffset
   onClose: () => void
   onSelectOffset: (offset: ChronicleOffset) => void
@@ -28,6 +54,8 @@ export interface ChroniclesModalProps {
 export function ChroniclesModal({
   open,
   idea,
+  loading = false,
+  error = null,
   selectedOffset,
   onClose,
   onSelectOffset,
@@ -90,7 +118,11 @@ export function ChroniclesModal({
           <div className="timeline-chronicles-card" aria-label={m.cardPreviewAria}>
             <p className="timeline-chronicles-card-kicker">{m.cardKicker}</p>
             <p className="timeline-chronicles-card-headline">{idea.headline}</p>
-            {idea.moments.length > 0 ? (
+            {loading ? (
+              <p className="timeline-chronicles-empty">{m.loadingHighlights}</p>
+            ) : error ? (
+              <p className="timeline-chronicles-empty">{m.loadError}</p>
+            ) : idea.moments.length > 0 ? (
               <ul className="timeline-chronicles-highlight-list">
                 {idea.moments.map((moment) => (
                   <li key={moment.id}>
@@ -99,15 +131,23 @@ export function ChroniclesModal({
                       className="timeline-chronicles-moment-link"
                       onClick={() => onOpenMoment(moment)}
                     >
-                      <span className="timeline-chronicles-moment-kind">
-                        {chronicleKindLabel(moment.kind, m.momentKinds)}
+                      <ChronicleMomentThumb moment={moment} />
+                      <span className="timeline-chronicles-moment-body">
+                        <span className="timeline-chronicles-moment-kind">
+                          {chronicleKindLabel(moment.kind, m.momentKinds)}
+                        </span>
+                        <strong>{moment.title}</strong>
+                        {moment.description && moment.description !== moment.title ? (
+                          <span className="timeline-chronicles-moment-desc">{moment.description}</span>
+                        ) : null}
+                        <span>
+                          {formatChronicleMomentDate(moment, locale, m.yearOnly)}
+                          {moment.parentTitle !== moment.title ? ` · ${moment.parentTitle}` : ''}
+                        </span>
+                        <span className="timeline-chronicles-moment-action">
+                          {moment.catalogNodeId ? m.viewOnTimeline : m.viewOnWikipedia}
+                        </span>
                       </span>
-                      <strong>{moment.title}</strong>
-                      <span>
-                        {formatChronicleMomentDate(moment, locale, m.yearOnly)}
-                        {moment.parentTitle !== moment.title ? ` · ${moment.parentTitle}` : ''}
-                      </span>
-                      <span className="timeline-chronicles-moment-action">{m.viewOnTimeline}</span>
                     </button>
                   </li>
                 ))}

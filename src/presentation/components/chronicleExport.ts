@@ -3,6 +3,59 @@ import type { ChronicleMoment } from '../../data/chronicleMoments'
 import { formatYearPlain } from '../../state/formatYear'
 import type { ChronicleIdea } from './chronicleIdea'
 
+const EXPORT_ROW_LIMIT = 6
+const ROW_GAP = 12
+const MIN_ROW_HEIGHT = 104
+const FOOTER_RESERVED = 120
+
+async function loadMomentImage(moment: ChronicleMoment): Promise<HTMLImageElement | null> {
+  if (moment.thumbnailUrl) {
+    try {
+      return await loadImageForCanvas(moment.thumbnailUrl, 200)
+    } catch {
+      // fall through to Wikidata
+    }
+  }
+  if (!moment.wikidata_id || moment.wikidata_id.startsWith('FT:')) return null
+  const src = await fetchWikidataImageUrl(moment.wikidata_id, 200)
+  if (!src) return null
+  return loadImageForCanvas(src, 200)
+}
+
+function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean)
+  if (words.length === 0) return []
+  const lines: string[] = []
+  let current = ''
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word
+    if (ctx.measureText(next).width > maxWidth && current) {
+      lines.push(current)
+      current = word
+    } else {
+      current = next
+    }
+  }
+  if (current) lines.push(current)
+  return lines
+}
+
+function truncateLines(
+  ctx: CanvasRenderingContext2D,
+  lines: string[],
+  maxLines: number,
+  maxWidth: number,
+): string[] {
+  if (lines.length <= maxLines) return lines
+  const kept = lines.slice(0, maxLines)
+  let last = kept[maxLines - 1]
+  while (last.length > 1 && ctx.measureText(`${last}…`).width > maxWidth) {
+    last = last.slice(0, -1)
+  }
+  kept[maxLines - 1] = `${last}…`
+  return kept
+}
+
 export async function exportChronicleInstagramImage(
   idea: ChronicleIdea,
   cardKicker: string,
@@ -18,15 +71,9 @@ export async function exportChronicleInstagramImage(
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
-  const featured = idea.moments.slice(0, 4)
-  const images = await Promise.all(
-    featured.map(async (moment) => {
-      if (!moment.wikidata_id || moment.wikidata_id.startsWith('FT:')) return null
-      const src = await fetchWikidataImageUrl(moment.wikidata_id, 480)
-      if (!src) return null
-      return loadImageForCanvas(src, 480)
-    }),
-  )
+  const featured = idea.moments.slice(0, EXPORT_ROW_LIMIT)
+  const images = await Promise.all(featured.map((moment) => loadMomentImage(moment)))
+  const extraCount = idea.moments.length - featured.length
 
   const gradient = ctx.createLinearGradient(0, 0, width, height)
   gradient.addColorStop(0, '#fff7ed')
@@ -34,10 +81,8 @@ export async function exportChronicleInstagramImage(
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, width, height)
 
-  ctx.fillStyle = '#9a3412'
-  ctx.font = '700 30px Inter, Arial, sans-serif'
-  ctx.letterSpacing = '2px'
-  ctx.fillText(cardKicker.toUpperCase(), 72, 92)
+  const marginX = 72
+  const contentW = width - marginX * 2
 
   const drawWrapped = (
     text: string,
@@ -47,27 +92,30 @@ export async function exportChronicleInstagramImage(
     lineHeight: number,
     maxLines: number,
     font: string,
+    color: string,
   ) => {
     ctx.font = font
-    const words = text.split(/\s+/)
-    const lines: string[] = []
-    let current = ''
-    for (const word of words) {
-      const next = current ? `${current} ${word}` : word
-      if (ctx.measureText(next).width > maxWidth && current) {
-        lines.push(current)
-        current = word
-        if (lines.length === maxLines - 1) break
-      } else {
-        current = next
-      }
-    }
-    if (current && lines.length < maxLines) lines.push(current)
+    ctx.fillStyle = color
+    const lines = truncateLines(ctx, wrapText(ctx, text, maxWidth), maxLines, maxWidth)
     lines.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight))
+    return lines.length * lineHeight
   }
 
-  ctx.fillStyle = '#0f172a'
-  drawWrapped(idea.headline, 72, 150, width - 144, 54, 3, '700 52px Inter, Arial, sans-serif')
+  ctx.fillStyle = '#9a3412'
+  ctx.font = '700 30px Inter, Arial, sans-serif'
+  ctx.letterSpacing = '2px'
+  ctx.fillText(cardKicker.toUpperCase(), marginX, 92)
+
+  drawWrapped(
+    idea.headline,
+    marginX,
+    150,
+    contentW,
+    54,
+    3,
+    '700 52px Inter, Arial, sans-serif',
+    '#0f172a',
+  )
 
   const formatMomentDate = (moment: ChronicleMoment): string => {
     if (moment.precision === 'day' && moment.month != null && moment.day != null) {
@@ -84,74 +132,126 @@ export async function exportChronicleInstagramImage(
     return `${yearOnlyLabel} ${formatYearPlain(moment.year)}`
   }
 
-  const gridTop = 360
-  const cellW = 468
-  const cellH = 280
-  const gap = 24
-  const positions = [
-    [72, gridTop],
-    [72 + cellW + gap, gridTop],
-    [72, gridTop + cellH + gap],
-    [72 + cellW + gap, gridTop + cellH + gap],
-  ]
+  const rowsTop = 320
+  const rowsBottom = height - FOOTER_RESERVED - (extraCount > 0 ? 40 : 16)
+  const rowsAvailable = Math.max(0, rowsBottom - rowsTop)
+  const rowCount = Math.max(featured.length, 1)
+  const rowHeight = Math.max(
+    MIN_ROW_HEIGHT,
+    Math.floor((rowsAvailable - (rowCount - 1) * ROW_GAP) / rowCount),
+  )
 
   featured.forEach((moment, index) => {
-    const [x, y] = positions[index] ?? [72, gridTop]
+    const y = rowsTop + index * (rowHeight + ROW_GAP)
     const image = images[index]
+    const pad = 16
+    const thumbSize = Math.min(Math.max(72, rowHeight - pad * 2), 140)
+    const thumbX = marginX + pad
+    const thumbY = y + (rowHeight - thumbSize) / 2
+    const textX = thumbX + thumbSize + 16
+    const textW = contentW - (textX - marginX) - pad
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'
+    ctx.beginPath()
+    ctx.roundRect(marginX, y, contentW, rowHeight, 16)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)'
+    ctx.lineWidth = 2
+    ctx.stroke()
+
     ctx.save()
     ctx.beginPath()
-    ctx.roundRect(x, y, cellW, cellH, 24)
+    ctx.roundRect(thumbX, thumbY, thumbSize, thumbSize, 12)
     ctx.clip()
     if (image) {
-      const scale = Math.max(cellW / image.width, cellH / image.height)
+      const scale = Math.max(thumbSize / image.width, thumbSize / image.height)
       const drawW = image.width * scale
       const drawH = image.height * scale
-      ctx.drawImage(image, x + (cellW - drawW) / 2, y + (cellH - drawH) / 2, drawW, drawH)
+      ctx.drawImage(
+        image,
+        thumbX + (thumbSize - drawW) / 2,
+        thumbY + (thumbSize - drawH) / 2,
+        drawW,
+        drawH,
+      )
     } else {
-      const g = ctx.createLinearGradient(x, y, x + cellW, y + cellH)
+      const g = ctx.createLinearGradient(thumbX, thumbY, thumbX + thumbSize, thumbY + thumbSize)
       g.addColorStop(0, 'rgba(234,88,12,0.18)')
       g.addColorStop(1, 'rgba(190,24,93,0.14)')
       ctx.fillStyle = g
-      ctx.fillRect(x, y, cellW, cellH)
+      ctx.fillRect(thumbX, thumbY, thumbSize, thumbSize)
+      ctx.fillStyle = '#94a3b8'
+      ctx.font = `700 ${Math.round(thumbSize * 0.32)}px Inter, Arial, sans-serif`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(moment.title.charAt(0).toUpperCase(), thumbX + thumbSize / 2, thumbY + thumbSize / 2)
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'alphabetic'
     }
     ctx.restore()
-    ctx.strokeStyle = 'rgba(15,23,42,0.08)'
-    ctx.lineWidth = 2
+
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)'
+    ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.roundRect(x, y, cellW, cellH, 24)
+    ctx.roundRect(thumbX, thumbY, thumbSize, thumbSize, 12)
     ctx.stroke()
 
+    const kindLineH = 18
+    const titleLineH = 28
+    const descLineH = 22
+    const kindFont = '700 16px Inter, Arial, sans-serif'
+    const titleFont = '700 26px Inter, Arial, sans-serif'
+    const descFont = '500 20px Inter, Arial, sans-serif'
+
+    const textTop = y + pad + 14
+    const textBottom = y + rowHeight - pad
+
+    ctx.font = kindFont
     ctx.fillStyle = '#9a3412'
-    ctx.font = '700 18px Inter, Arial, sans-serif'
-    ctx.fillText(kindLabels[moment.kind].toUpperCase(), x + 16, y + cellH - 96)
+    ctx.fillText(kindLabels[moment.kind].toUpperCase(), textX, textTop)
 
+    const titleStartY = textTop + kindLineH + 4
+    ctx.font = titleFont
+    const titleLines = wrapText(ctx, moment.title, textW)
+    const maxTitleLines = Math.max(1, Math.min(3, Math.floor((textBottom - titleStartY - descLineH * 2) / titleLineH)))
+    const drawnTitleLines = truncateLines(ctx, titleLines, maxTitleLines, textW)
     ctx.fillStyle = '#0f172a'
-    drawWrapped(moment.title, x + 16, y + cellH - 72, cellW - 32, 28, 2, '700 24px Inter, Arial, sans-serif')
+    drawnTitleLines.forEach((line, lineIndex) => {
+      ctx.fillText(line, textX, titleStartY + lineIndex * titleLineH)
+    })
+
+    const desc =
+      moment.description && moment.description !== moment.title
+        ? moment.description
+        : formatMomentDate(moment)
+    const descStartY = titleStartY + drawnTitleLines.length * titleLineH + 8
+    const maxDescLines = Math.max(1, Math.floor((textBottom - descStartY) / descLineH))
+    ctx.font = descFont
+    const descLines = truncateLines(ctx, wrapText(ctx, desc, textW), maxDescLines, textW)
     ctx.fillStyle = '#64748b'
-    ctx.font = '500 20px Inter, Arial, sans-serif'
-    ctx.fillText(formatMomentDate(moment), x + 16, y + cellH - 20)
+    descLines.forEach((line, lineIndex) => {
+      ctx.fillText(line, textX, descStartY + lineIndex * descLineH)
+    })
   })
 
-  const listTop = featured.length > 0 ? 1040 : 420
-  ctx.fillStyle = '#334155'
-  ctx.font = '500 24px Inter, Arial, sans-serif'
-  idea.moments.slice(0, 8).forEach((moment, index) => {
-    const y = listTop + index * 38
-    const line = `• ${kindLabels[moment.kind]}: ${moment.title} (${formatMomentDate(moment)})`
-    drawWrapped(line, 72, y, width - 144, 30, 1, '500 24px Inter, Arial, sans-serif')
-  })
+  if (extraCount > 0) {
+    const extraY = rowsTop + featured.length * (rowHeight + ROW_GAP) + 8
+    ctx.fillStyle = '#64748b'
+    ctx.font = '500 22px Inter, Arial, sans-serif'
+    ctx.fillText(`+ ${extraCount} more on this day`, marginX, extraY)
+  }
 
   ctx.fillStyle = '#64748b'
   ctx.font = '500 24px Inter, Arial, sans-serif'
   ctx.fillText(
     `${formatYearPlain(idea.viewport.timeMin)}–${formatYearPlain(idea.viewport.timeMax)}`,
-    72,
+    marginX,
     height - 96,
   )
 
   ctx.fillStyle = '#0f172a'
   ctx.font = '700 24px Inter, Arial, sans-serif'
-  ctx.fillText('time.typology.network', 72, height - 48)
+  ctx.fillText('time.typology.network', marginX, height - 48)
 
   await new Promise<void>((resolve) => {
     canvas.toBlob((blob) => {

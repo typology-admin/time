@@ -4,7 +4,7 @@ import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode, ZoomState } from '../../data/types/timeline'
 import { useLocale } from '../../state/hooks/useLocale'
 import { NavIconButton } from './NavIconButton'
-import { IconChronicle, IconShare, IconTimeframe } from './navIcons'
+import { IconChronicle, IconTimeframe } from './navIcons'
 import { TimelineDockMeta } from './TimelineDockMeta'
 import { TimelineNavBar, type TimelineNavBarProps } from './TimelineNavBar'
 import { TimelineSearch } from './TimelineSearch'
@@ -48,8 +48,6 @@ export interface TimelineNavDockProps extends TimelineNavBarProps {
   onSelectTheme: (themeId: string | null) => void
   auth: AuthSlice
   selectedNode: TimelineNode | null
-  socialStoryAvailable: boolean
-  onOpenSocialStory: () => void
   onOpenChronicles: () => void
   onLodBandsChanged: () => void
   onMeshRefresh: () => void
@@ -71,8 +69,6 @@ export function TimelineNavDock({
   onSelectTheme,
   auth,
   selectedNode,
-  socialStoryAvailable,
-  onOpenSocialStory,
   onOpenChronicles,
   onLodBandsChanged,
   onMeshRefresh,
@@ -183,15 +179,6 @@ export function TimelineNavDock({
                   onClick={onOpenChronicles}
                 >
                   <IconChronicle />
-                </NavIconButton>
-                <NavIconButton
-                  label="Create social story"
-                  active={socialStoryAvailable}
-                  onClick={onOpenSocialStory}
-                  aria-disabled={!socialStoryAvailable}
-                  disabled={!socialStoryAvailable}
-                >
-                  <IconShare />
                 </NavIconButton>
                 <NavIconButton label="Minimize navigation" onClick={collapse} aria-expanded>
                   <MinimizeIcon />

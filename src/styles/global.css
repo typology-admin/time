@@ -1238,7 +1238,7 @@ body,
 .segment-pill-label-wrap:focus-within .segment-label-actions,
 .segment-external-label-wrap:hover .segment-label-actions,
 .segment-external-label-wrap:focus-within .segment-label-actions {
-  max-width: 120px;
+  max-width: 140px;
   opacity: 1;
   pointer-events: auto;
   padding-right: 3px;
@@ -3782,6 +3782,34 @@ body,
   background: rgba(255, 255, 255, 0.55);
   cursor: pointer;
   display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.timeline-chronicles-moment-thumb {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.timeline-chronicles-moment-thumb--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.timeline-chronicles-moment-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   flex-direction: column;
   gap: 3px;
 }
@@ -3807,6 +3835,13 @@ body,
 .timeline-chronicles-moment-link span {
   font-size: 12px;
   color: #64748b;
+}
+
+.timeline-chronicles-moment-desc {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #475569;
 }
 
 .timeline-chronicles-moment-action {

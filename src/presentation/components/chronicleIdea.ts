@@ -1,9 +1,5 @@
 import type { ViewportBounds } from '../../data/types/timeline'
-import {
-  chronicleMomentsForAnchor,
-  type ChronicleMoment,
-  type ChronicleMomentKind,
-} from '../../data/chronicleMoments'
+import type { ChronicleMoment, ChronicleMomentKind } from '../../data/chronicleMoments'
 import { getLocale, messagesFor } from '../../i18n'
 import { interpolate } from '../../i18n/interpolate'
 import { formatYearPlain } from '../../state/formatYear'
@@ -78,7 +74,9 @@ export function formatChronicleMomentDate(
   return `${yearOnlyLabel} ${formatYearPlain(moment.year)}`
 }
 
-export function buildChronicleIdea(yearsAgo: ChronicleOffset): ChronicleIdea {
+export function buildChronicleIdeaBase(yearsAgo: ChronicleOffset): Omit<ChronicleIdea, 'moments' | 'subhead'> & {
+  subhead?: string
+} {
   const locale = getLocale()
   const m = messagesFor(locale).modals.chronicles
   const date = chronicleDate(yearsAgo)
@@ -88,7 +86,6 @@ export function buildChronicleIdea(yearsAgo: ChronicleOffset): ChronicleIdea {
   const anchorYear = chronicleAnchorYear(yearsAgo)
   const dateLabel = formatChronicleDate(date, locale)
   const viewport = chronicleViewport(yearsAgo)
-  const moments = chronicleMomentsForAnchor({ calendarYear, month, day, anchorYear })
   const yearLabel = formatYearPlain(calendarYear)
 
   const headline =
@@ -100,13 +97,6 @@ export function buildChronicleIdea(yearsAgo: ChronicleOffset): ChronicleIdea {
           year: yearLabel,
         })
 
-  const subhead = interpolate(m.subhead, {
-    count: moments.length,
-    date: dateLabel,
-    year: yearLabel,
-    window: `${formatYearPlain(viewport.timeMin)}–${formatYearPlain(viewport.timeMax)}`,
-  })
-
   return {
     yearsAgo,
     anchorYear,
@@ -115,9 +105,25 @@ export function buildChronicleIdea(yearsAgo: ChronicleOffset): ChronicleIdea {
     day,
     dateLabel,
     headline,
-    subhead,
     viewport,
-    moments,
+  }
+}
+
+/** @deprecated Use `useChronicleIdea` for API-backed highlights. */
+export function buildChronicleIdea(yearsAgo: ChronicleOffset): ChronicleIdea {
+  const base = buildChronicleIdeaBase(yearsAgo)
+  const locale = getLocale()
+  const m = messagesFor(locale).modals.chronicles
+  const viewport = base.viewport
+  return {
+    ...base,
+    subhead: interpolate(m.subhead, {
+      count: 0,
+      date: base.dateLabel,
+      year: formatYearPlain(base.calendarYear),
+      window: `${formatYearPlain(viewport.timeMin)}–${formatYearPlain(viewport.timeMax)}`,
+    }),
+    moments: [],
   }
 }
 

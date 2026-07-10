@@ -9,6 +9,7 @@ export interface SegmentLabelActionsProps {
   onShowInfo?: () => void
   onExpandDetails?: () => void
   onExpandRelations?: () => void
+  onSocialStory?: () => void
   detailsActive?: boolean
   detailsLoading?: boolean
   relationsActive?: boolean
@@ -19,11 +20,12 @@ export function SegmentLabelActions({
   onShowInfo,
   onExpandDetails,
   onExpandRelations,
+  onSocialStory,
   detailsActive = false,
   detailsLoading = false,
   relationsActive = false,
 }: SegmentLabelActionsProps) {
-  if (!onZoom && !onShowInfo && !onExpandDetails && !onExpandRelations) return null
+  if (!onZoom && !onShowInfo && !onExpandDetails && !onExpandRelations && !onSocialStory) return null
 
   return (
     <div className="segment-label-actions" role="group" aria-label="Segment actions">
@@ -87,6 +89,21 @@ export function SegmentLabelActions({
           <IconExpandRelations />
         </button>
       ) : null}
+      {onSocialStory ? (
+        <button
+          type="button"
+          className="segment-label-action-btn"
+          aria-label="Create social story"
+          title="Create social story"
+          onPointerDown={stop}
+          onClick={(e) => {
+            stop(e)
+            onSocialStory()
+          }}
+        >
+          <IconShare />
+        </button>
+      ) : null}
     </div>
   )
 }
@@ -109,15 +126,13 @@ function IconInfo() {
   )
 }
 
-/** Material Symbols “expand” (Apache-2.0), stroke adaptation for segment actions. */
 function IconExpandDetails() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M4 4h16" strokeLinecap="round" />
-      <path d="M8 11l4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12 11v2" strokeLinecap="round" />
-      <path d="M8 13l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M4 20h16" strokeLinecap="round" />
+      <path d="M15 3h6v6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9 21H3v-6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M21 3l-7 7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3 21l7-7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -142,8 +157,20 @@ function IconLoadingSpinner() {
 
 function IconExpandRelations() {
   return (
-    <svg width="12" height="12" viewBox="0 0 448 512" fill="currentColor" aria-hidden>
-      <path d="M80 104a24 24 0 1 0 0-48 24 24 0 1 0 0 48zm80-24c0 32.8-19.7 61-48 73.3l0 70.7 176 0c26.5 0 48-21.5 48-48l0-22.7c-28.3-12.3-48-40.5-48-73.3 0-44.2 35.8-80 80-80s80 35.8 80 80c0 32.8-19.7 61-48 73.3l0 22.7c0 61.9-50.1 112-112 112l-176 0 0 70.7c28.3 12.3 48 40.5 48 73.3 0 44.2-35.8 80-80 80S0 476.2 0 432c0-32.8 19.7-61 48-73.3l0-205.3C19.7 141 0 112.8 0 80 0 35.8 35.8 0 80 0s80 35.8 80 80zm232 0a24 24 0 1 0 -48 0 24 24 0 1 0 48 0zM80 456a24 24 0 1 0 0-48 24 24 0 1 0 0 48z" />
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <circle cx="5" cy="12" r="2" />
+      <circle cx="19" cy="5" r="2" />
+      <circle cx="19" cy="19" r="2" />
+      <path d="M7 11l10-5M7 13l10 5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconShare() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="5" y="5" width="11" height="14" rx="1.5" />
+      <rect x="9" y="8" width="11" height="14" rx="1.5" />
     </svg>
   )
 }

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>time · typology — Design system (admin)</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --fg: #18181b;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --card: #ffffff;
+    --accent: #2563eb;
+    --accent-soft: #2563eb18;
+    --good: #16a34a;
+    --good-soft: #16a34a18;
+    --warn: #d97706;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: -apple-system, "Helvetica Neue", system-ui, sans-serif;
+    --segment-btn: 22px;
+    --icon-sm: 12px;
+    --icon-md: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #09090b;
+      --fg: #fafafa;
+      --muted: #a1a1aa;
+      --border: #27272a;
+      --card: #18181b;
+      --accent-soft: #3b82f626;
+      --good-soft: #22c55e22;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); }
+  main { max-width: 960px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 26px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .subtitle { color: var(--muted); margin: 0 0 28px; font-size: 14px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  nav.toc a {
+    font-size: 12px; text-decoration: none; color: var(--fg);
+    border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px;
+  }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+  h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin: 44px 0 14px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { font-size: 17px; margin: 24px 0 8px; }
+  p { margin: 8px 0; }
+  code { font-family: var(--mono); font-size: 12px; background: var(--border); padding: 1px 5px; border-radius: 4px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 20px; margin: 14px 0;
+  }
+  .note { font-size: 13px; color: var(--muted); }
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 2px 8px; border-radius: 99px; vertical-align: middle;
+  }
+  .badge-live { background: var(--good-soft); color: var(--good); }
+  .badge-rec { background: var(--accent-soft); color: var(--accent); }
+  .badge-warn { background: #d9770622; color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .icon-cell { width: 88px; }
+  .icon-preview {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg);
+  }
+  .icon-preview svg { display: block; }
+  .icon-preview.lg svg { width: 20px; height: 20px; }
+  .icon-preview.sm svg { width: var(--icon-sm); height: var(--icon-sm); }
+  /* Segment hover mock */
+  .segment-mock {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 8px 6px 12px; border-radius: 999px;
+    background: hsl(0 0% 100% / 0.94);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(0,0,0,.1);
+  }
+  @media (prefers-color-scheme: dark) {
+    .segment-mock { background: hsl(240 6% 10% / 0.94); }
+  }
+  .segment-mock-label { font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .segment-actions {
+    display: inline-flex; align-items: center; gap: 2px;
+  }
+  .segment-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: var(--segment-btn); height: var(--segment-btn);
+    border: none; border-radius: 999px;
+    background: hsl(240 5% 96% / 0.8); color: var(--fg);
+    cursor: pointer;
+  }
+  @media (prefers-color-scheme: dark) {
+    .segment-btn { background: hsl(240 4% 16% / 0.8); }
+  }
+  .segment-btn.is-active { background: var(--accent-soft); color: var(--accent); }
+  .segment-btn svg { width: var(--icon-sm); height: var(--icon-sm); }
+  .nav-btn-mock {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card);
+  }
+  .nav-btn-mock svg { width: var(--icon-md); height: var(--icon-md); }
+  .swatch-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .swatch {
+    width: 72px; height: 48px; border-radius: 8px; border: 1px solid var(--border);
+    font-size: 9px; padding: 6px; display: flex; align-items: flex-end;
+    font-family: var(--mono);
+  }
+  .picker-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px; margin: 16px 0;
+  }
+  .picker-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    cursor: pointer; transition: border-color .15s, box-shadow .15s;
+  }
+  .picker-card:hover { border-color: var(--accent); }
+  .picker-card.is-selected {
+    border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .picker-card h4 { margin: 8px 0 4px; font-size: 13px; }
+  .picker-card p { margin: 0; font-size: 11px; color: var(--muted); }
+  .picker-row { display: flex; gap: 8px; align-items: center; }
+  footer { margin-top: 48px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Design system</h1>
+  <p class="subtitle">Admin reference for time.typology.network — icons, segment controls, tokens · July 2026</p>
+
+  <nav class="toc">
+    <a href="#principles">Icon principles</a>
+    <a href="#segment-hover">Segment hover buttons</a>
+    <a href="#picker">Icon picker</a>
+    <a href="#nav-icons">Nav dock icons</a>
+    <a href="#tokens">Tokens</a>
+    <a href="#surfaces">Surfaces</a>
+  </nav>
+
+  <h2 id="principles">Icon principles</h2>
+  <div class="card">
+    <p><strong>One family.</strong> All UI icons use a <code>24×24</code> viewBox, <code>stroke-width: 2</code>, round caps/joins, and <code>currentColor</code>. Avoid mixing filled Font Awesome paths with stroke Lucide-style icons.</p>
+    <ul>
+      <li><strong>Segment hover actions</strong> — render at <code>12×12</code> inside <code>22×22</code> circular buttons (<code>.segment-label-action-btn</code>).</li>
+      <li><strong>Nav dock</strong> — <code>16×16</code> inside <code>28×28</code> buttons (<code>.timeline-nav-icon-btn</code>).</li>
+      <li><strong>Source</strong> — prefer MIT/Apache sets (Lucide, Material Symbols stroke adaptations). Document license in component comment when adapting.</li>
+    </ul>
+    <p class="note"><span class="badge badge-warn">Inconsistency</span> <code>IconExpandRelations</code> today uses a filled <code>448×512</code> path — listed below with stroke replacements.</p>
+  </div>
+
+  <h2 id="segment-hover">Segment hover buttons</h2>
+  <p>Shown on pill/external label hover · source: <code>SegmentLabelActions.tsx</code></p>
+
+  <div class="card">
+    <p><strong>Live composition</strong> (left → right)</p>
+    <div class="segment-mock" id="live-mock">
+      <span class="segment-mock-label">Vincent van Gogh</span>
+      <span class="segment-actions" id="live-actions"></span>
+    </div>
+    <p class="note">Order: Zoom → Overview → Expand details → Expand related → Social story (last two when available).</p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Action</th>
+        <th>Label / title</th>
+        <th>Status</th>
+        <th>Current</th>
+        <th>Alt A</th>
+        <th>Alt B</th>
+        <th>Alt C <span class="badge badge-rec">recommended</span></th>
+      </tr>
+    </thead>
+    <tbody id="icon-matrix"></tbody>
+  </table>
+
+  <h3>Recommended consistent set</h3>
+  <div class="card">
+    <p>Use <strong>Alt C</strong> for every segment action — full stroke family, distinct metaphors, readable at 12px.</p>
+    <table>
+      <thead><tr><th>Action</th><th>Metaphor</th><th>Implementation</th></tr></thead>
+      <tbody>
+        <tr><td>Zoom</td><td>Crop / focus frame</td><td>Corner brackets + inner rect (current <code>IconZoom</code>)</td></tr>
+        <tr><td>Overview</td><td>Reference article</td><td>Open book (Wikipedia overview)</td></tr>
+        <tr><td>Expand details</td><td>Maximize corners</td><td><code>IconExpandDetails</code> — in prod</td></tr>
+        <tr><td>Expand related</td><td>Linked entities</td><td>Three-node network — in prod</td></tr>
+        <tr><td>Social story</td><td>Shareable comparison</td><td>Overlapping cards — in prod</td></tr>
+        <tr><td>Loading</td><td>In-flight fetch</td><td>Partial arc spinner (current)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="picker">Interactive icon picker</h2>
+  <p class="note">Selections are saved in <code>localStorage</code> for admin review sessions. Export picks to implement in <code>SegmentLabelActions.tsx</code>.</p>
+  <div id="picker-zones"></div>
+  <div class="card">
+    <strong>Your selection summary</strong>
+    <pre id="picker-export" style="margin:12px 0 0;font-size:11px;overflow:auto;"></pre>
+  </div>
+
+  <h2 id="nav-icons">Nav dock icons</h2>
+  <p>Source: <code>navIcons.tsx</code> · 16×16 stroke set</p>
+  <table>
+    <thead><tr><th>Control</th><th>Icon</th><th>Notes</th></tr></thead>
+    <tbody id="nav-matrix"></tbody>
+  </table>
+
+  <h2 id="tokens">Design tokens</h2>
+  <div class="card">
+    <p>From <code>src/styles/tokens.css</code></p>
+    <div class="swatch-row">
+      <div class="swatch" style="background:hsl(0 0% 100%);color:#333">--background</div>
+      <div class="swatch" style="background:hsl(240 10% 4%);color:#eee">--foreground</div>
+      <div class="swatch" style="background:hsl(240 5% 90%);color:#333">--border</div>
+      <div class="swatch" style="background:hsl(200 62% 42%);color:#fff">tier-5</div>
+      <div class="swatch" style="background:hsl(12 62% 48%);color:#fff">tier-4</div>
+      <div class="swatch" style="background:hsl(272 58% 46%);color:#fff">tier-1</div>
+    </div>
+    <table>
+      <thead><tr><th>Token</th><th>Value</th><th>Usage</th></tr></thead>
+      <tbody>
+        <tr><td><code>--font-sans</code></td><td>SF Pro / system-ui</td><td>Chrome, labels, modals</td></tr>
+        <tr><td><code>--radius</code></td><td>0.5rem</td><td>Cards, inputs</td></tr>
+        <tr><td><code>--segment-btn</code></td><td>22px</td><td>Hover action hit target</td></tr>
+        <tr><td><code>--timeline-glass-panel</code></td><td>blur + translucent bg</td><td>Chronicles, Wikipedia, Social story modals</td></tr>
+        <tr><td><code>--z-popover</code></td><td>search dropdown</td><td>Floating results above dock</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="surfaces">Surfaces &amp; components</h2>
+  <table>
+    <thead><tr><th>Component</th><th>Class / file</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Segment pill label</td><td><code>.segment-pill-label</code></td><td>On-bar title; hover reveals actions</td></tr>
+      <tr><td>Segment actions</td><td><code>.segment-label-actions</code></td><td>max-width animates 0 → 140px on hover</td></tr>
+      <tr><td>Nav dock panel</td><td><code>.timeline-nav-dock</code></td><td>Bottom glass stack; collapsible</td></tr>
+      <tr><td>Chronicles modal</td><td><code>.timeline-chronicles-panel</code></td><td>Row cards with 56px thumbs</td></tr>
+      <tr><td>Tier settings</td><td><code>.tier-label-settings-btn</code></td><td>16px border-radius on row gear</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    <a href="production-readiness.html">← Production readiness</a> ·
+    Repo paths: <code>SegmentLabelActions.tsx</code>, <code>navIcons.tsx</code>, <code>global.css</code>, <code>tokens.css</code>
+  </footer>
+</main>
+
+<script>
+const STROKE = 'stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+
+const SEGMENT_ICONS = {
+  zoom: {
+    label: 'Zoom to segment',
+    live: 'current',
+    variants: {
+      current: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M4 8V4h4M4 16v4h4M16 4h4v4M20 16v4h-4"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg>`,
+      a: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`,
+      b: `<svg viewBox="0 0 24 24" ${STROKE}><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`,
+      c: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M4 8V4h4M4 16v4h4M16 4h4v4M20 16v4h-4"/><rect x="8" y="8" width="8" height="8" rx="1.5"/></svg>`,
+    },
+    notes: { current: 'Crop frame — in prod', a: 'Maximize corners', b: 'Crosshair', c: 'Same as current ✓' },
+  },
+  overview: {
+    label: 'Show overview',
+    live: 'current',
+    variants: {
+      current: `<svg viewBox="0 0 24 24" ${STROKE}><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
+      a: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M12 7v14M5.5 4.9l13 7.1-13 7.1V4.9z"/></svg>`,
+      b: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>`,
+      c: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>`,
+    },
+    notes: { current: 'Info circle', a: 'Play (weak)', b: 'Book + lines', c: 'Open book — recommended' },
+  },
+  expandDetails: {
+    label: 'Expand details',
+    live: 'a',
+    variants: {
+      current: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M4 4h16"/><path d="M8 11l4-4 4 4"/><path d="M12 11v2"/><path d="M8 13l4 4 4-4"/><path d="M4 20h16"/></svg>`,
+      a: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>`,
+      b: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M12 2v6M4 6h16M4 12h16M4 18h16M12 16v6"/></svg>`,
+      c: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M4 4h16"/><path d="M8 11l4-4 4 4"/><path d="M12 11v2"/><path d="M8 13l4 4 4-4"/><path d="M4 20h16"/></svg>`,
+    },
+    notes: { current: 'Material expand', a: 'Maximize corners — in prod', b: 'Stack lines', c: 'Same as current' },
+  },
+  expandRelations: {
+    label: 'Expand related',
+    live: 'c',
+    variants: {
+      current: `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M6 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm6-8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm6 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 7.5h5a2.5 2.5 0 0 1 2.5 2.5v2M8 16.5h8"/></svg>`,
+      a: `<svg viewBox="0 0 24 24" ${STROKE}><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 7.5v8M7.5 16h8a2.5 2.5 0 0 0 2.5-2.5V8"/></svg>`,
+      b: `<svg viewBox="0 0 24 24" ${STROKE}><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 11l10-5M7 13l10 5"/></svg>`,
+      c: `<svg viewBox="0 0 24 24" ${STROKE}><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 11l10-5M7 13l10 5"/></svg>`,
+    },
+    notes: { current: 'FA fork (filled)', a: 'Git branch', b: 'Network', c: 'Network — in prod' },
+  },
+  socialStory: {
+    label: 'Create social story',
+    live: 'c',
+    variants: {
+      current: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M8 7l4-4 4 4"/></svg>`,
+      a: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M9.5 3A2.5 2.5 0 0 1 12 5.5v0A2.5 2.5 0 0 1 9.5 8h-5A2.5 2.5 0 0 1 2 5.5v0A2.5 2.5 0 0 1 4.5 3h5z"/><path d="M19.5 8A2.5 2.5 0 0 1 22 10.5v0A2.5 2.5 0 0 1 19.5 13h-5A2.5 2.5 0 0 1 12 10.5v0A2.5 2.5 0 0 1 14.5 8h5z"/></svg>`,
+      b: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3"/><rect x="7" y="7" width="10" height="10" rx="1"/><rect x="10" y="10" width="10" height="10" rx="1" opacity="0.5"/></svg>`,
+      c: `<svg viewBox="0 0 24 24" ${STROKE}><rect x="5" y="5" width="11" height="14" rx="1.5"/><rect x="9" y="8" width="11" height="14" rx="1.5"/></svg>`,
+    },
+    notes: { current: 'Upload tray', a: 'Sparkles', b: 'Expand frames', c: 'Overlapping cards — in prod' },
+  },
+};
+
+const NAV_ICONS = [
+  { name: 'Timeframe', key: 'timeframe', svg: `<svg viewBox="0 0 24 24" ${STROKE}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>` },
+  { name: 'Chronicles', key: 'chronicle', svg: `<svg viewBox="0 0 24 24" ${STROKE}><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M8 14h3M8 17h8"/></svg>` },
+  { name: 'Deep time', key: 'deep', svg: `<svg viewBox="0 0 24 24" ${STROKE}><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" opacity="0.35"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>` },
+  { name: 'Search', key: 'search', svg: `<svg viewBox="0 0 24 24" ${STROKE}><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>` },
+  { name: 'Annotations visibility', key: 'eye', svg: `<svg viewBox="0 0 24 24" ${STROKE}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>` },
+  { name: 'Tier gear', key: 'gear', svg: `<svg viewBox="0 0 24 24" ${STROKE}><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>` },
+];
+
+function cell(svg, lg) {
+  return `<span class="icon-preview${lg ? ' lg' : ''}">${svg}</span>`;
+}
+
+function buildMatrix() {
+  const tbody = document.getElementById('icon-matrix');
+  tbody.innerHTML = Object.entries(SEGMENT_ICONS).map(([key, def]) => {
+    const status = key === 'expandRelations'
+      ? '<span class="badge badge-warn">Fix</span>'
+      : '<span class="badge badge-live">Live</span>';
+    return `<tr>
+      <td><code>${key}</code></td>
+      <td>${def.label}</td>
+      <td>${status}</td>
+      <td class="icon-cell">${cell(def.variants.current, true)}<br><span class="note">${def.notes.current}</span></td>
+      <td class="icon-cell">${cell(def.variants.a, true)}<br><span class="note">${def.notes.a}</span></td>
+      <td class="icon-cell">${cell(def.variants.b, true)}<br><span class="note">${def.notes.b}</span></td>
+      <td class="icon-cell">${cell(def.variants.c, true)}<br><span class="note">${def.notes.c}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function getPick(key) {
+  return localStorage.getItem(`time-design:${key}`) || 'c';
+}
+
+function setPick(key, variant) {
+  localStorage.setItem(`time-design:${key}`, variant);
+  renderPicker();
+  renderLiveMock();
+}
+
+function renderPicker() {
+  const root = document.getElementById('picker-zones');
+  root.innerHTML = Object.entries(SEGMENT_ICONS).map(([key, def]) => {
+    const picked = getPick(key);
+  const cards = ['current', 'a', 'b', 'c'].map((v) => {
+      const label = v === 'current' ? 'Current' : v === 'c' ? 'Alt C (rec.)' : `Alt ${v.toUpperCase()}`;
+      return `<div class="picker-card${picked === v ? ' is-selected' : ''}" data-key="${key}" data-variant="${v}">
+        <div class="picker-row">${cell(def.variants[v], true)}<strong>${label}</strong></div>
+        <p>${def.notes[v]}</p>
+      </div>`;
+    }).join('');
+    return `<h3>${def.label}</h3><div class="picker-grid">${cards}</div>`;
+  }).join('');
+
+  root.querySelectorAll('.picker-card').forEach((el) => {
+    el.addEventListener('click', () => setPick(el.dataset.key, el.dataset.variant));
+  });
+
+  const summary = Object.keys(SEGMENT_ICONS).map((k) => `  ${k}: ${getPick(k)}`).join('\n');
+  document.getElementById('picker-export').textContent =
+    `// SegmentLabelActions icon picks\n${summary}\n\n// Recommended: all "c" except expandDetails + zoom (c === current)`;
+}
+
+function renderLiveMock() {
+  const order = ['zoom', 'overview', 'expandDetails', 'expandRelations', 'socialStory'];
+  const html = order.map((key, i) => {
+    const def = SEGMENT_ICONS[key];
+    const v = getPick(key);
+    const active = key === 'expandDetails' || key === 'expandRelations' ? (i % 2 ? '' : ' is-active') : '';
+    return `<button type="button" class="segment-btn${active}" title="${def.label}">${def.variants[v]}</button>`;
+  }).join('');
+  document.getElementById('live-actions').innerHTML = html;
+}
+
+function buildNav() {
+  document.getElementById('nav-matrix').innerHTML = NAV_ICONS.map((n) =>
+    `<tr><td>${n.name}</td><td><span class="nav-btn-mock">${n.svg}</span></td><td><code>Icon${n.key[0].toUpperCase()}${n.key.slice(1)}</code></td></tr>`
+  ).join('');
+}
+
+buildMatrix();
+buildNav();
+renderPicker();
+renderLiveMock();
+</script>
+</body>
+</html>

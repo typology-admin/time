@@ -118,6 +118,7 @@ export interface TimelineCanvasProps {
   lodBands: LodBand[]
   onRevealLodBand: (bandId: LodTier) => void
   onExpandCollection: (node: TimelineNode) => void
+  onOpenSocialStory?: (node: TimelineNode) => void
   annotationsVisible?: boolean
   onToggleAnnotationsVisible?: () => void
   collectionSourceId?: string | null
@@ -166,6 +167,7 @@ export function TimelineCanvas({
   lodBands,
   onRevealLodBand,
   onExpandCollection,
+  onOpenSocialStory,
   collectionSourceId = null,
   themeAnchorIds = [],
   rowLayoutMode,
@@ -754,6 +756,14 @@ export function TimelineCanvas({
                   ? (nodeId) => {
                       const node = resolveSegmentNode(nodeId)
                       if (node) onZoomToSegment(node)
+                    }
+                  : undefined
+              }
+              onOpenSocialStory={
+                onOpenSocialStory
+                  ? (nodeId) => {
+                      const node = resolveSegmentNode(nodeId)
+                      if (node) onOpenSocialStory(node)
                     }
                   : undefined
               }

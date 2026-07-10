@@ -25,6 +25,7 @@ import {
   type DetailClusterItem,
 } from './detailClusterLayout'
 import { SegmentLabelActions } from './SegmentLabelActions'
+import { buildSocialStoryIdea } from './socialStoryIdea'
 export interface SegmentAnnotationsProps {
   layout: TimelineLayout
   viewport: ViewportBounds
@@ -37,6 +38,7 @@ export interface SegmentAnnotationsProps {
   onExpandSegment?: (nodeId: string) => void
   onExpandCollection?: (nodeId: string) => void
   onZoomToSegment?: (nodeId: string) => void
+  onOpenSocialStory?: (nodeId: string) => void
   onRequestWikipediaOverview?: (nodeId: string) => void
   collectionSourceId?: string | null
   themeAnchorIds?: readonly string[]
@@ -82,6 +84,7 @@ interface LabelItemBase {
   accentColor: string
   selected: boolean
   showActions: boolean
+  socialStoryAvailable: boolean
 }
 
 interface PillLabelItem extends LabelItemBase {
@@ -109,6 +112,7 @@ function SegmentLabelButton({
   onExpandCollection,
   onZoomSegment,
   onShowInfo,
+  onSocialStory,
   onTitleHoverChange,
   emphasized = false,
   detailsActive = false,
@@ -126,6 +130,7 @@ function SegmentLabelButton({
   onExpandCollection?: () => void
   onZoomSegment?: () => void
   onShowInfo?: () => void
+  onSocialStory?: () => void
   onTitleHoverChange?: (hovered: boolean) => void
   emphasized?: boolean
   detailsActive?: boolean
@@ -209,6 +214,7 @@ function SegmentLabelButton({
               onShowInfo={onShowInfo}
               onExpandDetails={onExpandSegment}
               onExpandRelations={onExpandCollection}
+              onSocialStory={onSocialStory}
               detailsActive={detailsActive}
               detailsLoading={detailsLoading}
               relationsActive={relationsActive}
@@ -253,6 +259,7 @@ function SegmentLabelButton({
             onShowInfo={onShowInfo}
             onExpandDetails={onExpandSegment}
             onExpandRelations={onExpandCollection}
+            onSocialStory={onSocialStory}
             detailsActive={detailsActive}
             detailsLoading={detailsLoading}
             relationsActive={relationsActive}
@@ -416,6 +423,7 @@ export function SegmentAnnotations({
   onExpandSegment,
   onExpandCollection,
   onZoomToSegment,
+  onOpenSocialStory,
   onRequestWikipediaOverview,
   collectionSourceId = null,
   themeAnchorIds = [],
@@ -557,6 +565,7 @@ export function SegmentAnnotations({
     const external: Omit<ExternalLabelItem, 'stackDy'>[] = []
     const subFocus: { kind: 'pill' | 'external'; item: PillLabelItem | ExternalLabelItem }[] = []
     const externalStackInputs: { key: string; left: number; top: number }[] = []
+    const storyNodes = layout.rows.map((row) => row.node)
 
     const pushLabel = (
       row: (typeof layout.rows)[number],
@@ -573,6 +582,10 @@ export function SegmentAnnotations({
       const short = shortTitle(full, 28)
       const selected = row.node.id === selectedNodeId
       const showActions = row.node.metadata?.isCollectionExpand !== true
+      const socialStoryAvailable =
+        showActions &&
+        onOpenSocialStory != null &&
+        buildSocialStoryIdea(row.node, storyNodes) !== null
 
       if (labelBarW < NARROW_BAR_MAX_PX) {
         const extTop = row.y + row.barHeight / 2
@@ -592,6 +605,7 @@ export function SegmentAnnotations({
           accentColor,
           selected,
           showActions,
+          socialStoryAvailable,
         }
         if (target === 'subFocus') {
           subFocus.push({ kind: 'external', item: extItem })
@@ -639,6 +653,7 @@ export function SegmentAnnotations({
         accentColor,
         selected,
         showActions,
+        socialStoryAvailable,
       }
       if (target === 'subFocus') {
         subFocus.push({ kind: 'pill', item: pillItem })
@@ -706,6 +721,7 @@ export function SegmentAnnotations({
     selectedDetailParentId,
     dismissedSubAnnotationIds,
     groupBounds,
+    onOpenSocialStory,
   ])
 
   const visibleDetailClusters = useMemo(
@@ -836,6 +852,11 @@ export function SegmentAnnotations({
               ? () => onRequestWikipediaOverview(item.key)
               : undefined
           }
+          onSocialStory={
+            item.socialStoryAvailable && onOpenSocialStory
+              ? () => onOpenSocialStory(item.key)
+              : undefined
+          }
           detailsActive={expandedNodeId === item.key}
           detailsLoading={loadingDetailsParentId === item.key}
           relationsActive={collectionSourceId === item.key}
@@ -868,6 +889,11 @@ export function SegmentAnnotations({
           onShowInfo={
             onRequestWikipediaOverview
               ? () => onRequestWikipediaOverview(item.key)
+              : undefined
+          }
+          onSocialStory={
+            item.socialStoryAvailable && onOpenSocialStory
+              ? () => onOpenSocialStory(item.key)
               : undefined
           }
           detailsActive={expandedNodeId === item.key}

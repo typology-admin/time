@@ -42,7 +42,8 @@ import {
   socialStoryCandidatesFor,
 } from './socialStoryIdea'
 import { findChronicleMomentById, type ChronicleMoment } from '../../data/chronicleMoments'
-import { buildChronicleIdea, type ChronicleOffset } from './chronicleIdea'
+import { useChronicleIdea } from '../../state/hooks/useChronicleIdea'
+import type { ChronicleOffset } from './chronicleIdea'
 import { exportChronicleInstagramImage } from './chronicleExport'
 
 interface WikipediaConfirmState {
@@ -288,7 +289,7 @@ export function TimelineShell() {
     if (!idea) return null
     return { ...idea, headline: socialStoryHeadline || idea.headline }
   }, [selectedNode, socialStoryBaseIdea, socialStoryCompanionId, socialStoryCompanionOptions, socialStoryHeadline, locale])
-  const chronicleIdea = useMemo(() => buildChronicleIdea(chronicleOffset), [chronicleOffset, locale])
+  const chronicleIdea = useChronicleIdea(chronicleOffset)
   const bumpMesh = useCallback(() => setMeshRefreshKey((k) => k + 1), [])
 
   useEffect(() => {
@@ -326,17 +327,25 @@ export function TimelineShell() {
       setChronicleHash({ yearsAgo: chronicleOffset, open: false, momentId: moment.id })
       setSocialStoryHash(null)
 
+      const catalogId = moment.catalogNodeId ?? moment.parentId
       const parent =
-        rawWithCollection.find((n) => n.id === moment.parentId) ??
-        nodes.find((n) => n.id === moment.parentId)
-      if (!parent) return
+        rawWithCollection.find((n) => n.id === catalogId) ??
+        nodes.find((n) => n.id === catalogId)
 
-      setSelectedNodeId(moment.parentId)
-      setExpandedNodeId(moment.parentId)
-      await ensureDetails(parent)
-      if (moment.detailId) setSubSegmentRevealKey((k) => k + 1)
       const pad = moment.precision === 'day' ? 1.5 : 4
       zoomToTimeRange(moment.year - pad, moment.year + pad)
+
+      if (moment.catalogNodeId && parent) {
+        setSelectedNodeId(parent.id)
+        setExpandedNodeId(parent.id)
+        await ensureDetails(parent)
+        if (moment.detailId) setSubSegmentRevealKey((k) => k + 1)
+        return
+      }
+
+      if (moment.wikipediaUrl) {
+        window.open(moment.wikipediaUrl, '_blank', 'noopener,noreferrer')
+      }
     },
     [chronicleOffset, rawWithCollection, nodes, ensureDetails, zoomToTimeRange],
   )
@@ -352,7 +361,7 @@ export function TimelineShell() {
       chronicleHashHandled.current = key
       void handleOpenChronicleMoment(moment)
     }
-  }, [chronicleHash, handleOpenChronicleMoment])
+  }, [chronicleHash, chronicleIdea.moments, chronicleIdea.loading, handleOpenChronicleMoment])
 
   const handleSelectSegment = useCallback(
     (node: TimelineNode | null) => {
@@ -499,6 +508,21 @@ export function TimelineShell() {
   const confirmWikipediaOpen = useCallback((url: string) => {
     openWikipediaArticle(url)
   }, [openWikipediaArticle])
+
+  const handleOpenSocialStoryForNode = useCallback(
+    (node: TimelineNode) => {
+      const idea = buildSocialStoryIdea(node, nodes)
+      if (!idea?.companion) return
+      setChronicleHash(null)
+      setSocialStoryHash({
+        primaryId: idea.primary.id,
+        companionId: idea.companion.id,
+        open: true,
+      })
+      setSocialStoryOpen(true)
+    },
+    [nodes],
+  )
 
   const handlePreviewSocialStory = useCallback(() => {
     if (!socialStoryIdea) return
@@ -808,6 +832,7 @@ export function TimelineShell() {
           onRequestWikipediaOverview={handleRequestWikipediaOverview}
           onRequestDetailWikipedia={handleRequestDetailWikipedia}
           onZoomToSegment={handleZoomToSegment}
+          onOpenSocialStory={handleOpenSocialStoryForNode}
           subSegmentRevealKey={subSegmentRevealKey}
           annotationsVisible={annotationsVisible}
           onToggleAnnotationsVisible={toggleAnnotationsVisible}
@@ -854,6 +879,8 @@ export function TimelineShell() {
       <ChroniclesModal
         open={chroniclesOpen}
         idea={chronicleIdea}
+        loading={chronicleIdea.loading}
+        error={chronicleIdea.error}
         selectedOffset={chronicleOffset}
         onClose={() => {
           setChroniclesOpen(false)
@@ -902,21 +929,6 @@ export function TimelineShell() {
         onSelectTheme={handleSelectTheme}
         auth={auth}
         selectedNode={selectedNode}
-        socialStoryAvailable={socialStoryIdea !== null}
-        onOpenSocialStory={() => {
-          if (!socialStoryIdea) return
-          setChronicleHash(null)
-          setSocialStoryHash(
-            socialStoryIdea.companion
-              ? {
-                  primaryId: socialStoryIdea.primary.id,
-                  companionId: socialStoryIdea.companion.id,
-                  open: true,
-                }
-              : null,
-          )
-          setSocialStoryOpen(true)
-        }}
         onOpenChronicles={() => {
           setSocialStoryHash(null)
           setSocialStoryOpen(false)

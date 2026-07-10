@@ -160,6 +160,9 @@ export interface Messages {
       exportImage: string
       copyShareLink: string
       viewOnTimeline: string
+      viewOnWikipedia: string
+      loadingHighlights: string
+      loadError: string
       yearOnly: string
       momentKinds: {
         birth: string
