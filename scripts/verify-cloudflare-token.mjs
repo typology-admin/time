@@ -31,7 +31,22 @@ if (/^[a-f0-9]{37}$/i.test(TOKEN)) {
   )
 }
 
+// Token IDs are UUIDs; the secret value is only shown once at creation.
+if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(TOKEN)) {
+  fail(
+    'CLOUDFLARE_API_TOKEN looks like a Token ID (UUID), not the secret value. ' +
+      'Cloudflare shows the secret only once when you create the token — recreate the token and paste that value.',
+  )
+}
+
+if (TOKEN.length < 20) {
+  fail(
+    `CLOUDFLARE_API_TOKEN is too short (${TOKEN.length} chars). Paste the full secret from token creation, not a partial copy.`,
+  )
+}
+
 const headers = { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }
+const isAccountToken = TOKEN.startsWith('cfat_')
 
 async function api(path) {
   const res = await fetch(`https://api.cloudflare.com/client/v4${path}`, { headers })
@@ -44,37 +59,93 @@ async function api(path) {
   return body.result
 }
 
+async function verifyToken() {
+  if (isAccountToken) {
+    const verify = await api(`/accounts/${ACCOUNT_ID}/tokens/verify`)
+    console.log(`Cloudflare account token valid (status: ${verify.status})`)
+    return verify
+  }
+
+  try {
+    const verify = await api('/user/tokens/verify')
+    console.log(`Cloudflare user token valid (status: ${verify.status})`)
+    return verify
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    if (/invalid api token|\[1000\]/i.test(message)) {
+      // Legacy tokens without cfut_/cfat_ prefix — try account verify as fallback.
+      const verify = await api(`/accounts/${ACCOUNT_ID}/tokens/verify`)
+      console.log(`Cloudflare account token valid (status: ${verify.status})`)
+      return verify
+    }
+    throw err
+  }
+}
+
 try {
-  const verify = await api('/user/tokens/verify')
-  console.log(`Cloudflare token valid (status: ${verify.status})`)
+  await verifyToken()
 
-  const account = await api(`/accounts/${ACCOUNT_ID}`)
-  console.log(`Account OK: ${account.name} (${ACCOUNT_ID})`)
+  let accountName = ACCOUNT_ID
+  try {
+    const account = await api(`/accounts/${ACCOUNT_ID}`)
+    accountName = account.name
+    console.log(`Account OK: ${account.name} (${ACCOUNT_ID})`)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    if (isAccountToken && /9109|10000|authentication|not authorized|403|permission/i.test(message)) {
+      console.log('Account metadata skipped (account token has Pages-only scope)')
+    } else if (/7003|account.*not found|invalid account/i.test(message)) {
+      fail(
+        `CLOUDFLARE_ACCOUNT_ID does not match this token: ${message}. ` +
+          'Copy Account ID from Dashboard sidebar (account that owns time-5t3).',
+      )
+    } else if (/9109|10000|authentication|not authorized|403|permission/i.test(message)) {
+      fail(
+        `Token is valid but cannot read account ${ACCOUNT_ID}: ${message}. ` +
+          'Recreate the token with Account resources including this account and ' +
+          'Account → Account Settings → Read (optional) + Cloudflare Pages → Edit.',
+      )
+    } else if (!isAccountToken) {
+      fail(`Account check failed: ${message}`)
+    } else {
+      console.log('Account metadata skipped (account token has Pages-only scope)')
+    }
+  }
 
-  await api(`/accounts/${ACCOUNT_ID}/pages/projects?per_page=1`)
-  console.log('Pages API access OK')
+  try {
+    await api(`/accounts/${ACCOUNT_ID}/pages/projects?per_page=1`)
+    console.log('Pages API access OK')
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    if (/9109|10000|authentication|not authorized|403|permission/i.test(message)) {
+      fail(
+        `Token is valid for account "${accountName}" but lacks Pages deploy permission: ${message}. ` +
+          'Edit or recreate the token: Account resources (this account) → ' +
+          'Account permission **Cloudflare Pages → Edit** (search "Pages" in the 2026 UI). ' +
+          'Zone DNS/WAF/Workers-only tokens are not enough for wrangler pages deploy.',
+      )
+    }
+    fail(`Pages API check failed: ${message}`)
+  }
 } catch (err) {
   const message = err instanceof Error ? err.message : String(err)
 
+  if (/invalid api token|\[1000\]/i.test(message)) {
+    fail(
+      'Cloudflare error [1000] Invalid API Token. Common causes: ' +
+        '(1) wrong secret pasted, (2) token revoked, (3) Account API Token (cfat_…) checked via user verify — script now handles this; pull latest. ' +
+        'User tokens: My Profile → API Tokens. Account tokens: Manage Account → Account API tokens. ' +
+        'Both work if they include Account → Pages Write. ' +
+        'Or run: CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… ./scripts/setup-cloudflare-github-secrets.sh',
+    )
+  }
+
   if (/9109|10000|invalid access token|authentication error/i.test(message)) {
     fail(
-      'Cloudflare rejected CLOUDFLARE_API_TOKEN. Recreate: My Profile → API Tokens → Create Token → ' +
+      'Cloudflare rejected CLOUDFLARE_API_TOKEN on verify. Recreate: My Profile → API Tokens → Create Token → ' +
         'Account resources (your account) + Account permission Cloudflare Pages → Edit. ' +
         'In the 2026 UI, search "Pages"; Zone DNS/WAF/Cache rows are not sufficient. ' +
         'Paste only the token into GitHub secret CLOUDFLARE_API_TOKEN.',
-    )
-  }
-
-  if (/10000|authentication|permission|not authorized|403|9109/i.test(message)) {
-    fail(
-      `Cloudflare auth/permission error: ${message}. Needs Account → Cloudflare Pages → Edit ` +
-        '(search "Pages") on the account in CLOUDFLARE_ACCOUNT_ID — not Zone-only permissions.',
-    )
-  }
-
-  if (/7003|account.*not found|invalid account/i.test(message)) {
-    fail(
-      `CLOUDFLARE_ACCOUNT_ID is wrong for this token: ${message}. Copy Account ID from Dashboard sidebar.`,
     )
   }
 

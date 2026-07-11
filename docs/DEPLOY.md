@@ -25,7 +25,9 @@ The anon key is safe to embed in the frontend bundle; RLS enforces access. CI wr
 
 **Local dev:** `cp .env.example .env.local` and set `VITE_SUPABASE_ANON_KEY`, or `cp public/runtime-config.example.json public/runtime-config.json` and fill the key.
 
-**API token scope:** Use an **API Token** (My Profile → **API Tokens**), **not** the Global API Key. Wrangler rejects Global API Keys with `Invalid access token [9109]`.
+**API token scope:** Use an **API Token** (My Profile → **API Tokens**, or Manage Account → **Account API tokens**), **not** the Global API Key. Wrangler rejects Global API Keys with `Invalid access token [9109]`.
+
+**User vs account tokens:** User tokens start with `cfut_` (verify via `/user/tokens/verify`). Account tokens start with `cfat_` (verify via `/accounts/{id}/tokens/verify`). Both work for Pages deploy if they include **Pages Write**; CI preflight handles both.
 
 ### Create token (2026 permission UI)
 
