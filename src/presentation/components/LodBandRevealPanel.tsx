@@ -1,6 +1,7 @@
 import type { LodBand } from '../../data/types/lodBand'
 import type { LodTier } from '../../data/types/timeline'
 import type { TierRowLayoutMode } from '../../state/tierRowLayout'
+import { SectionHintTooltip } from './SectionHintTooltip'
 import { TierRowLayoutSection } from './TierRowLayoutSection'
 
 export interface LodBandRevealPanelProps {
@@ -33,11 +34,13 @@ export function LodBandRevealPanel({
         rowLayoutMode={rowLayoutMode}
         onRowLayoutModeChange={onRowLayoutModeChange}
       />
-      <div className="timeline-lod-reveal-section">
-        <p className="timeline-lod-reveal-title tier-filter-menu-title--section">Labels</p>
-        <p className="timeline-lod-reveal-hint">
-          Show or hide segment and event labels across the timeline.
-        </p>
+
+      <section className="timeline-lod-reveal-section">
+        <SectionHintTooltip
+          title="Labels"
+          hint="Show or hide segment and event labels across the timeline."
+          hintId="lod-labels-hint"
+        />
         <button
           type="button"
           className={`timeline-lod-reveal-btn timeline-lod-reveal-btn--toggle${annotationsVisible ? ' is-active' : ''}`}
@@ -51,33 +54,33 @@ export function LodBandRevealPanel({
             {annotationsVisible ? 'Hide' : 'Show'}
           </span>
         </button>
-      </div>
-      <div className="timeline-lod-reveal-section">
-        <p className="timeline-lod-reveal-title tier-filter-menu-title--section">Scale bands</p>
+      </section>
+
+      <section className="timeline-lod-reveal-section">
+        <SectionHintTooltip
+          title="Scale bands"
+          hint="Show an additional row for deeper or specialized scales."
+          hintId="lod-scale-bands-hint"
+        />
         {!hidden.length ? (
-          <p className="timeline-lod-reveal-hint">All registered scale bands are visible.</p>
+          <p className="timeline-lod-reveal-empty">All scale bands visible</p>
         ) : (
-          <>
-            <p className="timeline-lod-reveal-hint">
-              Show an additional row for deeper or specialized scales.
-            </p>
-            <ul className="timeline-lod-reveal-list">
-              {hidden.map((band) => (
-                <li key={band.id}>
-                  <button
-                    type="button"
-                    className="timeline-lod-reveal-btn"
-                    onClick={() => onRevealBand(band.id)}
-                  >
-                    <span className="timeline-lod-reveal-label">{band.label}</span>
-                    <span className="timeline-lod-reveal-action">Show</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
+          <ul className="timeline-lod-reveal-list">
+            {hidden.map((band) => (
+              <li key={band.id}>
+                <button
+                  type="button"
+                  className="timeline-lod-reveal-btn"
+                  onClick={() => onRevealBand(band.id)}
+                >
+                  <span className="timeline-lod-reveal-label">{band.label}</span>
+                  <span className="timeline-lod-reveal-action">Show</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
+      </section>
     </div>
   )
 }

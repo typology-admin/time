@@ -57,10 +57,19 @@
   --tier-1-accent: hsl(272, 58%, 46%);
 
   --nav-backdrop: rgba(15, 15, 20, 0.35);
-  --nav-modal-bg: hsl(var(--background) / 0.72);
+  /* Glass surface — popovers, sidebar menus, centered modal panels */
+  --glass-surface-bg: hsl(var(--background) / 0.72);
+  --glass-surface-blur: 20px;
+  --glass-surface-saturate: 1.25;
+  --glass-surface-border: hsl(var(--border));
+  --glass-surface-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --glass-scrim-bg: var(--nav-backdrop);
+  --glass-scrim-blur: 12px;
+  --glass-scrim-saturate: 1.2;
+  --nav-modal-bg: var(--glass-surface-bg);
   --nav-dock-bg: hsl(var(--background) / 0.52);
   --nav-dock-blur: 24px;
-  --nav-modal-border: hsl(var(--border));
+  --nav-modal-border: var(--glass-surface-border);
   --tier-label-bg: hsl(var(--card) / 0.85);
 
   /* Stacking: canvas overlays < nav/axis < modals < popovers */
@@ -120,10 +129,18 @@
   --tier-1-accent: hsl(272, 62%, 72%);
 
   --nav-backdrop: rgba(0, 0, 0, 0.55);
-  --nav-modal-bg: hsl(var(--card) / 0.72);
+  --glass-surface-bg: hsl(var(--card) / 0.72);
+  --glass-surface-blur: 20px;
+  --glass-surface-saturate: 1.25;
+  --glass-surface-border: hsl(var(--border));
+  --glass-surface-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+  --glass-scrim-bg: var(--nav-backdrop);
+  --glass-scrim-blur: 12px;
+  --glass-scrim-saturate: 1.2;
+  --nav-modal-bg: var(--glass-surface-bg);
   --nav-dock-bg: hsl(var(--card) / 0.48);
   --nav-dock-blur: 24px;
-  --nav-modal-border: hsl(var(--border));
+  --nav-modal-border: var(--glass-surface-border);
   --tier-label-bg: hsl(var(--muted) / 0.65);
 
   --z-plot-overlay: 10;

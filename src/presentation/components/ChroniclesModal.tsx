@@ -116,8 +116,6 @@ export function ChroniclesModal({
           <p className="timeline-chronicles-body">{idea.subhead}</p>
 
           <div className="timeline-chronicles-card" aria-label={m.cardPreviewAria}>
-            <p className="timeline-chronicles-card-kicker">{m.cardKicker}</p>
-            <p className="timeline-chronicles-card-headline">{idea.headline}</p>
             {loading ? (
               <p className="timeline-chronicles-empty">{m.loadingHighlights}</p>
             ) : error ? (

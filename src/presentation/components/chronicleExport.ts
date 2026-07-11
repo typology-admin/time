@@ -4,9 +4,18 @@ import { formatYearPlain } from '../../state/formatYear'
 import type { ChronicleIdea } from './chronicleIdea'
 
 const EXPORT_ROW_LIMIT = 6
-const ROW_GAP = 12
-const MIN_ROW_HEIGHT = 104
-const FOOTER_RESERVED = 120
+const ROW_GAP = 16
+const MIN_ROW_HEIGHT = 128
+const ROW_PAD = 20
+const THUMB_SIZE = 112
+const FOOTER_RESERVED = 132
+const KIND_H = 20
+const KIND_TITLE_GAP = 10
+const TITLE_LINE_H = 32
+const DESC_LINE_H = 24
+const TITLE_DESC_GAP = 10
+const FONT =
+  "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif"
 
 async function loadMomentImage(moment: ChronicleMoment): Promise<HTMLImageElement | null> {
   if (moment.thumbnailUrl) {
@@ -96,24 +105,27 @@ export async function exportChronicleInstagramImage(
   ) => {
     ctx.font = font
     ctx.fillStyle = color
+    ctx.textBaseline = 'top'
     const lines = truncateLines(ctx, wrapText(ctx, text, maxWidth), maxLines, maxWidth)
     lines.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight))
     return lines.length * lineHeight
   }
 
   ctx.fillStyle = '#9a3412'
-  ctx.font = '700 30px Inter, Arial, sans-serif'
+  ctx.font = `700 28px ${FONT}`
   ctx.letterSpacing = '2px'
-  ctx.fillText(cardKicker.toUpperCase(), marginX, 92)
+  ctx.textBaseline = 'top'
+  ctx.fillText(cardKicker.toUpperCase(), marginX, 80)
+  ctx.letterSpacing = '0px'
 
-  drawWrapped(
+  const headlineHeight = drawWrapped(
     idea.headline,
     marginX,
-    150,
+    128,
     contentW,
-    54,
+    56,
     3,
-    '700 52px Inter, Arial, sans-serif',
+    `700 48px ${FONT}`,
     '#0f172a',
   )
 
@@ -132,24 +144,57 @@ export async function exportChronicleInstagramImage(
     return `${yearOnlyLabel} ${formatYearPlain(moment.year)}`
   }
 
-  const rowsTop = 320
-  const rowsBottom = height - FOOTER_RESERVED - (extraCount > 0 ? 40 : 16)
+  const rowsTop = 128 + headlineHeight + 36
+  const rowsBottom = height - FOOTER_RESERVED - (extraCount > 0 ? 44 : 20)
   const rowsAvailable = Math.max(0, rowsBottom - rowsTop)
-  const rowCount = Math.max(featured.length, 1)
-  const rowHeight = Math.max(
-    MIN_ROW_HEIGHT,
-    Math.floor((rowsAvailable - (rowCount - 1) * ROW_GAP) / rowCount),
-  )
+  const textXBase = marginX + ROW_PAD + THUMB_SIZE + 20
+  const textW = contentW - (textXBase - marginX) - ROW_PAD
 
+  const kindFont = `700 15px ${FONT}`
+  const titleFont = `700 26px ${FONT}`
+  const descFont = `500 19px ${FONT}`
+
+  const measureTextBlockHeight = (moment: ChronicleMoment): number => {
+    ctx.font = titleFont
+    const titleLines = Math.min(3, wrapText(ctx, moment.title, textW).length)
+    const desc =
+      moment.description && moment.description !== moment.title
+        ? moment.description
+        : formatMomentDate(moment)
+    ctx.font = descFont
+    const descLines = Math.min(3, wrapText(ctx, desc, textW).length)
+    return (
+      KIND_H +
+      KIND_TITLE_GAP +
+      titleLines * TITLE_LINE_H +
+      TITLE_DESC_GAP +
+      descLines * DESC_LINE_H
+    )
+  }
+
+  let rowHeights = featured.map((moment) =>
+    Math.max(MIN_ROW_HEIGHT, ROW_PAD * 2 + Math.max(THUMB_SIZE, measureTextBlockHeight(moment))),
+  )
+  const naturalTotal =
+    rowHeights.reduce((sum, h) => sum + h, 0) + Math.max(0, featured.length - 1) * ROW_GAP
+
+  if (naturalTotal > rowsAvailable && featured.length > 0) {
+    const gapTotal = Math.max(0, featured.length - 1) * ROW_GAP
+    const budget = rowsAvailable - gapTotal
+    const naturalSum = rowHeights.reduce((sum, h) => sum + h, 0)
+    const scale = budget / naturalSum
+    rowHeights = rowHeights.map((h) => Math.max(MIN_ROW_HEIGHT, Math.floor(h * scale)))
+  }
+
+  let rowY = rowsTop
   featured.forEach((moment, index) => {
-    const y = rowsTop + index * (rowHeight + ROW_GAP)
+    const rowHeight = rowHeights[index] ?? MIN_ROW_HEIGHT
+    const y = rowY
+    rowY += rowHeight + ROW_GAP
     const image = images[index]
-    const pad = 16
-    const thumbSize = Math.min(Math.max(72, rowHeight - pad * 2), 140)
-    const thumbX = marginX + pad
-    const thumbY = y + (rowHeight - thumbSize) / 2
-    const textX = thumbX + thumbSize + 16
-    const textW = contentW - (textX - marginX) - pad
+    const thumbX = marginX + ROW_PAD
+    const thumbY = y + ROW_PAD
+    const textX = textXBase
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'
     ctx.beginPath()
@@ -161,30 +206,30 @@ export async function exportChronicleInstagramImage(
 
     ctx.save()
     ctx.beginPath()
-    ctx.roundRect(thumbX, thumbY, thumbSize, thumbSize, 12)
+    ctx.roundRect(thumbX, thumbY, THUMB_SIZE, THUMB_SIZE, 12)
     ctx.clip()
     if (image) {
-      const scale = Math.max(thumbSize / image.width, thumbSize / image.height)
+      const scale = Math.max(THUMB_SIZE / image.width, THUMB_SIZE / image.height)
       const drawW = image.width * scale
       const drawH = image.height * scale
       ctx.drawImage(
         image,
-        thumbX + (thumbSize - drawW) / 2,
-        thumbY + (thumbSize - drawH) / 2,
+        thumbX + (THUMB_SIZE - drawW) / 2,
+        thumbY + (THUMB_SIZE - drawH) / 2,
         drawW,
         drawH,
       )
     } else {
-      const g = ctx.createLinearGradient(thumbX, thumbY, thumbX + thumbSize, thumbY + thumbSize)
+      const g = ctx.createLinearGradient(thumbX, thumbY, thumbX + THUMB_SIZE, thumbY + THUMB_SIZE)
       g.addColorStop(0, 'rgba(234,88,12,0.18)')
       g.addColorStop(1, 'rgba(190,24,93,0.14)')
       ctx.fillStyle = g
-      ctx.fillRect(thumbX, thumbY, thumbSize, thumbSize)
+      ctx.fillRect(thumbX, thumbY, THUMB_SIZE, THUMB_SIZE)
       ctx.fillStyle = '#94a3b8'
-      ctx.font = `700 ${Math.round(thumbSize * 0.32)}px Inter, Arial, sans-serif`
+      ctx.font = `700 ${Math.round(THUMB_SIZE * 0.32)}px ${FONT}`
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      ctx.fillText(moment.title.charAt(0).toUpperCase(), thumbX + thumbSize / 2, thumbY + thumbSize / 2)
+      ctx.fillText(moment.title.charAt(0).toUpperCase(), thumbX + THUMB_SIZE / 2, thumbY + THUMB_SIZE / 2)
       ctx.textAlign = 'left'
       ctx.textBaseline = 'alphabetic'
     }
@@ -193,56 +238,57 @@ export async function exportChronicleInstagramImage(
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)'
     ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.roundRect(thumbX, thumbY, thumbSize, thumbSize, 12)
+    ctx.roundRect(thumbX, thumbY, THUMB_SIZE, THUMB_SIZE, 12)
     ctx.stroke()
 
-    const kindLineH = 18
-    const titleLineH = 28
-    const descLineH = 22
-    const kindFont = '700 16px Inter, Arial, sans-serif'
-    const titleFont = '700 26px Inter, Arial, sans-serif'
-    const descFont = '500 20px Inter, Arial, sans-serif'
+    const textTop = y + ROW_PAD
+    const textBottom = y + rowHeight - ROW_PAD
 
-    const textTop = y + pad + 14
-    const textBottom = y + rowHeight - pad
+    ctx.textBaseline = 'top'
+    let textCursorY = textTop
 
     ctx.font = kindFont
     ctx.fillStyle = '#9a3412'
-    ctx.fillText(kindLabels[moment.kind].toUpperCase(), textX, textTop)
+    ctx.fillText(kindLabels[moment.kind].toUpperCase(), textX, textCursorY)
+    textCursorY += KIND_H + KIND_TITLE_GAP
 
-    const titleStartY = textTop + kindLineH + 4
     ctx.font = titleFont
     const titleLines = wrapText(ctx, moment.title, textW)
-    const maxTitleLines = Math.max(1, Math.min(3, Math.floor((textBottom - titleStartY - descLineH * 2) / titleLineH)))
+    const maxTitleLines = Math.max(
+      1,
+      Math.min(3, Math.floor((textBottom - textCursorY - TITLE_DESC_GAP - DESC_LINE_H * 2) / TITLE_LINE_H)),
+    )
     const drawnTitleLines = truncateLines(ctx, titleLines, maxTitleLines, textW)
     ctx.fillStyle = '#0f172a'
     drawnTitleLines.forEach((line, lineIndex) => {
-      ctx.fillText(line, textX, titleStartY + lineIndex * titleLineH)
+      ctx.fillText(line, textX, textCursorY + lineIndex * TITLE_LINE_H)
     })
+    textCursorY += drawnTitleLines.length * TITLE_LINE_H + TITLE_DESC_GAP
 
     const desc =
       moment.description && moment.description !== moment.title
         ? moment.description
         : formatMomentDate(moment)
-    const descStartY = titleStartY + drawnTitleLines.length * titleLineH + 8
-    const maxDescLines = Math.max(1, Math.floor((textBottom - descStartY) / descLineH))
+    const maxDescLines = Math.max(1, Math.floor((textBottom - textCursorY) / DESC_LINE_H))
     ctx.font = descFont
     const descLines = truncateLines(ctx, wrapText(ctx, desc, textW), maxDescLines, textW)
     ctx.fillStyle = '#64748b'
     descLines.forEach((line, lineIndex) => {
-      ctx.fillText(line, textX, descStartY + lineIndex * descLineH)
+      ctx.fillText(line, textX, textCursorY + lineIndex * DESC_LINE_H)
     })
   })
 
+  ctx.textBaseline = 'alphabetic'
+
   if (extraCount > 0) {
-    const extraY = rowsTop + featured.length * (rowHeight + ROW_GAP) + 8
+    const extraY = rowY + 8
     ctx.fillStyle = '#64748b'
-    ctx.font = '500 22px Inter, Arial, sans-serif'
+    ctx.font = `500 22px ${FONT}`
     ctx.fillText(`+ ${extraCount} more on this day`, marginX, extraY)
   }
 
   ctx.fillStyle = '#64748b'
-  ctx.font = '500 24px Inter, Arial, sans-serif'
+  ctx.font = `500 24px ${FONT}`
   ctx.fillText(
     `${formatYearPlain(idea.viewport.timeMin)}–${formatYearPlain(idea.viewport.timeMax)}`,
     marginX,
@@ -250,7 +296,7 @@ export async function exportChronicleInstagramImage(
   )
 
   ctx.fillStyle = '#0f172a'
-  ctx.font = '700 24px Inter, Arial, sans-serif'
+  ctx.font = `700 24px ${FONT}`
   ctx.fillText('time.typology.network', marginX, height - 48)
 
   await new Promise<void>((resolve) => {
