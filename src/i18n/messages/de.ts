@@ -16,7 +16,7 @@ export const de: Messages = {
     year0: 'Jahr 0',
     year0Title: 'Ansicht auf Jahr 0 zentrieren',
     now: 'Heute',
-    nowTitle: 'Ansicht auf die Gegenwart zentrieren (2026)',
+    nowTitle: 'Ansicht auf heute zentrieren',
     zoomOut: 'Eine Stufe herauszoomen',
     zoomIn: 'Eine Stufe hineinzoomen',
     minimizeNav: 'Navigation minimieren',
@@ -63,6 +63,8 @@ export const de: Messages = {
     tier_11_linguistic: 'Sprache & Schrift',
     tier_12_agricultural: 'Landwirtschaft & Ernährung',
     tier_13_misc: 'Verschiedenes',
+    tier_14_news: 'Nachrichten & aktuelle Ereignisse',
+    tier_15_weather: 'Wetter & Temperaturen',
   },
   tierDescriptions: {
     tier_0_cosmological: 'Frühestes Universum: Inflation, Nukleosynthese, Rekombination.',
@@ -84,6 +86,8 @@ export const de: Messages = {
     tier_11_linguistic: 'Sprachfamilien, Schriften und Alphabetisierung.',
     tier_12_agricultural: 'Domestizierung, Agrarrevolutionen und Esskultur.',
     tier_13_misc: 'Segmente ohne passendes Skalenband.',
+    tier_14_news: 'Schlagzeilen von GDELT — sichtbar unter Jahresmaßstab.',
+    tier_15_weather: 'Tagesvorhersage und historische Temperaturen (Open-Meteo).',
   },
   modals: {
     common: {

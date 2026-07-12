@@ -142,11 +142,12 @@ export function AuthLoginModal({
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="timeline-glass-panel-header">
-          <h2 id="auth-modal-title" className="timeline-nav-title">
+        <header className="timeline-modal-header">
+          <h2 id="auth-modal-title" className="timeline-modal-title">
             {profile ? m.account : title}
           </h2>
-        </div>
+        </header>
+        <div className="timeline-modal-content">
         {profile ? (
           <div className="timeline-auth-signed-in">
             <p>
@@ -268,6 +269,7 @@ export function AuthLoginModal({
             </p>
           </form>
         )}
+        </div>
       </div>
     </div>
   )

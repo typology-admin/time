@@ -9,7 +9,7 @@ import {
 } from './segmentDetails'
 import preciseDates from './chronicle-precise-dates.json'
 import type { TimelineNode } from './types/timeline'
-import { PRESENT_YEAR } from '../state/lod/zoomToLod'
+import { presentCalendarYear } from '../state/presentTime'
 
 export type ChronicleMomentKind =
   | 'birth'
@@ -119,7 +119,7 @@ function momentFromBoundary(
 ): ChronicleMoment | null {
   const year = boundary === 'start' ? node.time_start : node.time_end
   if (!Number.isFinite(year)) return null
-  if (boundary === 'end' && node.entity_type === 'person' && year >= PRESENT_YEAR - 1) return null
+  if (boundary === 'end' && node.entity_type === 'person' && year >= presentCalendarYear() - 1) return null
   const kind = kindForParentBoundary(node, boundary)
   const nodeId = node.id
   const precision = applyPrecision(nodeId, null, kind)

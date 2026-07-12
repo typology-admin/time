@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import { formatYearPlain, parseYearInput } from '../../state/formatYear'
-import { PRESENT_YEAR } from '../../state/lod/zoomToLod'
+import { presentCalendarYear } from '../../state/lod/zoomToLod'
 import { DEFAULT_TIMEFRAME_LABEL } from '../../state/personalSegment'
 import { NavIconButton } from './NavIconButton'
 import { IconEye, IconInfo, IconSave, IconShare, IconTrash, IconZoomFit } from './navIcons'
 
 const TIMEFRAME_MIN = 0
-const TIMEFRAME_MAX = PRESENT_YEAR
+const TIMEFRAME_MAX = presentCalendarYear()
 const DEFAULT_START_YEAR = 0
 
 function clampYear(year: number) {
@@ -30,7 +30,7 @@ export function PersonalSegmentControls({
   onShare,
 }: PersonalSegmentControlsProps) {
   const [birth, setBirth] = useState(String(DEFAULT_START_YEAR))
-  const [end, setEnd] = useState(String(PRESENT_YEAR))
+  const [end, setEnd] = useState(String(presentCalendarYear()))
   const [label, setLabel] = useState(DEFAULT_TIMEFRAME_LABEL)
   const [enabled, setEnabled] = useState(true)
   const [shareNote, setShareNote] = useState<string | null>(null)
@@ -44,7 +44,7 @@ export function PersonalSegmentControls({
       setEnabled(personalSegment.enabled !== false)
     } else {
       setBirth(String(DEFAULT_START_YEAR))
-      setEnd(String(PRESENT_YEAR))
+      setEnd(String(presentCalendarYear()))
       setLabel(DEFAULT_TIMEFRAME_LABEL)
       setEnabled(true)
     }
@@ -109,7 +109,7 @@ export function PersonalSegmentControls({
   const birthYearValue = parseYearInput(birth)
   const endYearValue = parseYearInput(end)
   const sliderStart = clampYear(birthYearValue ?? DEFAULT_START_YEAR)
-  const sliderEnd = clampYear(Math.max(endYearValue ?? PRESENT_YEAR, sliderStart))
+  const sliderEnd = clampYear(Math.max(endYearValue ?? presentCalendarYear(), sliderStart))
   const sliderRange = TIMEFRAME_MAX - TIMEFRAME_MIN
   const startPct = ((sliderStart - TIMEFRAME_MIN) / sliderRange) * 100
   const endPct = ((sliderEnd - TIMEFRAME_MIN) / sliderRange) * 100
@@ -226,7 +226,7 @@ export function PersonalSegmentControls({
               className="timeline-time-window-input"
               value={end}
               onChange={(e) => setEnd(e.target.value)}
-              placeholder={String(PRESENT_YEAR)}
+              placeholder={String(presentCalendarYear())}
               aria-label="Timeframe end year"
             />
           </label>

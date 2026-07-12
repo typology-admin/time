@@ -15,21 +15,36 @@ import {
   tierBandFill,
   type CanvasTheme,
 } from '../../state/lod/tierColors'
-import { PRESENT_YEAR } from '../../state/lod/zoomToLod'
 import {
   computeAxisTicks,
-  computeTimeTicks,
+  computeGridTicks,
+  DAY_YEARS,
   formatAxisTickYear,
   yearToX,
 } from '../../state/timeAxis'
+import { isNearPresent, presentFractionalYear, presentNowLabel } from '../../state/presentTime'
+import { effectiveTimeEnd } from '../../state/effectiveNodeTime'
 
 const YEAR_ZERO = 0
 
-const REFERENCE_MARKERS: Array<{ year: number; label: string; lineKey: 'gridOrigin' | 'gridNow' }> =
-  [
-    { year: YEAR_ZERO, label: '0', lineKey: 'gridOrigin' },
-    { year: PRESENT_YEAR, label: 'Now', lineKey: 'gridNow' },
-  ]
+const REFERENCE_MARKERS: Array<{ year: number; label: string; lineKey: 'gridOrigin' | 'gridNow' }> = [
+  { year: YEAR_ZERO, label: '0', lineKey: 'gridOrigin' },
+]
+
+function referenceMarkers(viewport: ViewportBounds): Array<{
+  year: number
+  label: string
+  lineKey: 'gridOrigin' | 'gridNow'
+}> {
+  const now = presentFractionalYear()
+  const span = viewport.timeMax - viewport.timeMin
+  const nowLabel = span <= 2.5 ? presentNowLabel() : 'Now'
+  const markers = [...REFERENCE_MARKERS]
+  if (now >= viewport.timeMin && now <= viewport.timeMax) {
+    markers.push({ year: now, label: nowLabel, lineKey: 'gridNow' })
+  }
+  return markers
+}
 
 function drawReferenceMarkerLine(
   ctx: CanvasRenderingContext2D,
@@ -113,8 +128,9 @@ export function drawPersonalSegmentSpotlight(
   theme: CanvasTheme = getCanvasTheme(),
 ): void {
   if (!segment || segment.enabled === false) return
+  const endYear = effectiveTimeEnd(segment.endYear, 'person')
   const x0 = yearToX(segment.birthYear, viewport, width, scaleMode)
-  const x1 = yearToX(segment.endYear, viewport, width, scaleMode)
+  const x1 = yearToX(endYear, viewport, width, scaleMode)
   const left = Math.max(0, Math.min(x0, x1))
   const right = Math.min(width, Math.max(x0, x1))
   if (right - left < 1) return
@@ -224,14 +240,14 @@ export function drawTimelineGrid({
   theme = getCanvasTheme(),
 }: DrawContext): void {
   const palette = canvasPalette(theme)
-  const ticks = computeTimeTicks(viewport, scaleMode)
+  const ticks = computeGridTicks(viewport, scaleMode)
   /** Vertical grid lines span the full painted canvas (at least viewport height). */
   const gridBottom = gridHeight ?? Math.max(height, plotHeight)
 
-  for (const year of ticks) {
-    const x = yearToX(year, viewport, width, scaleMode)
-    ctx.strokeStyle = palette.gridMinor
-    ctx.lineWidth = 1
+  for (const tick of ticks) {
+    const x = yearToX(tick.time, viewport, width, scaleMode)
+    ctx.strokeStyle = tick.major ? palette.gridMajor : palette.gridMinor
+    ctx.lineWidth = tick.major ? 1.5 : 0.75
     ctx.beginPath()
     ctx.moveTo(x + 0.5, 0)
     ctx.lineTo(x + 0.5, gridBottom)
@@ -239,7 +255,7 @@ export function drawTimelineGrid({
   }
 
   const { timeMin, timeMax } = viewport
-  for (const marker of REFERENCE_MARKERS) {
+  for (const marker of referenceMarkers(viewport)) {
     if (marker.year < timeMin || marker.year > timeMax) continue
     const x = yearToX(marker.year, viewport, width, scaleMode)
     if (x < -2 || x > width + 2) continue
@@ -289,7 +305,7 @@ export function drawTimelineAxis({
   ctx.textBaseline = 'top'
 
   for (const year of ticks) {
-    if (year === YEAR_ZERO || year === PRESENT_YEAR) continue
+    if (year === YEAR_ZERO || isNearPresent(year, DAY_YEARS)) continue
     const x = yearToX(year, viewport, width, scaleMode)
     const label = formatAxisTickYear(year, viewport, scaleMode)
     const labelW = ctx.measureText(label).width
@@ -298,7 +314,7 @@ export function drawTimelineAxis({
   }
 
   const { timeMin, timeMax } = viewport
-  for (const marker of REFERENCE_MARKERS) {
+  for (const marker of referenceMarkers(viewport)) {
     if (marker.year < timeMin || marker.year > timeMax) continue
     const x = yearToX(marker.year, viewport, width, scaleMode)
     if (x < 4 || x > width - 4) continue

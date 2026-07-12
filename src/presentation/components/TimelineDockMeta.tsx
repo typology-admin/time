@@ -13,6 +13,9 @@ const SNAP_TOOLTIPS: Record<string, string> = {
   billions: 'Billions of years — full deep time (Big Bang to today)',
   millions: 'Millions of years — geology and early life',
   thousands: 'Thousands of years — civilizations and recorded history',
+  months: 'Months — one year on screen with monthly divisions',
+  weeks: 'Weeks — about three months with weekly divisions',
+  days: 'Days — a few weeks with daily divisions',
 }
 
 export function TimelineDockMeta({ zoom, statusSuffix, onZoomLevel }: TimelineDockMetaProps) {

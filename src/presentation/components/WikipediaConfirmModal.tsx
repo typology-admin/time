@@ -91,14 +91,16 @@ export function WikipediaConfirmModal({
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="timeline-glass-panel-header">
-          <p className="timeline-wikipedia-overview-kicker">{m.kicker}</p>
-          <h2 id="wikipedia-overview-title" className="timeline-nav-title">
-            {displayTitle}
-          </h2>
-        </div>
+        <header className="timeline-modal-header">
+          <div>
+            <h2 id="wikipedia-overview-title" className="timeline-modal-title">
+              {displayTitle}
+            </h2>
+            <p className="timeline-modal-kicker">{m.kicker}</p>
+          </div>
+        </header>
 
-        <div className="timeline-wikipedia-overview-scroll">
+        <div className="timeline-modal-scroll timeline-wikipedia-overview-scroll">
           {hasTimes ? (
             <p className="timeline-wikipedia-overview-span">
               {m.timelineSpan} {formatTimeRange(timeStart!, timeEnd!)}
@@ -149,7 +151,7 @@ export function WikipediaConfirmModal({
           )}
         </div>
 
-        <div className="timeline-confirm-actions">
+        <footer className="timeline-modal-actions timeline-confirm-actions">
           <button type="button" className="timeline-nav-btn timeline-confirm-btn" onClick={onCancel}>
             {c.close}
           </button>
@@ -166,7 +168,7 @@ export function WikipediaConfirmModal({
           >
             {m.open}
           </button>
-        </div>
+        </footer>
       </div>
     </div>,
     document.body,

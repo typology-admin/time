@@ -132,6 +132,85 @@
   .picker-row { display: flex; gap: 8px; align-items: center; }
   footer { margin-top: 48px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
   footer a { color: var(--accent); }
+  /* Modal mock (mirrors .timeline-modal-* in app) */
+  .modal-mock-wrap { padding: 0; overflow: hidden; }
+  .modal-mock-scrim {
+    padding: 24px 16px;
+    background: hsl(240 6% 12% / 0.35);
+    border-radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .modal-mock-scrim { background: hsl(0 0% 0% / 0.45); }
+  }
+  .modal-mock-sheet {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 20px 22px 18px;
+    border-radius: 14px;
+    border: 1px solid hsl(0 0% 100% / 0.12);
+    background: hsl(0 0% 100% / 0.72);
+    box-shadow: 0 10px 40px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.12);
+    font-family: var(--sans);
+  }
+  @media (prefers-color-scheme: dark) {
+    .modal-mock-sheet { background: hsl(240 6% 10% / 0.72); border-color: hsl(0 0% 100% / 0.08); }
+  }
+  .modal-mock-title { margin: 0; font: 600 22px/1.15 var(--sans); letter-spacing: -0.022em; }
+  .modal-mock-kicker { margin: 6px 0 0; font: 400 13px/1.35 var(--sans); color: var(--muted); }
+  .modal-mock-scroll { display: flex; flex-direction: column; gap: 20px; margin-top: 16px; }
+  .modal-mock-segment {
+    display: flex; gap: 4px; padding: 3px; border-radius: 10px;
+    background: hsl(240 5% 90% / 0.45); border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .modal-mock-segment { background: hsl(240 4% 16% / 0.45); }
+  }
+  .modal-mock-segment span {
+    flex: 1; text-align: center; padding: 8px 6px; border-radius: 8px; color: var(--muted);
+  }
+  .modal-mock-segment span.is-active {
+    background: var(--card); color: var(--fg); font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--border);
+  }
+  .modal-mock-hero { display: flex; flex-direction: column; gap: 6px; }
+  .modal-mock-headline { margin: 0; font: 600 17px/1.35 var(--sans); letter-spacing: -0.018em; }
+  .modal-mock-body { margin: 0; font: 400 13px/1.47 var(--sans); color: var(--muted); }
+  .modal-mock-eyebrow { font: 600 11px/1.2 var(--sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .modal-mock-row {
+    display: flex; gap: 14px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: hsl(0 0% 100% / 0.55);
+  }
+  @media (prefers-color-scheme: dark) {
+    .modal-mock-row { background: hsl(240 6% 8% / 0.55); }
+  }
+  .modal-mock-thumb {
+    width: 52px; height: 52px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; color: var(--muted); border: 1px solid var(--border);
+    background: hsl(240 5% 96% / 0.5);
+  }
+  .modal-mock-row-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .modal-mock-row-body strong { font: 600 15px/1.35 var(--sans); letter-spacing: -0.014em; }
+  .modal-mock-link { font: 500 13px/1.35 var(--sans); color: var(--accent); margin-top: 2px; }
+  .modal-mock-inset {
+    padding: 12px 14px; border-radius: 12px;
+    background: hsl(240 5% 96% / 0.45); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .modal-mock-inset { background: hsl(240 4% 16% / 0.35); }
+  }
+  .modal-mock-inset strong { font: 600 15px/1.3 var(--sans); }
+  .modal-mock-actions {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .modal-mock-actions button {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--card); font: 500 13px/1.2 var(--sans); cursor: default;
+  }
+  .modal-mock-actions button.is-primary { font-weight: 600; border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 </style>
 </head>
 <body>
@@ -146,6 +225,7 @@
     <a href="#nav-icons">Nav dock icons</a>
     <a href="#tokens">Tokens</a>
     <a href="#surfaces">Surfaces</a>
+    <a href="#modals">Modals</a>
   </nav>
 
   <h2 id="principles">Icon principles</h2>
@@ -232,9 +312,12 @@
       <thead><tr><th>Token</th><th>Value</th><th>Usage</th></tr></thead>
       <tbody>
         <tr><td><code>--font-sans</code></td><td>SF Pro / system-ui</td><td>Chrome, labels, modals</td></tr>
+        <tr><td><code>--glass-surface-bg</code></td><td>hsl(background / 0.72)</td><td>Modal frosted fill</td></tr>
+        <tr><td><code>--glass-surface-blur</code></td><td>20px</td><td>Modal backdrop blur</td></tr>
+        <tr><td><code>--glass-surface-saturate</code></td><td>1.25</td><td>Modal vibrancy</td></tr>
         <tr><td><code>--radius</code></td><td>0.5rem</td><td>Cards, inputs</td></tr>
         <tr><td><code>--segment-btn</code></td><td>22px</td><td>Hover action hit target</td></tr>
-        <tr><td><code>--timeline-glass-panel</code></td><td>blur + translucent bg</td><td>Chronicles, Wikipedia, Social story modals</td></tr>
+        <tr><td><code>--z-modal</code></td><td>above dock</td><td>Full-screen modal scrim</td></tr>
         <tr><td><code>--z-popover</code></td><td>search dropdown</td><td>Floating results above dock</td></tr>
       </tbody>
     </table>
@@ -247,8 +330,94 @@
       <tr><td>Segment pill label</td><td><code>.segment-pill-label</code></td><td>On-bar title; hover reveals actions</td></tr>
       <tr><td>Segment actions</td><td><code>.segment-label-actions</code></td><td>max-width animates 0 → 140px on hover</td></tr>
       <tr><td>Nav dock panel</td><td><code>.timeline-nav-dock</code></td><td>Bottom glass stack; collapsible</td></tr>
-      <tr><td>Chronicles modal</td><td><code>.timeline-chronicles-panel</code></td><td>Row cards with 56px thumbs</td></tr>
+      <tr><td>Modal shell</td><td><code>.timeline-modal-root &gt; .timeline-glass-panel</code></td><td>Shared sheet: padding, glass, flex column</td></tr>
+      <tr><td>Chronicles modal</td><td><code>.timeline-chronicles-panel</code></td><td>Uses shared modal tokens + moment rows</td></tr>
       <tr><td>Tier settings</td><td><code>.tier-label-settings-btn</code></td><td>16px border-radius on row gear</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="modals">Modals (Apple-style sheets)</h2>
+  <p class="note">Source: <code>global.css</code> (<code>.timeline-modal-*</code>) · applied to all dialogs in <code>timeline-modal-root</code>.</p>
+
+  <div class="card">
+    <p><strong>Design intent.</strong> Modals read like iOS/macOS sheets: one clear title, muted subtitle, generous vertical rhythm (20px between sections), SF Pro type scale, and a restrained action bar separated by a hairline rule. Avoid nested gray cards; use flat rows and a single inset panel for secondary metadata.</p>
+  </div>
+
+  <h3>Anatomy</h3>
+  <table>
+    <thead><tr><th>Region</th><th>Class</th><th>Spec</th></tr></thead>
+    <tbody>
+      <tr><td>Scrim</td><td><code>.timeline-modal-root</code></td><td>Centered flex, 12px blur backdrop, <code>--nav-backdrop</code></td></tr>
+      <tr><td>Sheet</td><td><code>.timeline-glass-panel</code></td><td>20×22×18px padding, 14px radius, <code>--glass-surface-*</code> blur</td></tr>
+      <tr><td>Header</td><td><code>.timeline-modal-header</code></td><td>Title + optional kicker; <code>--toolbar</code> variant for close button</td></tr>
+      <tr><td>Title</td><td><code>.timeline-modal-title</code></td><td>22px / 600 / −0.022em tracking</td></tr>
+      <tr><td>Subtitle</td><td><code>.timeline-modal-kicker</code></td><td>13px regular muted — sentence case, not shouty caps</td></tr>
+      <tr><td>Scroll body</td><td><code>.timeline-modal-scroll</code></td><td>20px section gap, 3px thin scrollbar</td></tr>
+      <tr><td>Content title</td><td><code>.timeline-modal-headline</code></td><td>17px / 600 — hero or section lead</td></tr>
+      <tr><td>Body copy</td><td><code>.timeline-modal-body</code></td><td>13px / 1.47 line-height muted</td></tr>
+      <tr><td>Section label</td><td><code>.timeline-modal-eyebrow</code></td><td>11px uppercase, 0.04em tracking</td></tr>
+      <tr><td>Footnote</td><td><code>.timeline-modal-caption</code></td><td>11px tertiary — URLs, ranges</td></tr>
+      <tr><td>Inset panel</td><td><code>.timeline-modal-inset</code></td><td>Muted 12px-radius block for focus window / donate</td></tr>
+      <tr><td>Segmented control</td><td><code>.timeline-modal-segment</code></td><td>iOS pill track; active pill lifts with shadow</td></tr>
+      <tr><td>Form field</td><td><code>.timeline-modal-field</code></td><td>13px label + 10px-radius input</td></tr>
+      <tr><td>Actions</td><td><code>.timeline-modal-actions</code></td><td>Top border, right-aligned; primary = <code>--primary</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Live mock</h3>
+  <div class="card modal-mock-wrap">
+    <div class="modal-mock-scrim">
+      <div class="modal-mock-sheet" role="presentation">
+        <header class="modal-mock-header">
+          <div>
+            <h2 class="modal-mock-title">Chronicles</h2>
+            <p class="modal-mock-kicker">On this day in history</p>
+          </div>
+        </header>
+        <div class="modal-mock-scroll">
+          <div class="modal-mock-segment" aria-hidden="true">
+            <span class="is-active">1 year ago</span>
+            <span>10 years ago</span>
+            <span>100 years ago</span>
+          </div>
+          <section class="modal-mock-hero">
+            <h3 class="modal-mock-headline">Today, 100 years ago — July 11, 1926</h3>
+            <p class="modal-mock-body">1 highlight on July 11, 1926 · focus 1902–1952</p>
+          </section>
+          <div class="modal-mock-row">
+            <span class="modal-mock-thumb" aria-hidden="true">F</span>
+            <div class="modal-mock-row-body">
+              <span class="modal-mock-eyebrow">Born</span>
+              <strong>Frederick Buechner</strong>
+              <span class="modal-mock-body">American minister, theologian, and author</span>
+              <span class="modal-mock-link">Read on Wikipedia</span>
+            </div>
+          </div>
+          <aside class="modal-mock-inset">
+            <span class="modal-mock-eyebrow">Suggested focus window</span>
+            <strong>1902–1952</strong>
+            <p class="modal-mock-body">Anchored to today's calendar date.</p>
+          </aside>
+        </div>
+        <footer class="modal-mock-actions">
+          <button type="button">Close</button>
+          <button type="button">Preview</button>
+          <button type="button" class="is-primary">Copy share link</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <h3>Modal inventory</h3>
+  <table>
+    <thead><tr><th>Modal</th><th>File</th><th>Width</th></tr></thead>
+    <tbody>
+      <tr><td>Chronicles</td><td><code>ChroniclesModal.tsx</code></td><td>520px</td></tr>
+      <tr><td>Social story</td><td><code>SocialStoryModal.tsx</code></td><td>480px</td></tr>
+      <tr><td>Wikipedia overview</td><td><code>WikipediaConfirmModal.tsx</code></td><td>520px</td></tr>
+      <tr><td>About</td><td><code>TimelineAboutModal.tsx</code></td><td>440px</td></tr>
+      <tr><td>Auth</td><td><code>AuthLoginModal.tsx</code></td><td>400px</td></tr>
+      <tr><td>Tier row color</td><td><code>TierRowColorPickerModal.tsx</code></td><td>300px</td></tr>
     </tbody>
   </table>
 

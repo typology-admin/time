@@ -74,20 +74,20 @@ export function TierRowColorPickerModal({
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="timeline-glass-panel-header">
-          <h2 id={titleId} className="timeline-nav-title">
+        <header className="timeline-modal-header">
+          <h2 id={titleId} className="timeline-modal-title">
             {m.title}
           </h2>
-        </div>
-        <div className="tier-row-color-picker-body">
+        </header>
+        <div className="timeline-modal-content tier-row-color-picker-body">
           <TierRowColorPicker value={draftHex} onChange={applyHex} />
-          <p className="tier-filter-menu-hint">
+          <p className="timeline-modal-body tier-filter-menu-hint">
             {isCustom
               ? interpolate(m.customHint, { hue: defaultTierAccentHue(tier) })
               : m.defaultHint}
           </p>
         </div>
-        <div className="timeline-confirm-actions">
+        <footer className="timeline-modal-actions timeline-confirm-actions">
           {isCustom ? (
             <button
               type="button"
@@ -107,7 +107,7 @@ export function TierRowColorPickerModal({
           >
             {c.done}
           </button>
-        </div>
+        </footer>
       </div>
     </div>,
     document.body,

@@ -1,5 +1,6 @@
 import type { TimeScaleMode, ViewportBounds } from '../../data/types/timeline'
-import { DEEP_TIME_MIN, PRESENT_YEAR } from './zoomToLod'
+import { presentFractionalYear } from '../presentTime'
+import { DEEP_TIME_MIN } from './zoomToLod'
 import { zoomLevelToLodTiers } from './zoomToLod'
 
 export interface ZoomSnap {
@@ -10,16 +11,27 @@ export interface ZoomSnap {
   scaleMode: TimeScaleMode
 }
 
+const PRESENT = presentFractionalYear()
+const DEEP_SPAN = PRESENT - DEEP_TIME_MIN
+
 export const ZOOM_SNAPS: readonly ZoomSnap[] = [
-  { key: 'billions', label: 'Billions', spanYears: PRESENT_YEAR - DEEP_TIME_MIN, scaleMode: 'log' },
+  { key: 'billions', label: 'Billions', spanYears: DEEP_SPAN, scaleMode: 'log' },
   { key: 'millions', label: 'Millions', spanYears: 250_000_000, scaleMode: 'log' },
   { key: 'thousands', label: 'Thousands', spanYears: 25_000, scaleMode: 'linear' },
   { key: 'hundreds', label: 'Hundreds', spanYears: 650, scaleMode: 'linear' },
   { key: 'tens', label: 'Tens', spanYears: 90, scaleMode: 'linear' },
   { key: 'years', label: 'Years', spanYears: 18, scaleMode: 'linear' },
+  { key: 'months', label: 'Months', spanYears: 1, scaleMode: 'linear' },
+  { key: 'weeks', label: 'Weeks', spanYears: 90 / 365.25, scaleMode: 'linear' },
+  { key: 'days', label: 'Days', spanYears: 21 / 365.25, scaleMode: 'linear' },
 ] as const
 
 export const SNAP_COUNT = ZOOM_SNAPS.length
+
+export function isSubYearSnap(index: number): boolean {
+  const key = ZOOM_SNAPS[Math.min(SNAP_COUNT - 1, Math.max(0, index))]?.key
+  return key === 'months' || key === 'weeks' || key === 'days'
+}
 
 export function snapIndexFromLevel(level: number): number {
   const clamped = Math.min(1, Math.max(0, level))
@@ -33,11 +45,11 @@ export function levelFromSnapIndex(index: number): number {
 
 export function viewportForSnap(
   index: number,
-  centerYear = PRESENT_YEAR,
+  centerYear = presentFractionalYear(),
 ): ViewportBounds {
   const snap = ZOOM_SNAPS[Math.min(SNAP_COUNT - 1, Math.max(0, index))]
   if (snap.key === 'billions') {
-    return { timeMin: DEEP_TIME_MIN, timeMax: PRESENT_YEAR }
+    return { timeMin: DEEP_TIME_MIN, timeMax: presentFractionalYear() }
   }
   const half = snap.spanYears / 2
   return {
@@ -66,9 +78,10 @@ export function nearestSnapIndex(viewport: ViewportBounds): number {
 }
 
 export function snapIndexForSpan(spanYears: number): number {
+  const now = presentFractionalYear()
   return nearestSnapIndex({
-    timeMin: PRESENT_YEAR - spanYears,
-    timeMax: PRESENT_YEAR,
+    timeMin: now - spanYears,
+    timeMax: now,
   })
 }
 

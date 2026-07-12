@@ -8,6 +8,7 @@ import {
 } from '../../data/queries/fetchLodBands'
 import { DISPLAY_TIERS_TOP_TO_BOTTOM } from '../lod/displayTiers'
 import { LOD_LABELS, LOD_DESCRIPTIONS } from '../lod/tiers'
+import { levelFromSnapIndex } from '../lod/zoomSnaps'
 
 const ESSENTIAL_DEFAULT_VISIBLE = new Set<LodTier>([
   'tier_1_galactic',
@@ -15,6 +16,8 @@ const ESSENTIAL_DEFAULT_VISIBLE = new Set<LodTier>([
   'tier_3_era',
   'tier_5_human',
 ])
+
+const SUB_YEAR_MIN_ZOOM = levelFromSnapIndex(6)
 
 const FALLBACK_BANDS: LodBand[] = DISPLAY_TIERS_TOP_TO_BOTTOM.map((id, index) => ({
   id,
@@ -32,7 +35,47 @@ const FALLBACK_BANDS: LodBand[] = DISPLAY_TIERS_TOP_TO_BOTTOM.map((id, index) =>
   wikidata_hints: {},
 }))
 
-export function useLodBands() {
+FALLBACK_BANDS.push(
+  {
+    id: 'tier_14_news',
+    slug: 'news',
+    label: LOD_LABELS.tier_14_news,
+    short_label: 'News',
+    description: LOD_DESCRIPTIONS.tier_14_news,
+    scale_order: 105,
+    scale_group: 'current',
+    default_visible: false,
+    reveal_mode: 'zoom',
+    min_zoom: SUB_YEAR_MIN_ZOOM,
+    max_zoom: 1,
+    search_aliases: ['news', 'gdelt', 'headlines'],
+    wikidata_hints: {},
+  },
+  {
+    id: 'tier_15_weather',
+    slug: 'weather',
+    label: LOD_LABELS.tier_15_weather,
+    short_label: 'Weather',
+    description: LOD_DESCRIPTIONS.tier_15_weather,
+    scale_order: 106,
+    scale_group: 'current',
+    default_visible: false,
+    reveal_mode: 'zoom',
+    min_zoom: SUB_YEAR_MIN_ZOOM,
+    max_zoom: 1,
+    search_aliases: ['weather', 'forecast', 'temperature'],
+    wikidata_hints: {},
+  },
+)
+
+function isZoomRevealed(band: LodBand, zoomLevel: number): boolean {
+  if (band.reveal_mode !== 'zoom') return false
+  const min = band.min_zoom ?? 0
+  const max = band.max_zoom ?? 1
+  return zoomLevel >= min && zoomLevel <= max
+}
+
+export function useLodBands(zoomLevel = 0) {
   const [bands, setBands] = useState<LodBand[]>(FALLBACK_BANDS)
   const [revealedIds, setRevealedIds] = useState<Set<LodTier>>(() => new Set())
   const [loading, setLoading] = useState(true)
@@ -88,8 +131,10 @@ export function useLodBands() {
   }, [])
 
   const visibleBands = useMemo(() => {
-    return bands.filter((b) => b.default_visible || revealedIds.has(b.id))
-  }, [bands, revealedIds])
+    return bands.filter(
+      (b) => b.default_visible || revealedIds.has(b.id) || isZoomRevealed(b, zoomLevel),
+    )
+  }, [bands, revealedIds, zoomLevel])
 
   const displayTiers = useMemo(() => lodBandsToDisplayTiers(visibleBands), [visibleBands])
   const labelMap = useMemo(() => {

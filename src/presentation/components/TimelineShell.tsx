@@ -13,6 +13,8 @@ import { useTierRowLayout } from '../../state/hooks/useTierRowLayout'
 import { useTierAccentColors } from '../../state/hooks/useTierAccentColors'
 import { useTierFilters } from '../../state/hooks/useTierFilters'
 import { useTierSidebar } from '../../state/hooks/useTierSidebar'
+import { applyEffectiveNodeTimes, nodeOverlapsViewport } from '../../state/effectiveNodeTime'
+import { isSubYearSnap } from '../../state/lod/zoomSnaps'
 import { filterTimelineNodesWithPinned } from '../../state/tierFilters'
 import { usePersonalSegment } from '../../state/hooks/usePersonalSegment'
 import { useSegmentAnnotationsVisible } from '../../state/hooks/useSegmentAnnotationsVisible'
@@ -81,7 +83,7 @@ export function TimelineShell() {
     zoomInCenter,
     zoomOutCenter,
   } = useTimelineNavigation()
-  const { displayTiers, labelMap, bands, revealBand, revealBands, reload: reloadLodBands } = useLodBands()
+  const { displayTiers, labelMap, bands, revealBand, revealBands, reload: reloadLodBands } = useLodBands(zoom.level)
   const { expansion, cycleTier, revealTier } = useTierExpansion(displayTiers)
   const { rowLayoutMode, setRowLayout } = useTierRowLayout()
   const { tierAccentHues, setTierAccentHue, resetTierAccentHue } = useTierAccentColors()
@@ -116,6 +118,7 @@ export function TimelineShell() {
     auth.user?.id ?? null,
     meshRefreshKey,
     fetchLodTiers,
+    locale,
   )
 
   const [temporaryNodes, setTemporaryNodes] = useState<TimelineNode[]>([])
@@ -130,14 +133,16 @@ export function TimelineShell() {
 
   const rawWithCollection = useMemo(
     () =>
-      mergeCollectionNodes(
+      applyEffectiveNodeTimes(
         mergeCollectionNodes(
-          mergeCollectionNodes(rawNodes, activeCollectionNodes),
-          themeCollectionNodes,
+          mergeCollectionNodes(
+            mergeCollectionNodes(rawNodes, activeCollectionNodes),
+            themeCollectionNodes,
+          ),
+          temporaryNodes,
         ),
-        temporaryNodes,
-      ),
-    [rawNodes, activeCollectionNodes, themeCollectionNodes, temporaryNodes],
+      ).filter((node) => nodeOverlapsViewport(node, zoom.viewport)),
+    [rawNodes, activeCollectionNodes, themeCollectionNodes, temporaryNodes, zoom.viewport],
   )
 
   const nodes = useMemo(
@@ -841,6 +846,7 @@ export function TimelineShell() {
           tierAccentHues={tierAccentHues}
           onTierAccentHueChange={setTierAccentHue}
           onResetTierAccentHue={resetTierAccentHue}
+          subYearZoom={isSubYearSnap(zoom.snapIndex)}
         />
       </div>
       <AuthLoginModal

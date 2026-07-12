@@ -41,6 +41,8 @@ export const TIER_COLOR_RANGES: Record<LodTier, TierColorRange> = {
   tier_11_linguistic: { hueMin: 278, hueMax: 298 },
   tier_12_agricultural: { hueMin: 78, hueMax: 98 },
   tier_13_misc: { hueMin: 0, hueMax: 18 },
+  tier_14_news: { hueMin: 12, hueMax: 32 },
+  tier_15_weather: { hueMin: 188, hueMax: 208 },
 }
 
 /** Row band / sidebar accent anchor per tier. */
@@ -64,6 +66,8 @@ export const TIER_ANCHOR_HUE: Record<LodTier, number> = {
   tier_11_linguistic: 288,
   tier_12_agricultural: 88,
   tier_13_misc: 8,
+  tier_14_news: 22,
+  tier_15_weather: 198,
 }
 
 export const TIER_BAND_TINT: Record<LodTier, string> = {
@@ -86,6 +90,8 @@ export const TIER_BAND_TINT: Record<LodTier, string> = {
   tier_11_linguistic: 'var(--tier-4-tint)',
   tier_12_agricultural: 'var(--tier-6-tint)',
   tier_13_misc: 'var(--tier-3-tint)',
+  tier_14_news: 'var(--tier-3-tint)',
+  tier_15_weather: 'var(--tier-5-tint)',
 }
 
 function hash01(text: string): number {
@@ -160,6 +166,7 @@ export function getCanvasTheme(): CanvasTheme {
 
 export interface CanvasPalette {
   gridMinor: string
+  gridMajor: string
   gridAxis: string
   gridOrigin: string
   gridNow: string
@@ -175,7 +182,8 @@ export interface CanvasPalette {
 export function canvasPalette(theme: CanvasTheme): CanvasPalette {
   if (theme === 'dark') {
     return {
-      gridMinor: 'rgba(255,255,255,0.06)',
+      gridMinor: 'rgba(255,255,255,0.05)',
+      gridMajor: 'rgba(255,255,255,0.13)',
       gridAxis: 'rgba(255,255,255,0.14)',
       gridOrigin: 'rgba(255,255,255,0.42)',
       gridNow: 'rgba(255, 140, 110, 0.9)',
@@ -187,7 +195,8 @@ export function canvasPalette(theme: CanvasTheme): CanvasPalette {
     }
   }
   return {
-    gridMinor: 'rgba(0,0,0,0.06)',
+    gridMinor: 'rgba(0,0,0,0.05)',
+    gridMajor: 'rgba(0,0,0,0.13)',
     gridAxis: 'rgba(0,0,0,0.12)',
     gridOrigin: 'rgba(0, 0, 0, 0.32)',
     gridNow: 'rgba(200, 55, 45, 0.82)',

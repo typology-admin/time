@@ -79,6 +79,8 @@ export function ChroniclesModal({
 
   if (!open || !idea) return null
 
+  const focusRange = `${formatYearPlain(idea.viewport.timeMin)}–${formatYearPlain(idea.viewport.timeMax)}`
+
   return createPortal(
     <div className="timeline-modal-root" role="presentation" onClick={onClose}>
       <div
@@ -89,37 +91,47 @@ export function ChroniclesModal({
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="timeline-glass-panel-header">
-          <h2 id="timeline-chronicles-title" className="timeline-nav-title">
-            {m.title}
-          </h2>
-        </div>
-        <div className="timeline-chronicles-scroll">
-          <p className="timeline-chronicles-kicker">{m.kicker}</p>
-          <div className="timeline-chronicles-offsets" role="tablist" aria-label={m.offsetLabel}>
+        <header className="timeline-modal-header">
+          <div>
+            <h2 id="timeline-chronicles-title" className="timeline-modal-title">
+              {m.title}
+            </h2>
+            <p className="timeline-modal-kicker">{m.kicker}</p>
+          </div>
+        </header>
+
+        <div className="timeline-modal-scroll timeline-chronicles-scroll">
+          <div
+            className="timeline-modal-segment"
+            role="tablist"
+            aria-label={m.offsetLabel}
+          >
             {OFFSETS.map((offset) => (
               <button
                 key={offset}
                 type="button"
                 role="tab"
                 aria-selected={selectedOffset === offset}
-                className={`timeline-chronicles-offset${selectedOffset === offset ? ' is-active' : ''}`}
+                className={`timeline-modal-segment-btn${selectedOffset === offset ? ' is-active' : ''}`}
                 onClick={() => onSelectOffset(offset)}
               >
                 {offset === 1 ? m.offsetOneYear : offset === 10 ? m.offsetTenYears : m.offsetHundredYears}
               </button>
             ))}
           </div>
-          <p id="timeline-chronicles-desc" className="timeline-chronicles-headline">
-            {idea.headline}
-          </p>
-          <p className="timeline-chronicles-body">{idea.subhead}</p>
 
-          <div className="timeline-chronicles-card" aria-label={m.cardPreviewAria}>
+          <section className="timeline-modal-hero" aria-labelledby="timeline-chronicles-desc">
+            <h3 id="timeline-chronicles-desc" className="timeline-modal-headline">
+              {idea.headline}
+            </h3>
+            <p className="timeline-modal-body">{idea.subhead}</p>
+          </section>
+
+          <section className="timeline-chronicles-highlights" aria-label={m.cardPreviewAria}>
             {loading ? (
-              <p className="timeline-chronicles-empty">{m.loadingHighlights}</p>
+              <p className="timeline-modal-empty">{m.loadingHighlights}</p>
             ) : error ? (
-              <p className="timeline-chronicles-empty">{m.loadError}</p>
+              <p className="timeline-modal-empty">{m.loadError}</p>
             ) : idea.moments.length > 0 ? (
               <ul className="timeline-chronicles-highlight-list">
                 {idea.moments.map((moment) => (
@@ -134,11 +146,11 @@ export function ChroniclesModal({
                         <span className="timeline-chronicles-moment-kind">
                           {chronicleKindLabel(moment.kind, m.momentKinds)}
                         </span>
-                        <strong>{moment.title}</strong>
+                        <span className="timeline-chronicles-moment-title">{moment.title}</span>
                         {moment.description && moment.description !== moment.title ? (
                           <span className="timeline-chronicles-moment-desc">{moment.description}</span>
                         ) : null}
-                        <span>
+                        <span className="timeline-chronicles-moment-meta">
                           {formatChronicleMomentDate(moment, locale, m.yearOnly)}
                           {moment.parentTitle !== moment.title ? ` · ${moment.parentTitle}` : ''}
                         </span>
@@ -151,28 +163,26 @@ export function ChroniclesModal({
                 ))}
               </ul>
             ) : (
-              <p className="timeline-chronicles-empty">
+              <p className="timeline-modal-empty">
                 {interpolate(m.noHighlights, {
                   date: idea.dateLabel,
                   year: formatYearPlain(idea.calendarYear),
                 })}
               </p>
             )}
-            <p className="timeline-chronicles-card-foot">
-              {formatYearPlain(idea.viewport.timeMin)}–{formatYearPlain(idea.viewport.timeMax)} · time.typology.network
+            <p className="timeline-modal-caption">
+              {focusRange} · time.typology.network
             </p>
-          </div>
+          </section>
 
-          <div className="timeline-chronicles-window">
-            <span className="timeline-chronicles-window-label">{m.focusWindow}</span>
-            <strong>
-              {formatYearPlain(idea.viewport.timeMin)}–{formatYearPlain(idea.viewport.timeMax)}
-            </strong>
-            <span className="timeline-chronicles-window-note">{m.anchorNote}</span>
-          </div>
+          <aside className="timeline-modal-inset">
+            <span className="timeline-modal-inset-label">{m.focusWindow}</span>
+            <p className="timeline-modal-inset-value">{focusRange}</p>
+            <p className="timeline-modal-inset-note">{m.anchorNote}</p>
+          </aside>
         </div>
 
-        <div className="timeline-confirm-actions">
+        <footer className="timeline-modal-actions timeline-confirm-actions">
           <button type="button" className="timeline-nav-btn timeline-confirm-btn" onClick={onClose}>
             {c.close}
           </button>
@@ -189,7 +199,7 @@ export function ChroniclesModal({
           >
             {m.copyShareLink}
           </button>
-        </div>
+        </footer>
       </div>
     </div>,
     document.body,

@@ -94,29 +94,31 @@ export function SocialStoryModal({
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="timeline-glass-panel-header">
-          <h2 id="timeline-social-story-title" className="timeline-nav-title">
-            {m.title}
-          </h2>
-        </div>
-        <div className="timeline-social-story-scroll">
-          <p className="timeline-social-story-kicker">{m.kicker}</p>
-          <label className="timeline-social-story-field">
-            <span className="timeline-social-story-field-label">{m.question}</span>
+        <header className="timeline-modal-header">
+          <div>
+            <h2 id="timeline-social-story-title" className="timeline-modal-title">
+              {m.title}
+            </h2>
+            <p className="timeline-modal-kicker">{m.kicker}</p>
+          </div>
+        </header>
+        <div className="timeline-modal-scroll timeline-modal-scroll--hidden-bar timeline-social-story-scroll">
+          <label className="timeline-modal-field timeline-social-story-field">
+            <span className="timeline-modal-field-label timeline-social-story-field-label">{m.question}</span>
             <textarea
-              className="timeline-social-story-input timeline-social-story-input--headline"
+              className="timeline-modal-input timeline-modal-input--multiline timeline-social-story-input timeline-social-story-input--headline"
               value={customHeadline}
               onChange={(e) => onHeadlineChange(e.target.value)}
               rows={3}
             />
           </label>
-          <p id="timeline-social-story-desc" className="timeline-social-story-body">
+          <p id="timeline-social-story-desc" className="timeline-modal-body timeline-social-story-body">
             {idea.subhead}
           </p>
-          <label className="timeline-social-story-field">
-            <span className="timeline-social-story-field-label">{m.secondSegment}</span>
+          <label className="timeline-modal-field timeline-social-story-field">
+            <span className="timeline-modal-field-label timeline-social-story-field-label">{m.secondSegment}</span>
             <select
-              className="timeline-social-story-input"
+              className="timeline-modal-input timeline-social-story-input"
               value={idea.companion?.id ?? ''}
               onChange={(e) => onCompanionChange(e.target.value || null)}
             >
@@ -216,7 +218,7 @@ export function SocialStoryModal({
                 </div>
               </div>
             ) : null}
-            <p className="timeline-social-story-card-foot">
+            <p className="timeline-modal-caption timeline-social-story-card-foot">
               {formatYearPlain(idea.viewport.timeMin)}–{formatYearPlain(idea.viewport.timeMax)} · time.typology.network
             </p>
           </div>
@@ -243,18 +245,18 @@ export function SocialStoryModal({
             )}
           </div>
 
-          <div className="timeline-social-story-window">
-            <span className="timeline-social-story-window-label">{m.focusWindow}</span>
-            <strong>
+          <aside className="timeline-modal-inset timeline-social-story-window">
+            <span className="timeline-modal-inset-label timeline-social-story-window-label">{m.focusWindow}</span>
+            <p className="timeline-modal-inset-value">
               {formatYearPlain(idea.viewport.timeMin)}–{formatYearPlain(idea.viewport.timeMax)}
-            </strong>
-            <span className="timeline-social-story-window-note">
+            </p>
+            <p className="timeline-modal-inset-note timeline-social-story-window-note">
               {idea.companion ? `${m.sharedOverlap} ${idea.overlapLabel}` : `${m.singleSpan} ${idea.overlapLabel}`}
-            </span>
-          </div>
+            </p>
+          </aside>
         </div>
 
-        <div className="timeline-confirm-actions">
+        <footer className="timeline-modal-actions timeline-confirm-actions">
           <button type="button" className="timeline-nav-btn timeline-confirm-btn" onClick={onClose}>
             {c.close}
           </button>
@@ -280,7 +282,7 @@ export function SocialStoryModal({
           >
             {m.copyShareLink}
           </button>
-        </div>
+        </footer>
       </div>
     </div>,
     document.body,

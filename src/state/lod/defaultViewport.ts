@@ -1,5 +1,5 @@
 import type { ViewportBounds } from '../../data/types/timeline'
-import { PRESENT_YEAR } from './zoomToLod'
+import { presentFractionalYear } from '../presentTime'
 import { ZOOM_SNAPS } from './zoomSnaps'
 
 /** Default zoom band: “Tens” — human-scale linear window anchored at present. */
@@ -25,8 +25,8 @@ export function defaultAppViewport(width?: number): { snapIndex: number; viewpor
   return {
     snapIndex: DEFAULT_SNAP_INDEX,
     viewport: {
-      timeMin: PRESENT_YEAR - half,
-      timeMax: PRESENT_YEAR + half,
+      timeMin: presentFractionalYear() - half,
+      timeMax: presentFractionalYear() + half,
     },
   }
 }

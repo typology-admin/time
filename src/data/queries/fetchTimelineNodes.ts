@@ -1,4 +1,5 @@
 import type { LodTier, MeshSource, TimelineNode, ViewportBounds } from '../types/timeline'
+import { expandViewportForFetch } from '../../state/effectiveNodeTime'
 import { getInitError, getSupabase } from '../supabase/bootstrap'
 
 export interface FetchTimelineParams {
@@ -19,9 +20,11 @@ export async function fetchTimelineNodes({
     throw new Error(configError)
   }
 
+  const fetchViewport = expandViewportForFetch(viewport)
+
   const { data, error } = await getSupabase().rpc('fetch_timeline_nodes_in_viewport', {
-    p_time_min: viewport.timeMin,
-    p_time_max: viewport.timeMax,
+    p_time_min: fetchViewport.timeMin,
+    p_time_max: fetchViewport.timeMax,
     p_lod_tiers: lodTiers,
     p_mesh: mesh,
     p_owner_id: ownerId ?? undefined,

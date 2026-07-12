@@ -1,6 +1,7 @@
 import type { PersonalSegment } from '../data/types/personalSegment'
 import type { ViewportBounds } from '../data/types/timeline'
-import { DEEP_TIME_MIN, PRESENT_YEAR } from './lod/zoomToLod'
+import { DEEP_TIME_MIN } from './lod/zoomToLod'
+import { presentCalendarYear, presentFractionalYear } from './presentTime'
 
 export interface HashNavigation {
   level?: number
@@ -27,7 +28,7 @@ function parseTimeframeParam(tf: string | null, tfl: string | null, tfv: string 
   if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return null
   const birthYear = Math.round(a)
   const endYear = Math.round(b)
-  if (birthYear < -500_000 || endYear > PRESENT_YEAR + 120) return null
+  if (birthYear < -500_000 || endYear > presentCalendarYear() + 120) return null
   const label = tfl?.trim().slice(0, 48) || undefined
   const enabled = tfv !== '0'
   return { birthYear, endYear, label, enabled }
@@ -95,8 +96,8 @@ export function serializeAppHash(
 ): string {
   const params = new URLSearchParams()
   params.set('z', level.toFixed(3))
-  params.set('min', String(Math.round(viewport.timeMin)))
-  params.set('max', String(Math.round(viewport.timeMax)))
+  params.set('min', viewport.timeMin.toFixed(6))
+  params.set('max', viewport.timeMax.toFixed(6))
   if (timeframe) {
     params.set('tf', `${Math.round(timeframe.birthYear)},${Math.round(timeframe.endYear)}`)
     if (timeframe.label) params.set('tfl', timeframe.label)
@@ -135,10 +136,10 @@ export function buildAppShareUrl(
 export function clampViewport(viewport: ViewportBounds): ViewportBounds {
   let { timeMin, timeMax } = viewport
   if (timeMax <= timeMin) timeMax = timeMin + 1
-  const maxSpan = PRESENT_YEAR - DEEP_TIME_MIN
+  const maxSpan = presentFractionalYear() - DEEP_TIME_MIN
   if (timeMax - timeMin > maxSpan) {
     timeMin = DEEP_TIME_MIN
-    timeMax = PRESENT_YEAR
+    timeMax = presentFractionalYear()
   }
   return { timeMin, timeMax }
 }

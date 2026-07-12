@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { ViewportBounds, ZoomState } from '../../data/types/timeline'
-import { PRESENT_YEAR } from '../lod/zoomToLod'
+import { presentFractionalYear } from '../presentTime'
 import { zoomLevelToLodTiers } from '../lod/zoomToLod'
 import {
   SNAP_COUNT,
@@ -89,7 +89,7 @@ export function useTimelineNavigation() {
   }, [])
 
   const jumpToNow = useCallback(() => {
-    applySnap(snapIndex, PRESENT_YEAR)
+    applySnap(snapIndex, presentFractionalYear())
   }, [applySnap, snapIndex])
 
   const zoomToDeepTime = useCallback(() => {

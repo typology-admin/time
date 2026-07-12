@@ -19,6 +19,8 @@ export type LodTier =
   | 'tier_11_linguistic'
   | 'tier_12_agricultural'
   | 'tier_13_misc'
+  | 'tier_14_news'
+  | 'tier_15_weather'
 
 export type MeshSource = 'global' | 'personal'
 

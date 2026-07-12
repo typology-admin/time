@@ -16,7 +16,7 @@ export const es: Messages = {
     year0: 'Año 0',
     year0Title: 'Centrar la vista en el año 0 (origen de nuestra era)',
     now: 'Ahora',
-    nowTitle: 'Centrar la vista en el presente (2026)',
+    nowTitle: 'Centrar la vista en hoy',
     zoomOut: 'Alejar un nivel',
     zoomIn: 'Acercar un nivel',
     minimizeNav: 'Minimizar navegación',
@@ -63,6 +63,8 @@ export const es: Messages = {
     tier_11_linguistic: 'Language & writing',
     tier_12_agricultural: 'Agriculture & food',
     tier_13_misc: 'Miscellaneous',
+    tier_14_news: 'News & current events',
+    tier_15_weather: 'Weather & temperatures',
   },
   tierDescriptions: {
     tier_0_cosmological: 'Earliest universe: inflation, nucleosynthesis, recombination.',
@@ -84,6 +86,8 @@ export const es: Messages = {
     tier_11_linguistic: 'Language families, scripts, standardization, and literacy shifts.',
     tier_12_agricultural: 'Domestication, agricultural revolutions, and culinary history.',
     tier_13_misc: 'Catch-all for segments that do not fit any other scale band (user notes, odd facts, unclassified spans).',
+    tier_14_news: 'Headlines from GDELT — revealed when zooming below year scale.',
+    tier_15_weather: 'Daily forecast and historical temperatures from Open-Meteo.',
   },
   modals: {
     common: {

@@ -20,6 +20,7 @@ import { segmentParentId } from '../../data/segmentDetails'
 import { yearToX } from '../../state/timeAxis'
 import { TierLabelColumn } from '../components/TierLabelColumn'
 import { TimeframeFocusVeil } from '../components/TimeframeFocusOverlay'
+import { TimelineYearBubble } from '../components/TimelineYearBubble'
 import { TimelineAxisBar } from './TimelineAxisBar'
 import { drawTimelineGrid, drawTimelineNodes } from './drawGrid'
 import { hitTestSegment } from './segmentHitTest'
@@ -128,6 +129,7 @@ export interface TimelineCanvasProps {
   tierAccentHues: TierAccentHueOverrides
   onTierAccentHueChange: (tier: LodTier, hue: number) => void
   onResetTierAccentHue: (tier: LodTier) => void
+  subYearZoom?: boolean
 }
 
 export function TimelineCanvas({
@@ -175,6 +177,7 @@ export function TimelineCanvas({
   tierAccentHues,
   onTierAccentHueChange,
   onResetTierAccentHue,
+  subYearZoom = false,
 }: TimelineCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
@@ -795,6 +798,7 @@ export function TimelineCanvas({
         </div>
       </div>
       <div className="timeline-axis-bar-wrap">
+        <TimelineYearBubble visible={subYearZoom} viewport={viewport} />
         <TimelineAxisBar
           width={hostSize.width}
           viewport={viewport}

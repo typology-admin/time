@@ -43,6 +43,8 @@ export const LOD_LABELS: Record<LodTier, string> = {
   tier_11_linguistic: 'Language & writing',
   tier_12_agricultural: 'Agriculture & food',
   tier_13_misc: 'Miscellaneous',
+  tier_14_news: 'News & current events',
+  tier_15_weather: 'Weather & temperatures',
 }
 
 /** Short row descriptions for settings UI and offline fallback. */
@@ -66,6 +68,8 @@ export const LOD_DESCRIPTIONS: Record<LodTier, string> = {
   tier_11_linguistic: 'Language families, scripts, standardization, and literacy shifts.',
   tier_12_agricultural: 'Domestication, agricultural revolutions, and culinary history.',
   tier_13_misc: 'Catch-all for segments that do not fit any other scale band (user notes, odd facts, unclassified spans).',
+  tier_14_news: 'Headlines from GDELT — revealed when zooming below year scale.',
+  tier_15_weather: 'Daily forecast and historical temperatures from Open-Meteo.',
 }
 
 export function lodTierLabel(tier: LodTier, labelMap?: Record<string, string>): string {

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { TimelineNode, ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import { yearToX, xToYear } from '../../state/timeAxis'
-import { DEEP_TIME_MIN, PRESENT_YEAR } from '../../state/lod/zoomToLod'
+import { DEEP_TIME_MIN } from '../../state/lod/zoomToLod'
+import { presentFractionalYear } from '../../state/presentTime'
 
 export interface TimelineMinimapProps {
   nodes: TimelineNode[]
@@ -10,7 +11,7 @@ export interface TimelineMinimapProps {
 }
 
 // A fixed viewport representing the entire deep time range on a log scale
-const fullViewport: ViewportBounds = { timeMin: DEEP_TIME_MIN, timeMax: PRESENT_YEAR }
+const fullViewport: ViewportBounds = { timeMin: DEEP_TIME_MIN, timeMax: presentFractionalYear() }
 const fullScaleMode: TimeScaleMode = 'log'
 
 export function TimelineMinimap({ nodes, viewport, onPanTo }: TimelineMinimapProps) {

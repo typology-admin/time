@@ -13,18 +13,9 @@ import type { TierRowLayoutMode } from '../../state/tierRowLayout'
 import { TIER_LABEL_WIDTH_COLLAPSED, TIER_LABEL_WIDTH_EXPANDED } from '../../state/tierSidebar'
 import type { TierBandLayout } from '../canvas/tierLayout'
 import { IconGear } from './navIcons'
+import { TierIcon } from './tierIcons'
 import { LodBandRevealMenu } from './LodBandRevealMenu'
 import { TierFilterMenu } from './TierFilterMenu'
-
-const TIER_SHORT: Partial<Record<LodTier, string>> = {
-  tier_5_human: 'H',
-  tier_7_economy: '$',
-  tier_6_science: 'S',
-  tier_4_cultural: 'A',
-  tier_3_era: 'E',
-  tier_2_geologic: 'G',
-  tier_1_galactic: '★',
-}
 
 function expansionGlyph(mode: TierExpansionMode): string {
   return mode === 'collapsed' ? '▸' : '▾'
@@ -272,7 +263,11 @@ function TierLabelRow({
         type="button"
         className={`tier-label-btn tier-label-btn--${band.expansion}${filterOpen ? ' is-filter-open' : ''}`}
         style={{ borderLeftColor: rowAccent }}
-        title="Tap ▾ to collapse or expand this row"
+        title={
+          sidebarCollapsed
+            ? lodTierLabel(band.tier, tierLabelMap)
+            : 'Tap ▾ to collapse or expand this row'
+        }
         aria-expanded={band.expansion !== 'collapsed'}
         onClick={(e) => {
           e.stopPropagation()
@@ -297,31 +292,33 @@ function TierLabelRow({
           onCycleTier(band.tier)
         }}
       >
-        <span
-          className="tier-label-glyph"
-          role="button"
-          tabIndex={0}
-          aria-label={band.expansion === 'collapsed' ? 'Expand row' : 'Collapse row'}
-          onClick={(e) => {
-            e.stopPropagation()
-            onCycleTier(band.tier)
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault()
-              e.stopPropagation()
-              onCycleTier(band.tier)
-            }
-          }}
-        >
-          {expansionGlyph(band.expansion)}
-        </span>
         {sidebarCollapsed ? (
-          <span className="tier-label-short" aria-hidden>
-            {TIER_SHORT[band.tier] ?? band.tier.replace('tier_', '').slice(0, 1).toUpperCase()}
+          <span className="tier-label-icon" aria-hidden>
+            <TierIcon tier={band.tier} size={15} />
           </span>
         ) : (
-          <span className="tier-label-text">{lodTierLabel(band.tier, tierLabelMap)}</span>
+          <>
+            <span
+              className="tier-label-glyph"
+              role="button"
+              tabIndex={0}
+              aria-label={band.expansion === 'collapsed' ? 'Expand row' : 'Collapse row'}
+              onClick={(e) => {
+                e.stopPropagation()
+                onCycleTier(band.tier)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  onCycleTier(band.tier)
+                }
+              }}
+            >
+              {expansionGlyph(band.expansion)}
+            </span>
+            <span className="tier-label-text">{lodTierLabel(band.tier, tierLabelMap)}</span>
+          </>
         )}
       </button>
       {!sidebarCollapsed ? (

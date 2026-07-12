@@ -81,8 +81,8 @@ export function TimelineAboutModal({ open, onClose }: TimelineAboutModalProps) {
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="timeline-glass-panel-header">
-          <h2 id="timeline-about-title" className="timeline-nav-title">
+        <header className="timeline-modal-header timeline-modal-header--toolbar">
+          <h2 id="timeline-about-title" className="timeline-modal-title">
             {m.title}
           </h2>
           <button
@@ -94,11 +94,11 @@ export function TimelineAboutModal({ open, onClose }: TimelineAboutModalProps) {
           >
             ×
           </button>
-        </div>
+        </header>
         <div className={scrollClass}>
           <div
             ref={scrollRef}
-            className="timeline-about-body"
+            className="timeline-modal-scroll timeline-modal-scroll--hidden-bar timeline-about-body"
             onScroll={updateScrollFades}
           >
             <p className="timeline-about-lead">

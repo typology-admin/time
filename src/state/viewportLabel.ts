@@ -1,4 +1,5 @@
 import type { ZoomState } from '../data/types/timeline'
+import { DAY_YEARS, MONTH_YEARS, WEEK_YEARS } from './timeAxis'
 import { ZOOM_SNAPS } from './lod/zoomSnaps'
 
 export function formatYearHuman(year: number): string {
@@ -14,7 +15,10 @@ function formatSpanHuman(spanYears: number): string {
   if (span >= 1_000_000) return `${(span / 1_000_000).toFixed(1)} million years`
   if (span >= 10_000) return `${Math.round(span / 1_000)} thousand years`
   if (span >= 1) return `${Math.round(span)} years`
-  return 'under 1 year'
+  if (span >= MONTH_YEARS * 0.9) return `${Math.max(1, Math.round(span / MONTH_YEARS))} months`
+  if (span >= WEEK_YEARS * 0.9) return `${Math.max(1, Math.round(span / WEEK_YEARS))} weeks`
+  if (span >= DAY_YEARS * 0.9) return `${Math.max(1, Math.round(span / DAY_YEARS))} days`
+  return 'under 1 day'
 }
 
 export function describeViewport(zoom: ZoomState): string {

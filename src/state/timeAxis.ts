@@ -1,5 +1,19 @@
 import type { TimeScaleMode, ViewportBounds } from '../data/types/timeline'
-import { formatYearPlain } from './formatYear'
+import { formatCalendarTick, formatYearPlain } from './formatYear'
+
+/** Gregorian calendar length (matches astronomical year fraction). */
+export const DAYS_PER_YEAR = 365.25
+export const DAY_YEARS = 1 / DAYS_PER_YEAR
+export const WEEK_YEARS = 7 / DAYS_PER_YEAR
+export const MONTH_YEARS = 1 / 12
+
+/** Smallest pinch-zoom span (~12 hours). */
+export const MIN_ZOOM_SPAN_YEARS = DAY_YEARS / 2
+
+export interface GridTick {
+  time: number
+  major: boolean
+}
 
 const MIN_YEAR = -20_000_000_000
 const MAX_YEAR = 10_000
@@ -96,7 +110,7 @@ export function zoomViewportAtX(
     return { timeMin: fromLogYear(newLo), timeMax: fromLogYear(newLo + newLogSpan) }
   }
   const span = timeMax - timeMin
-  const newSpan = Math.max(span * factor, 1)
+  const newSpan = Math.max(span * factor, MIN_ZOOM_SPAN_YEARS)
   const t = span > 0 ? (anchor - timeMin) / span : 0.5
   return {
     timeMin: anchor - newSpan * t,
@@ -137,32 +151,100 @@ export function computeAxisTicks(
   return kept
 }
 
+function isMajorTick(time: number, majorStep: number, minorStep: number): boolean {
+  if (majorStep <= 0) return true
+  const n = time / majorStep
+  return Math.abs(n - Math.round(n)) <= (minorStep / majorStep) * 0.55
+}
+
+function gridStepsLinear(span: number): { major: number; minor: number } {
+  if (span <= DAY_YEARS * 14) {
+    return { major: DAY_YEARS, minor: DAY_YEARS / 2 }
+  }
+  if (span <= MONTH_YEARS * 4) {
+    return { major: WEEK_YEARS, minor: DAY_YEARS }
+  }
+  if (span <= 2.5) {
+    return { major: MONTH_YEARS, minor: WEEK_YEARS }
+  }
+  if (span <= 40) {
+    const major = Math.max(1, niceStep(span / 8))
+    const minor = major >= 2 ? 1 : MONTH_YEARS
+    return { major, minor: Math.min(minor, major) }
+  }
+  const major = niceStep(span / 10)
+  const minor = major / (major >= 10 ? 10 : 5)
+  return { major, minor }
+}
+
+function generateLinearGridTicks(
+  timeMin: number,
+  timeMax: number,
+  majorStep: number,
+  minorStep: number,
+): GridTick[] {
+  const step = minorStep
+  if (step <= 0) return []
+  const start = Math.floor(timeMin / step) * step
+  const ticks: GridTick[] = []
+  const seen = new Set<number>()
+  for (let t = start; t <= timeMax + step * 0.5; t += step) {
+    if (t < timeMin - step * 0.001) continue
+    const key = Math.round(t * 1_000_000)
+    if (seen.has(key)) continue
+    seen.add(key)
+    ticks.push({ time: t, major: isMajorTick(t, majorStep, minorStep) })
+  }
+  return ticks
+}
+
+function generateLogGridTicks(
+  timeMin: number,
+  timeMax: number,
+  maxMajorTicks: number,
+): GridTick[] {
+  const lo = toLogYear(timeMin)
+  const hi = toLogYear(timeMax)
+  const majorLogStep = niceStep((hi - lo) / Math.max(maxMajorTicks, 2))
+  const minorLogStep = majorLogStep / 5
+  const start = Math.ceil(lo / minorLogStep) * minorLogStep
+  const ticks: GridTick[] = []
+  const seen = new Set<number>()
+  for (let t = start; t <= hi + minorLogStep * 0.001; t += minorLogStep) {
+    const year = fromLogYear(t)
+    if (year < timeMin - minorLogStep || year > timeMax + minorLogStep) continue
+    const key = Math.round(t * 1_000_000)
+    if (seen.has(key)) continue
+    seen.add(key)
+    ticks.push({ time: year, major: isMajorTick(t, majorLogStep, minorLogStep) })
+  }
+  return ticks
+}
+
+/** Major + minor vertical grid ticks (ruler-style cm/mm divisions). */
+export function computeGridTicks(
+  viewport: ViewportBounds,
+  mode: TimeScaleMode,
+  maxMajorTicks = 12,
+): GridTick[] {
+  const { timeMin, timeMax } = viewport
+  if (mode === 'log') {
+    return generateLogGridTicks(timeMin, timeMax, maxMajorTicks)
+  }
+  const span = timeMax - timeMin
+  const { major, minor } = gridStepsLinear(span)
+  return generateLinearGridTicks(timeMin, timeMax, major, minor)
+}
+
 /** Tick years for the visible viewport (time-based grid). */
 export function computeTimeTicks(
   viewport: ViewportBounds,
   mode: TimeScaleMode,
   maxTicks = 12,
 ): number[] {
-  const { timeMin, timeMax } = viewport
-  const ticks: number[] = []
-  if (mode === 'log') {
-    const lo = toLogYear(timeMin)
-    const hi = toLogYear(timeMax)
-    const step = niceStep((hi - lo) / Math.max(maxTicks, 2))
-    const start = Math.ceil(lo / step) * step
-    for (let t = start; t <= hi + step * 0.001; t += step) {
-      const year = fromLogYear(t)
-      if (year >= timeMin - step && year <= timeMax + step) ticks.push(year)
-    }
-    return ticks
-  }
-  const span = timeMax - timeMin
-  const step = niceStep(span / Math.max(maxTicks, 2))
-  const start = Math.ceil(timeMin / step) * step
-  for (let y = start; y <= timeMax + step * 0.001; y += step) {
-    ticks.push(y)
-  }
-  return ticks
+  return computeGridTicks(viewport, mode, maxTicks)
+    .filter((tick) => tick.major)
+    .map((tick) => tick.time)
 }
 
 export function centerViewportOn(
@@ -195,15 +277,18 @@ export function formatTickYear(year: number): string {
   return `${Math.round(year)}`
 }
 
-/** Axis labels: spelled-out years when readable; compact only for deep-time spans. */
+/** Axis labels: spelled-out years when readable; calendar labels below ~2 year spans. */
 export function formatAxisTickYear(
   year: number,
   viewport: ViewportBounds,
   mode: TimeScaleMode,
 ): string {
+  const span = viewport.timeMax - viewport.timeMin
+  if (mode === 'linear' && span <= 2.5) {
+    return formatCalendarTick(year, span)
+  }
   const y = Math.round(year)
   if (mode === 'linear') {
-    const span = viewport.timeMax - viewport.timeMin
     if (span < 2_000_000) {
       return formatYearPlain(y)
     }

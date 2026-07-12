@@ -1,4 +1,5 @@
 import type { LodTier, TimelineNode, ViewportBounds } from './types/timeline'
+import { nodeOverlapsViewport } from '../state/effectiveNodeTime'
 import catalog from './demo-catalog.json'
 import officeTermsBySlug from './office-terms-by-slug.json'
 import segmentDetailsBySlug from './segment-details-by-slug.json'
@@ -46,9 +47,7 @@ export const DEMO_TIMELINE_NODES: TimelineNode[] = (catalog as CatalogRow[]).map
 )
 
 export function demoNodesInViewport(viewport: ViewportBounds): TimelineNode[] {
-  return DEMO_TIMELINE_NODES.filter(
-    (n) => n.time_end >= viewport.timeMin && n.time_start <= viewport.timeMax,
-  )
+  return DEMO_TIMELINE_NODES.filter((n) => nodeOverlapsViewport(n, viewport))
 }
 
 export function mergeWithDemoNodes(remote: TimelineNode[], viewport: ViewportBounds): TimelineNode[] {

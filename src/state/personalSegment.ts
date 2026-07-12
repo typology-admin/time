@@ -1,6 +1,6 @@
 import type { PersonalSegment } from '../data/types/personalSegment'
 import type { TimeScaleMode, ViewportBounds } from '../data/types/timeline'
-import { PRESENT_YEAR } from './lod/zoomToLod'
+import { presentCalendarYear } from './lod/zoomToLod'
 import { yearToX } from './timeAxis'
 import { parseAppHash } from './viewportHash'
 
@@ -16,7 +16,7 @@ function isValidSegment(raw: unknown): raw is PersonalSegment {
     Number.isFinite(s.endYear) &&
     s.endYear >= s.birthYear &&
     s.birthYear >= -500_000 &&
-    s.endYear <= PRESENT_YEAR + 120
+    s.endYear <= presentCalendarYear() + 120
   )
 }
 
@@ -107,7 +107,7 @@ export function timeframeVisibleInViewport(
 export function defaultPersonalSegmentDraft(): PersonalSegment {
   return {
     birthYear: 0,
-    endYear: PRESENT_YEAR,
+    endYear: presentCalendarYear(),
     label: DEFAULT_TIMEFRAME_LABEL,
     enabled: true,
   }
