@@ -23,6 +23,7 @@ import { DESIGN_CATALOG } from './catalog-design.mjs'
 import { SCIENCE_CATALOG } from './catalog-science.mjs'
 import { RELATIONS_CONTEXT_CATALOG } from './catalog-relations-context.mjs'
 import { ROMAN_EMPERORS_CATALOG } from './catalog-roman-emperors.mjs'
+import { CLASSICAL_EMPIRES_PEOPLE_CATALOG } from './catalog-classical-empires-people.mjs'
 import { HIDDEN_LOD_BANDS_CATALOG } from './catalog-hidden-lod-bands.mjs'
 import { DETAIL_TIER_CATALOG } from './catalog-detail-tier.mjs'
 
@@ -311,6 +312,7 @@ const CATALOG = dedupeOverlappingTitles(
     ...SCIENCE_CATALOG,
     ...RELATIONS_CONTEXT_CATALOG,
     ...ROMAN_EMPERORS_CATALOG,
+    ...CLASSICAL_EMPIRES_PEOPLE_CATALOG,
     ...HIDDEN_LOD_BANDS_CATALOG,
     ...DETAIL_TIER_CATALOG,
     ...FUTURE_TIMELINE_CATALOG,
