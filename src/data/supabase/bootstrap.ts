@@ -1,9 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from './database.types'
 import {
-  DEFAULT_SUPABASE_URL,
   getSupabaseConfigError,
   isSupabaseConfigured,
+  looksLikeSupabaseUrl,
   supabaseAnonKey,
   supabaseUrl,
 } from './env'
@@ -25,9 +25,9 @@ interface RuntimeConfig {
 }
 
 function createFromConfig(cfg: RuntimeConfig): boolean {
-  const url = cfg.supabaseUrl?.trim() || DEFAULT_SUPABASE_URL
+  const url = cfg.supabaseUrl?.trim() ?? ''
   const key = cfg.anonKey?.trim()
-  if (!key) return false
+  if (!key || !looksLikeSupabaseUrl(url)) return false
   client = createClient<Database>(url, key)
   return true
 }
