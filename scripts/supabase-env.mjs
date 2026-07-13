@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from 'fs'
 
-const DEFAULT_URL = 'https://xkkwpjiabvlokrtisdmc.supabase.co'
+const DEFAULT_URL = 'https://placeholder.supabase.co'
 
 const CF_SETUP_MSG =
-  'Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Cloudflare Pages → time-5t3 → Settings → Environment variables (Production), then redeploy. See docs/DEPLOY.md.'
+  'Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your deployment environment, then redeploy. See docs/DEPLOY.md.'
 
 function readBuildFile() {
   const path = 'config/supabase.build.json'

@@ -1,13 +1,13 @@
-# Deploy · time.typology.network
+# Deploy
 
 ## Stack
 
 - **Build:** Vite (`npm run build`) — writes `runtime-config.json` and injects `__TIME_CONFIG__` into `index.html`.
-- **Host:** Cloudflare Pages project **`time-5t3`** (domains: time.typology.network, time-5t3.pages.dev)
+- **Host:** Cloudflare Pages project of your choice
 - **Deploy paths (pick one or configure both):**
   1. **Cloudflare Pages Git build** — Cloudflare clones the repo and runs `npm run build` (log line: `Executing user command: npm run build`).
   2. **GitHub Actions** — `.github/workflows/deploy.yml` builds and `wrangler pages deploy dist`.
-- **API:** Supabase project `xkkwpjiabvlokrtisdmc`
+- **API:** Your Supabase project
 
 If the build log shows **Cloudflare** cloning the repo (not `actions/checkout`), you must set env vars in the **Cloudflare Pages dashboard** (below). GitHub Actions secrets alone are not enough for that pipeline.
 
@@ -15,11 +15,11 @@ If the build log shows **Cloudflare** cloning the repo (not `actions/checkout`),
 
 | Variable | Example | Where |
 |----------|---------|--------|
-| `VITE_SUPABASE_URL` | `https://xkkwpjiabvlokrtisdmc.supabase.co` | GitHub Actions secrets **or** Cloudflare Pages → Settings → Environment variables (Production) |
+| `VITE_SUPABASE_URL` | `https://your-project-ref.supabase.co` | GitHub Actions secrets **or** Cloudflare Pages → Settings → Environment variables (Production) |
 | `VITE_SUPABASE_ANON_KEY` | (from Supabase dashboard) | Same |
 | `CLOUDFLARE_API_TOKEN` | Pages deploy token | GitHub Actions secrets only |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account id | GitHub Actions secrets only |
-| `CLOUDFLARE_PAGES_PROJECT` | (optional) Pages **project name** e.g. `time-5t3` — not `time-5t3.pages.dev` | GitHub Actions secrets |
+| `CLOUDFLARE_PAGES_PROJECT` | (optional) Pages **project name** e.g. `your-pages-project` | GitHub Actions secrets |
 
 The anon key is safe to embed in the frontend bundle; RLS enforces access. CI writes **`public/runtime-config.json`** (copied to `dist/`) before build; the app loads it at startup. It must still be present **during `npm run build`** — an empty secret blocks the build or leaves no config.
 
@@ -33,7 +33,7 @@ The anon key is safe to embed in the frontend bundle; RLS enforces access. CI wr
 
 Cloudflare’s custom-token picker groups permissions by **category** (Developer Platform, DNS & Zones, App Security, Cache & Performance, …). Most visible rows are **Zone-scoped** (DNS, WAF, Page Rules, Zone SSL, …). **Zone permissions alone cannot deploy Pages.**
 
-1. **Account resources:** Include the account that owns project **`time-5t3`** (Account ID → `CLOUDFLARE_ACCOUNT_ID`).
+1. **Account resources:** Include the account that owns your Pages project (`CLOUDFLARE_ACCOUNT_ID`).
 2. **Account permissions:** Add **Cloudflare Pages → Edit** (API name: `Pages Write`).
    - Use the permission **search** box and type `Pages` if you do not see it in a category list.
 3. **Optional:** Account → Account Settings → **Read**; User → User Details → **Read** (helps Wrangler / CI verify).
@@ -42,7 +42,7 @@ Cloudflare’s custom-token picker groups permissions by **category** (Developer
 
 Paste **only** the token string into GitHub secret `CLOUDFLARE_API_TOKEN` (no `Bearer` prefix). Copy **Account ID** from the dashboard sidebar into `CLOUDFLARE_ACCOUNT_ID`.
 
-If `CLOUDFLARE_PAGES_PROJECT` is set (e.g. `time-5t3`), CI skips project discovery but still needs a valid token for deploy.
+If `CLOUDFLARE_PAGES_PROJECT` is set, CI skips project discovery but still needs a valid token for deploy.
 
 ## GitHub Actions secrets
 
@@ -66,13 +66,13 @@ git push origin main
 
 Your failed build (`Production build blocked — missing: VITE_SUPABASE_*`) means Cloudflare is building without Supabase env vars.
 
-1. [Cloudflare Dashboard](https://dash.cloudflare.com) → **Workers & Pages** → project **`time-5t3`**
+1. [Cloudflare Dashboard](https://dash.cloudflare.com) → **Workers & Pages** → your project
 2. **Settings** → **Environment variables**
 3. Add for **Production** (and **Preview** if you use preview deployments):
 
 | Variable | Value |
 |----------|--------|
-| `VITE_SUPABASE_URL` | `https://xkkwpjiabvlokrtisdmc.supabase.co` |
+| `VITE_SUPABASE_URL` | `https://your-project-ref.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | Supabase → Settings → API → **anon** / publishable key |
 
 4. **Save** → **Deployments** → **Retry deployment** on the failed build (or push an empty commit).

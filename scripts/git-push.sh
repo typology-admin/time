@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-REMOTE_REPO="typology-admin/time"
+REMOTE_REPO="${GITHUB_REPO:-your-org/your-repo}"
 BRANCH="${1:-main}"
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -20,7 +20,7 @@ push_with_gh() {
     return 1
   fi
   if ! gh repo view "${REMOTE_REPO}" >/dev/null 2>&1; then
-    echo "[time] gh account cannot access ${REMOTE_REPO} — login with an org account or use SSH key" >&2
+    echo "[time] gh account cannot access ${REMOTE_REPO} — login with a repo account or use SSH key" >&2
     return 1
   fi
   local url="https://github.com/${REMOTE_REPO}.git"

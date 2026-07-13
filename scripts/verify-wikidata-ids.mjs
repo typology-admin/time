@@ -1,7 +1,7 @@
 /**
- * Spot-check demo catalog Wikidata IDs against English labels.
+ * Spot-check demo catalog Wikidata IDs against English labels and aliases.
  * Run: node scripts/verify-wikidata-ids.mjs
- * Exits 1 if any person/organization title clearly mismatches Wikidata.
+ * Exits 1 if any checked title clearly mismatches Wikidata.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -9,8 +9,9 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const WIKIDATA_API = 'https://www.wikidata.org/w/api.php'
-const BATCH = 25
-const BATCH_DELAY_MS = 600
+const BATCH = 10
+const BATCH_DELAY_MS = 1200
+const MAX_RETRIES = 4
 
 function normalizeName(s) {
   return String(s)
@@ -49,48 +50,83 @@ function labelMatchesTitle(title, label) {
   return overlap.length >= 1
 }
 
+function entityMatchesTitle(title, entity) {
+  const label = entity?.labels?.en?.value
+  if (labelMatchesTitle(title, label)) return true
+  const aliases = entity?.aliases?.en ?? []
+  return aliases.some((alias) => labelMatchesTitle(title, alias?.value))
+}
+
+async function sleep(ms) {
+  await new Promise((r) => setTimeout(r, ms))
+}
+
 async function fetchLabels(qids) {
   const url = new URL(WIKIDATA_API)
   url.searchParams.set('action', 'wbgetentities')
   url.searchParams.set('ids', qids.join('|'))
   url.searchParams.set('format', 'json')
-  url.searchParams.set('props', 'labels')
+  url.searchParams.set('props', 'labels|aliases')
   url.searchParams.set('languages', 'en')
-  const res = await fetch(url.toString(), {
-    headers: {
-      Accept: 'application/json',
-      'User-Agent': 'time-timeline/0.1 (demo catalog verify; contact: typology-admin/time)',
-    },
-  })
-  if (!res.ok) throw new Error(`Wikidata HTTP ${res.status}`)
-  const json = await res.json()
-  return json.entities ?? {}
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    const res = await fetch(url.toString(), {
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'time-timeline/0.1 (demo catalog verify)',
+      },
+    })
+    if (res.ok) {
+      const json = await res.json()
+      return json.entities ?? {}
+    }
+    if (res.status !== 429) {
+      throw new Error(`Wikidata HTTP ${res.status}`)
+    }
+    if (attempt === MAX_RETRIES) {
+      return null
+    }
+    await sleep(BATCH_DELAY_MS * (attempt + 2))
+  }
+  return {}
 }
 
 const catalog = JSON.parse(readFileSync(join(root, 'src/data/demo-catalog.json'), 'utf8'))
 const people = catalog.filter(
-  (row) => row[1] === 'person' && /^Q\d+$/i.test(String(row[7] ?? '')),
+  (row) => (row[1] === 'person' || row[1] === 'organization') && /^Q\d+$/i.test(String(row[7] ?? '')),
 )
 
 const mismatches = []
+const skipped = []
 for (let i = 0; i < people.length; i += BATCH) {
   const batch = people.slice(i, i + BATCH)
   const qids = batch.map((row) => String(row[7]).match(/^Q\d+/i)[0].toUpperCase())
   const entities = await fetchLabels(qids)
+  if (entities === null) {
+    for (let j = 0; j < batch.length; j++) {
+      const [slug, , title] = batch[j]
+      skipped.push({ slug, title, qid: qids[j] })
+    }
+    await sleep(BATCH_DELAY_MS)
+    continue
+  }
   for (let j = 0; j < batch.length; j++) {
     const [slug, , title, , , , , wid] = batch[j]
     const qid = qids[j]
-    const label = entities[qid]?.labels?.en?.value
+    const entity = entities[qid]
+    const label = entity?.labels?.en?.value
     if (!label) continue
-    if (!labelMatchesTitle(title, label)) {
+    if (!entityMatchesTitle(title, entity)) {
       mismatches.push({ slug, title, qid, wikidataLabel: label })
     }
   }
-  await new Promise((r) => setTimeout(r, BATCH_DELAY_MS))
+  await sleep(BATCH_DELAY_MS)
 }
 
 if (mismatches.length === 0) {
-  console.log(`[time] Wikidata OK — ${people.length} people checked`)
+  console.log(`[time] Wikidata OK — ${people.length - skipped.length}/${people.length} people/orgs checked`)
+  if (skipped.length) {
+    console.warn(`[time] Wikidata skipped ${skipped.length} rows due to rate limiting`)
+  }
   process.exit(0)
 }
 
@@ -99,4 +135,7 @@ for (const m of mismatches.slice(0, 30)) {
   console.error(`  ${m.slug}: "${m.title}" → ${m.qid} is "${m.wikidataLabel}"`)
 }
 if (mismatches.length > 30) console.error(`  … and ${mismatches.length - 30} more`)
+if (skipped.length) {
+  console.error(`[time] Wikidata skipped ${skipped.length} rows due to rate limiting`)
+}
 process.exit(1)

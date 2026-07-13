@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync with typology-admin/time (remote may have GitHub's initial commit) then push.
+# Sync with the current origin remote (remote may have GitHub's initial commit) then push.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

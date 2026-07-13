@@ -20,9 +20,9 @@ if ! gh auth status >/dev/null 2>&1; then
 fi
 
 REPO="$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null || true)"
-if [[ "$REPO" != "typology-admin/time" ]]; then
-  echo "Expected repo typology-admin/time; got: ${REPO:-unknown}" >&2
-  echo "Run from the timeline repo or: gh repo set-default typology-admin/time" >&2
+if [[ -z "$REPO" ]]; then
+  echo "Could not determine the current GitHub repo." >&2
+  echo "Run from your project repo or set a default with: gh repo set-default <owner>/<repo>" >&2
   exit 1
 fi
 

@@ -12,6 +12,10 @@ node_modules
 dist
 dist-ssr
 *.local
+.local/
+.mcp.json
+.cursor/
+supabase/.temp/
 public/runtime-config.json
 public/version.json
 supabase/wikidata-ingest-preview.sql

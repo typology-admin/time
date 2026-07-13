@@ -1,5 +1,5 @@
 -- Phase 1: unified spatial timeline index (PostGIS GiST for interval/bbox queries)
--- Project: time.typology.network | ref: xkkwpjiabvlokrtisdmc
+-- Timeline schema bootstrap migration.
 
 create extension if not exists postgis with schema extensions;
 

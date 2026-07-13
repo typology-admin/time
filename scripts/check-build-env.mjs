@@ -18,8 +18,8 @@ if (anonKey && !url.includes('placeholder')) {
 if (onCloudflarePages) {
   console.warn(
     '[time] Warning: Supabase env vars missing — build will deploy with a setup message in the app.\n' +
-      'Fix: Workers & Pages → time-5t3 → Settings → Environment variables → Production\n' +
-      '  VITE_SUPABASE_URL = https://xkkwpjiabvlokrtisdmc.supabase.co\n' +
+      'Fix: set env vars in your deployment environment.\n' +
+      '  VITE_SUPABASE_URL = https://your-project-ref.supabase.co\n' +
       '  VITE_SUPABASE_ANON_KEY = (Supabase dashboard anon key)\n',
   )
   process.exit(0)

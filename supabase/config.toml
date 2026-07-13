@@ -1,5 +1,7 @@
-# Supabase local dev — link: supabase link --project-ref xkkwpjiabvlokrtisdmc
-project_id = "xkkwpjiabvlokrtisdmc"
+# Supabase local dev template.
+# Link your own project locally with:
+#   supabase link --project-ref your-project-ref
+project_id = "your-project-ref"
 
 [api]
 enabled = true
