@@ -54,7 +54,10 @@ export function useTimelineNavigation() {
   const applySnap = useCallback((index: number, centerYear?: number) => {
     const i = Math.min(SNAP_COUNT - 1, Math.max(0, index))
     setSnapIndex(i)
-    setViewport(clampViewport(viewportForSnap(i, centerYear)))
+    setViewport((v) => {
+      const center = centerYear ?? (v.timeMin + v.timeMax) / 2
+      return clampViewport(viewportForSnap(i, center))
+    })
   }, [])
 
   const setZoomLevel = useCallback((next: number) => {
