@@ -1,12 +1,12 @@
 import type { PersonalSegment } from '../data/types/personalSegment'
 import type { TimeScaleMode, ViewportBounds } from '../data/types/timeline'
-import { presentCalendarYear } from './lod/zoomToLod'
+import { DEEP_TIME_MIN, presentCalendarYear } from './lod/zoomToLod'
 import { yearToX } from './timeAxis'
 import { parseAppHash } from './viewportHash'
 
 const STORAGE_KEY = 'time-personal-segment'
 
-export const DEFAULT_TIMEFRAME_LABEL = 'Moment in time'
+export const DEFAULT_TIMEFRAME_LABEL = 'Unnamed timeframe'
 
 function isValidSegment(raw: unknown): raw is PersonalSegment {
   if (!raw || typeof raw !== 'object') return false
@@ -15,7 +15,7 @@ function isValidSegment(raw: unknown): raw is PersonalSegment {
     Number.isFinite(s.birthYear) &&
     Number.isFinite(s.endYear) &&
     s.endYear >= s.birthYear &&
-    s.birthYear >= -500_000 &&
+    s.birthYear >= DEEP_TIME_MIN &&
     s.endYear <= presentCalendarYear() + 120
   )
 }

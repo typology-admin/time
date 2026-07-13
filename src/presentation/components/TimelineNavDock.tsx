@@ -149,7 +149,7 @@ export function TimelineNavDock({
           />
           <div
             id="timeline-nav-panel"
-            className="timeline-nav-dock-panel"
+            className={`timeline-nav-dock-panel${rangesPanelOpen ? ' has-ranges-open' : ''}`}
             role="region"
             aria-label={t.nav.navigateTime}
           >
@@ -185,6 +185,7 @@ export function TimelineNavDock({
                 </NavIconButton>
               </div>
             </div>
+            <TimelineDockMeta zoom={zoom} statusSuffix={statusSuffix} onZoomLevel={onZoomLevel} />
             {searchOpen ? (
               <div id="timeline-nav-search" ref={searchWrapRef} className="timeline-nav-dock-search">
                 <ThemeTagCloud activeThemeId={activeThemeId} onSelectTheme={onSelectTheme} />
@@ -215,7 +216,6 @@ export function TimelineNavDock({
                 ) : null}
               </div>
             ) : null}
-            <TimelineDockMeta zoom={zoom} statusSuffix={statusSuffix} onZoomLevel={onZoomLevel} />
             <TimelineNavBar
               {...navProps}
               hideTitle

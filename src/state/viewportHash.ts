@@ -28,7 +28,7 @@ function parseTimeframeParam(tf: string | null, tfl: string | null, tfv: string 
   if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return null
   const birthYear = Math.round(a)
   const endYear = Math.round(b)
-  if (birthYear < -500_000 || endYear > presentCalendarYear() + 120) return null
+  if (birthYear < DEEP_TIME_MIN || endYear > presentCalendarYear() + 120) return null
   const label = tfl?.trim().slice(0, 48) || undefined
   const enabled = tfv !== '0'
   return { birthYear, endYear, label, enabled }

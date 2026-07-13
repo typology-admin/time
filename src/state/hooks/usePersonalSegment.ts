@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react'
 import type { PersonalSegment } from '../../data/types/personalSegment'
-import { readPersonalSegment, writePersonalSegment } from '../personalSegment'
+import { readPersonalSegmentFromHash, writePersonalSegment } from '../personalSegment'
 
 export function usePersonalSegment() {
   const [personalSegment, setPersonalSegment] = useState<PersonalSegment | null>(
-    readPersonalSegment,
+    readPersonalSegmentFromHash,
   )
 
   const applyPersonalSegment = useCallback((segment: PersonalSegment) => {

@@ -3,15 +3,23 @@ import type { PersonalSegment } from '../../data/types/personalSegment'
 import { formatYearPlain, parseYearInput } from '../../state/formatYear'
 import { presentCalendarYear } from '../../state/lod/zoomToLod'
 import { DEFAULT_TIMEFRAME_LABEL } from '../../state/personalSegment'
+import {
+  clampMinimapYear,
+  sliderStepToYear,
+  TIMEFRAME_MINIMAP_MAX,
+  TIMEFRAME_SLIDER_STEPS,
+  yearToMinimapPct,
+  yearToSliderStep,
+} from '../../state/timeframeMinimap'
 import { NavIconButton } from './NavIconButton'
 import { IconEye, IconInfo, IconSave, IconShare, IconTrash, IconZoomFit } from './navIcons'
 
-const TIMEFRAME_MIN = 0
-const TIMEFRAME_MAX = presentCalendarYear()
 const DEFAULT_START_YEAR = 0
 
-function clampYear(year: number) {
-  return Math.min(TIMEFRAME_MAX, Math.max(TIMEFRAME_MIN, Math.round(year)))
+function labelToDraft(stored?: string): string {
+  const trimmed = stored?.trim()
+  if (!trimmed || trimmed === DEFAULT_TIMEFRAME_LABEL) return ''
+  return trimmed
 }
 
 export interface PersonalSegmentControlsProps {
@@ -31,24 +39,29 @@ export function PersonalSegmentControls({
 }: PersonalSegmentControlsProps) {
   const [birth, setBirth] = useState(String(DEFAULT_START_YEAR))
   const [end, setEnd] = useState(String(presentCalendarYear()))
-  const [label, setLabel] = useState(DEFAULT_TIMEFRAME_LABEL)
+  const [label, setLabel] = useState('')
   const [enabled, setEnabled] = useState(true)
   const [shareNote, setShareNote] = useState<string | null>(null)
+  const [draftDirty, setDraftDirty] = useState(false)
   const [prevPersonalSegment, setPrevPersonalSegment] = useState(personalSegment)
   if (personalSegment !== prevPersonalSegment) {
     setPrevPersonalSegment(personalSegment)
     if (personalSegment) {
       setBirth(String(Math.round(personalSegment.birthYear)))
       setEnd(String(Math.round(personalSegment.endYear)))
-      setLabel(personalSegment.label ?? DEFAULT_TIMEFRAME_LABEL)
+      setLabel(labelToDraft(personalSegment.label))
       setEnabled(personalSegment.enabled !== false)
+      setDraftDirty(true)
     } else {
       setBirth(String(DEFAULT_START_YEAR))
       setEnd(String(presentCalendarYear()))
-      setLabel(DEFAULT_TIMEFRAME_LABEL)
+      setLabel('')
       setEnabled(true)
+      setDraftDirty(false)
     }
   }
+
+  const markDirty = () => setDraftDirty(true)
 
   const buildSegment = (): PersonalSegment | null => {
     const birthYear = parseYearInput(birth)
@@ -67,6 +80,7 @@ export function PersonalSegmentControls({
     const seg = buildSegment()
     if (seg) {
       onApply(seg)
+      setDraftDirty(true)
       setShareNote(null)
     }
   }
@@ -85,6 +99,11 @@ export function PersonalSegmentControls({
     window.setTimeout(() => setShareNote(null), 2400)
   }
 
+  const clear = () => {
+    setDraftDirty(false)
+    onClear()
+  }
+
   const segmentEquals = (a: PersonalSegment, b: PersonalSegment) =>
     a.birthYear === b.birthYear &&
     a.endYear === b.endYear &&
@@ -92,6 +111,7 @@ export function PersonalSegmentControls({
     (a.enabled !== false) === (b.enabled !== false)
 
   useEffect(() => {
+    if (!personalSegment && !draftDirty) return
     const birthYear = parseYearInput(birth)
     const endYear = parseYearInput(end)
     if (birthYear == null || endYear == null || endYear < birthYear) return
@@ -104,15 +124,20 @@ export function PersonalSegmentControls({
     if (personalSegment && segmentEquals(personalSegment, seg)) return
     const t = window.setTimeout(() => onApply(seg), 350)
     return () => clearTimeout(t)
-  }, [birth, end, label, enabled, personalSegment, onApply])
+  }, [birth, end, label, enabled, personalSegment, draftDirty, onApply])
 
   const birthYearValue = parseYearInput(birth)
   const endYearValue = parseYearInput(end)
-  const sliderStart = clampYear(birthYearValue ?? DEFAULT_START_YEAR)
-  const sliderEnd = clampYear(Math.max(endYearValue ?? presentCalendarYear(), sliderStart))
-  const sliderRange = TIMEFRAME_MAX - TIMEFRAME_MIN
-  const startPct = ((sliderStart - TIMEFRAME_MIN) / sliderRange) * 100
-  const endPct = ((sliderEnd - TIMEFRAME_MIN) / sliderRange) * 100
+  const sliderStart = clampMinimapYear(birthYearValue ?? DEFAULT_START_YEAR)
+  const sliderEnd = clampMinimapYear(Math.max(endYearValue ?? presentCalendarYear(), sliderStart))
+  const startPct = yearToMinimapPct(sliderStart)
+  const endPct = yearToMinimapPct(sliderEnd)
+  const lensPadLeftPct = 5
+  const lensLeft = Math.max(0, startPct - lensPadLeftPct)
+  const lensWidth = Math.max(Math.min(endPct, 100) - lensLeft, 0.5)
+  const appliedLabel = personalSegment
+    ? personalSegment.label?.trim() || DEFAULT_TIMEFRAME_LABEL
+    : null
 
   return (
     <div className="timeline-personal-segment">
@@ -137,17 +162,38 @@ export function PersonalSegmentControls({
           </span>
         </span>
       </div>
-      <label className="timeline-time-window-field timeline-personal-segment-label-field">
-        <span className="timeline-time-window-field-label">Label</span>
-        <input
-          type="text"
-          className="timeline-time-window-input"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          maxLength={48}
-          aria-label="Timeframe label"
-        />
-      </label>
+      <div className="timeline-personal-segment-label-field-wrap">
+        {appliedLabel ? (
+          <span className="timeline-personal-segment-label-badge">
+            <span className="timeline-personal-segment-label-badge-text">{appliedLabel}</span>
+            <button
+              type="button"
+              className="timeline-personal-segment-label-badge-dismiss"
+              aria-label="Remove timeframe"
+              title="Remove timeframe"
+              onClick={clear}
+            >
+              ×
+            </button>
+          </span>
+        ) : (
+          <label className="timeline-time-window-field timeline-personal-segment-label-field">
+            <span className="timeline-time-window-field-label">Label</span>
+            <input
+              type="text"
+              className="timeline-time-window-input"
+              value={label}
+              onChange={(e) => {
+                markDirty()
+                setLabel(e.target.value)
+              }}
+              placeholder={DEFAULT_TIMEFRAME_LABEL}
+              maxLength={48}
+              aria-label="Timeframe label"
+            />
+          </label>
+        )}
+      </div>
       <div className="timeline-time-window-fields timeline-time-window-fields--stacked">
         <div className="timeline-time-window-minimap">
           <div className="timeline-time-window-minimap-head">
@@ -162,43 +208,57 @@ export function PersonalSegmentControls({
               className="timeline-time-window-slider-lens"
               aria-hidden
               style={{
-                left: '0%',
-                width: `${Math.max(endPct, 1)}%`,
+                left: `${lensLeft}%`,
+                width: `${lensWidth}%`,
               }}
             />
             <input
               type="range"
-              min={TIMEFRAME_MIN}
-              max={TIMEFRAME_MAX}
+              min={0}
+              max={TIMEFRAME_SLIDER_STEPS}
               step={1}
               className="timeline-time-window-slider timeline-time-window-slider--start"
-              value={sliderStart}
+              value={yearToSliderStep(sliderStart)}
               onChange={(e) => {
-                const next = clampYear(Number(e.target.value))
+                markDirty()
+                const next = sliderStepToYear(Number(e.target.value))
                 setBirth(String(Math.min(next, sliderEnd)))
               }}
               aria-label="Timeframe start slider"
             />
             <input
               type="range"
-              min={TIMEFRAME_MIN}
-              max={TIMEFRAME_MAX}
+              min={0}
+              max={TIMEFRAME_SLIDER_STEPS}
               step={1}
               className="timeline-time-window-slider timeline-time-window-slider--end"
-              value={sliderEnd}
+              value={yearToSliderStep(sliderEnd)}
               onChange={(e) => {
-                const next = clampYear(Number(e.target.value))
+                markDirty()
+                const next = sliderStepToYear(Number(e.target.value))
                 setEnd(String(Math.max(next, sliderStart)))
               }}
               aria-label="Timeframe end slider"
             />
           </div>
           <div className="timeline-time-window-annotations">
-            <span className="timeline-time-window-annotation" style={{ left: `${startPct}%` }}>
+            <span className="timeline-time-window-annotation timeline-time-window-annotation--scale">
+              Big Bang
+            </span>
+            <span
+              className="timeline-time-window-annotation"
+              style={{ left: `${startPct}%` }}
+            >
               {formatYearPlain(sliderStart)}
             </span>
-            <span className="timeline-time-window-annotation" style={{ left: `${endPct}%` }}>
+            <span
+              className="timeline-time-window-annotation"
+              style={{ left: `${endPct}%` }}
+            >
               {formatYearPlain(sliderEnd)}
+            </span>
+            <span className="timeline-time-window-annotation timeline-time-window-annotation--scale timeline-time-window-annotation--end">
+              {formatYearPlain(TIMEFRAME_MINIMAP_MAX)}
             </span>
           </div>
         </div>
@@ -210,7 +270,10 @@ export function PersonalSegmentControls({
               inputMode="numeric"
               className="timeline-time-window-input"
               value={birth}
-              onChange={(e) => setBirth(e.target.value)}
+              onChange={(e) => {
+                markDirty()
+                setBirth(e.target.value)
+              }}
               placeholder="0"
               aria-label="Timeframe start year"
             />
@@ -225,7 +288,10 @@ export function PersonalSegmentControls({
               inputMode="numeric"
               className="timeline-time-window-input"
               value={end}
-              onChange={(e) => setEnd(e.target.value)}
+              onChange={(e) => {
+                markDirty()
+                setEnd(e.target.value)
+              }}
               placeholder={String(presentCalendarYear())}
               aria-label="Timeframe end year"
             />
@@ -236,7 +302,10 @@ export function PersonalSegmentControls({
         <NavIconButton
           label={enabled ? 'Hide on timeline' : 'Show on timeline'}
           active={enabled}
-          onClick={() => setEnabled((v) => !v)}
+          onClick={() => {
+            markDirty()
+            setEnabled((v) => !v)
+          }}
         >
           <IconEye off={!enabled} />
         </NavIconButton>
@@ -254,7 +323,7 @@ export function PersonalSegmentControls({
           </NavIconButton>
         ) : null}
         {personalSegment ? (
-          <NavIconButton label="Clear timeframe" onClick={onClear}>
+          <NavIconButton label="Clear timeframe" onClick={clear}>
             <IconTrash />
           </NavIconButton>
         ) : null}

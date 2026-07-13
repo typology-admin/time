@@ -1826,7 +1826,7 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2);
 }
 
 .timeline-nav-dock-header .timeline-nav-title {
@@ -1993,8 +1993,16 @@ body,
   gap: 10px;
   margin-bottom: var(--space-2);
   padding-bottom: var(--space-2);
-  border-bottom: 1px solid hsl(var(--border) / 0.6);
   min-width: 0;
+}
+
+.timeline-nav-dock-panel:not(.has-ranges-open) .timeline-nav-dock-meta {
+  border-bottom: 1px solid hsl(var(--border) / 0.6);
+}
+
+.timeline-nav-dock-panel.has-ranges-open .timeline-nav-dock-meta {
+  margin-bottom: var(--space-1);
+  padding-bottom: 0;
 }
 
 .timeline-nav-dock-meta .timeline-zoom-title {
@@ -2138,16 +2146,17 @@ body,
 .timeline-time-window-slider-lens {
   position: absolute;
   top: 50%;
-  height: 22px;
+  height: 24px;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: hsl(var(--background) / 0.44);
-  border: 1px solid hsl(var(--ring) / 0.24);
+  background: hsl(var(--background) / 0.62);
+  border: 1px solid hsl(var(--ring) / 0.34);
   box-shadow:
-    0 10px 28px hsl(var(--foreground) / 0.08),
-    inset 0 0 24px hsl(var(--background) / 0.45);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+    inset 0 1px 0 hsl(var(--background) / 0.72),
+    inset 0 0 28px hsl(var(--background) / 0.38),
+    0 0 20px hsl(var(--ring) / 0.14);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12) brightness(1.08);
+  backdrop-filter: blur(12px) saturate(1.12) brightness(1.08);
   z-index: 1;
 }
 
@@ -2230,10 +2239,12 @@ body,
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border);
   width: 100%;
+}
+
+.timeline-nav-dock-panel.has-ranges-open .timeline-personal-segment {
+  padding-top: var(--space-2);
+  border-top: 1px solid hsl(var(--border) / 0.6);
 }
 
 .timeline-personal-segment-heading {
@@ -2325,6 +2336,76 @@ body,
 .timeline-personal-segment-label-field {
   max-width: none;
   width: 100%;
+}
+
+.timeline-personal-segment-label-field-wrap {
+  display: grid;
+  gap: 8px;
+}
+
+.timeline-personal-segment-label-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 4px 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--segment-badge-border);
+  background: var(--segment-badge-bg);
+  color: var(--segment-badge-fg);
+  font: 500 12px/1.2 var(--font-sans);
+  white-space: nowrap;
+}
+
+.timeline-personal-segment-label-badge-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline-personal-segment-label-badge-dismiss {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: hsl(var(--foreground) / 0.52);
+  font: 500 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.timeline-personal-segment-label-badge-dismiss:hover {
+  background: hsl(var(--foreground) / 0.08);
+  color: var(--color-fg);
+}
+
+.timeline-personal-segment-label-badge-dismiss:focus-visible {
+  outline: 2px solid hsl(var(--ring) / 0.45);
+  outline-offset: 1px;
+}
+
+.timeline-time-window-annotation--scale {
+  position: absolute;
+  top: 0;
+  transform: none;
+  font: 600 9px/1.2 var(--font-sans);
+  color: hsl(var(--foreground) / 0.42);
+}
+
+.timeline-time-window-annotation--scale:first-child {
+  left: 0;
+}
+
+.timeline-time-window-annotation--end {
+  right: 0;
+  left: auto;
 }
 
 .timeline-nav-btn--window.is-active,
