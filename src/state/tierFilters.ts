@@ -32,6 +32,15 @@ export const TIER_FILTER_OPTIONS: Partial<Record<LodTier, TierFilterOption[]>> =
         { id: 'us-president', label: 'US presidents' },
         { id: 'de-chancellor', label: 'German chancellors' },
         { id: 'uk-pm', label: 'UK prime ministers' },
+        { id: 'roman-republic', label: 'Roman Republic' },
+        { id: 'roman-empire', label: 'Roman Empire' },
+        { id: 'han-dynasty', label: 'Han dynasty' },
+        { id: 'ottoman-sultanate', label: 'Ottoman sultans' },
+        { id: 'france', label: 'France' },
+        { id: 'china', label: 'China' },
+        { id: 'india', label: 'Indian subcontinent' },
+        { id: 'americas', label: 'Americas' },
+        { id: 'africa-mideast', label: 'Africa & Middle East' },
       ],
     },
     { id: 'economics', label: 'Economics, business & tech' },
@@ -43,6 +52,13 @@ export const TIER_FILTER_OPTIONS: Partial<Record<LodTier, TierFilterOption[]>> =
         { id: 'music', label: 'Music' },
         { id: 'literature', label: 'Literature & art' },
         { id: 'design', label: 'Designers' },
+        { id: 'classical-rome', label: 'Roman Republic & Empire' },
+        { id: 'classical-han', label: 'Han dynasty' },
+        { id: 'classical-ottoman', label: 'Ottoman Empire' },
+        { id: 'europe', label: 'Europe' },
+        { id: 'asia', label: 'Asia' },
+        { id: 'americas', label: 'Americas' },
+        { id: 'africa-mideast', label: 'Africa & Middle East' },
       ],
     },
     {
@@ -138,6 +154,29 @@ export function filterKeysForTier(tier: LodTier): string[] {
     for (const f of o.facets ?? []) keys.push(`${o.id}:${f.id}`)
   }
   return keys
+}
+
+export function facetKeysForParent(tier: LodTier, parentId: string): string[] {
+  const opt = TIER_FILTER_OPTIONS[tier]?.find((o) => o.id === parentId)
+  return (opt?.facets ?? []).map((f) => `${parentId}:${f.id}`)
+}
+
+export function applyTierFilterToggle(
+  prev: TierFilterState,
+  tier: LodTier,
+  filterId: string,
+): TierFilterState {
+  const tierState = { ...(prev[tier] ?? {}) }
+  const nextVal = !(tierState[filterId] ?? true)
+  tierState[filterId] = nextVal
+
+  if (!filterId.includes(':')) {
+    for (const facetKey of facetKeysForParent(tier, filterId)) {
+      tierState[facetKey] = nextVal
+    }
+  }
+
+  return { ...prev, [tier]: tierState }
 }
 
 /** Default-on filter keys per tier (everything else starts off). */

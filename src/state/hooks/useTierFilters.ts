@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { LodTier } from '../../data/types/timeline'
 import {
+  applyTierFilterToggle,
   defaultTierFilters,
   readTierFilters,
   type TierFilterState,
@@ -12,8 +13,7 @@ export function useTierFilters() {
 
   const toggleFilter = useCallback((tier: LodTier, filterId: string) => {
     setFilters((prev) => {
-      const tierState = { ...prev[tier], [filterId]: !(prev[tier]?.[filterId] ?? true) }
-      const next = { ...prev, [tier]: tierState }
+      const next = applyTierFilterToggle(prev, tier, filterId)
       writeTierFilters(next)
       return next
     })

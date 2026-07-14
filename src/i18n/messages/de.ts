@@ -149,11 +149,13 @@ export const de: Messages = {
     },
     wikipedia: {
       kicker: 'Wikipedia-Überblick',
+      briefKicker: 'Überblick',
       timelineSpan: 'Zeitspann auf der Zeitleiste:',
       loading: 'Überblick wird geladen…',
       loadError: 'Wikipedia-Überblick konnte nicht geladen werden.',
       empty: 'Noch keine Zusammenfassung verfügbar. Öffnen Sie Wikipedia für den vollständigen Artikel.',
       open: 'Wikipedia öffnen',
+      moreDetails: 'Mehr Details',
     },
     socialStory: {
       title: 'Social-Story-Idee',

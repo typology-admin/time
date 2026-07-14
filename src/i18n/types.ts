@@ -113,11 +113,13 @@ export interface Messages {
     }
     wikipedia: {
       kicker: string
+      briefKicker: string
       timelineSpan: string
       loading: string
       loadError: string
       empty: string
       open: string
+      moreDetails: string
     }
     socialStory: {
       title: string

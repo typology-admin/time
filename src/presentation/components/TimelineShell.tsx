@@ -38,6 +38,7 @@ import { ThemeToggle } from './ThemeToggle'
 import { LanguageSelect } from './LanguageSelect'
 import { VersionBadge } from './VersionBadge'
 import { WikipediaConfirmModal } from './WikipediaConfirmModal'
+import { type SegmentOverviewBrief } from './SegmentOverviewBriefs'
 import {
   buildSocialStoryIdea,
   buildSocialStoryIdeaForPair,
@@ -158,6 +159,7 @@ export function TimelineShell() {
   const { annotationsVisible, toggleAnnotationsVisible } = useSegmentAnnotationsVisible()
   const [aboutOpen, setAboutOpen] = useState(false)
   const [wikipediaConfirm, setWikipediaConfirm] = useState<WikipediaConfirmState | null>(null)
+  const [overviewBriefs, setOverviewBriefs] = useState<SegmentOverviewBrief[]>([])
   const [socialStoryOpen, setSocialStoryOpen] = useState(false)
   const [socialStoryCompanionId, setSocialStoryCompanionId] = useState<string | null>(null)
   const [socialStoryHeadline, setSocialStoryHeadline] = useState('')
@@ -463,11 +465,47 @@ export function TimelineShell() {
   )
 
   const handleRequestWikipediaOverview = useCallback(
-    (node: TimelineNode) => {
-      openWikipediaOverview(node)
+    (node: TimelineNode, anchor: { left: number; top: number }) => {
+      const parentNode = node.metadata?.isDetail === true ? resolveParent(node, nodes) : node
+      const parentKey = segmentParentId(node)
+      setOverviewBriefs((prev) => {
+        if (prev.some((b) => b.nodeId === parentKey)) {
+          return prev.filter((b) => b.nodeId !== parentKey)
+        }
+        const qid = parentNode.wikidata_id
+        return [
+          ...prev,
+          {
+            nodeId: parentKey,
+            title: parentNode.title,
+            qid: qid && /^Q\d/i.test(qid) ? qid : null,
+            timeStart: parentNode.time_start,
+            timeEnd: parentNode.time_end,
+            left: anchor.left,
+            top: anchor.top,
+          },
+        ]
+      })
     },
-    [openWikipediaOverview],
+    [nodes, resolveParent],
   )
+
+  const dismissOverviewBriefs = useCallback(() => {
+    setOverviewBriefs([])
+  }, [])
+
+  const dismissOverviewBrief = useCallback((nodeId: string) => {
+    setOverviewBriefs((prev) => prev.filter((b) => b.nodeId !== nodeId))
+  }, [])
+
+  const openOverviewDetails = useCallback((brief: SegmentOverviewBrief) => {
+    setWikipediaConfirm({
+      title: brief.title,
+      qid: brief.qid,
+      timeStart: brief.timeStart,
+      timeEnd: brief.timeEnd,
+    })
+  }, [])
 
   const handleRequestDetailWikipedia = useCallback(
     (title: string, wikidataId: string | null, fallbackQid?: string | null) => {
@@ -835,6 +873,10 @@ export function TimelineShell() {
           onRevealLodBand={revealBand}
           onRequestWikipediaConfirm={handleRequestWikipediaConfirm}
           onRequestWikipediaOverview={handleRequestWikipediaOverview}
+          overviewBriefs={overviewBriefs}
+          onDismissOverviewBriefs={dismissOverviewBriefs}
+          onDismissOverviewBrief={dismissOverviewBrief}
+          onOpenOverviewDetails={openOverviewDetails}
           onRequestDetailWikipedia={handleRequestDetailWikipedia}
           onZoomToSegment={handleZoomToSegment}
           onOpenSocialStory={handleOpenSocialStoryForNode}

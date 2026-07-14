@@ -149,11 +149,13 @@ export const sv: Messages = {
     },
     wikipedia: {
       kicker: 'Wikipedia-översikt',
+      briefKicker: 'Översikt',
       timelineSpan: 'Tidslinjespann:',
       loading: 'Laddar översikt…',
       loadError: 'Kunde inte ladda Wikipedia-översikt.',
       empty: 'Ingen sammanfattning tillgänglig ännu. Öppna Wikipedia för hela artikeln.',
       open: 'Öppna Wikipedia',
+      moreDetails: 'Mer information',
     },
     socialStory: {
       title: 'Idé för social story',

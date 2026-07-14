@@ -149,11 +149,13 @@ export const fr: Messages = {
     },
     wikipedia: {
       kicker: 'Aperçu Wikipédia',
+      briefKicker: 'Aperçu',
       timelineSpan: 'Plage sur la frise :',
       loading: 'Chargement de l\'aperçu…',
       loadError: 'Impossible de charger l\'aperçu Wikipédia.',
       empty: 'Aucun résumé disponible pour l\'instant. Ouvrez Wikipédia pour l\'article complet.',
       open: 'Ouvrir Wikipédia',
+      moreDetails: 'Plus de détails',
     },
     socialStory: {
       title: 'Idée de story sociale',

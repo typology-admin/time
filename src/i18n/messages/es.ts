@@ -149,11 +149,13 @@ export const es: Messages = {
     },
     wikipedia: {
       kicker: 'Resumen de Wikipedia',
+      briefKicker: 'Resumen',
       timelineSpan: 'Intervalo en la línea de tiempo:',
       loading: 'Cargando resumen…',
       loadError: 'No se pudo cargar el resumen de Wikipedia.',
       empty: 'Aún no hay resumen disponible. Abre Wikipedia para ver el artículo completo.',
       open: 'Abrir Wikipedia',
+      moreDetails: 'Más detalles',
     },
     socialStory: {
       title: 'Idea de historia social',

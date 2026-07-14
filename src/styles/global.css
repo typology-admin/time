@@ -3146,6 +3146,109 @@ body,
   transform: translateY(0);
 }
 
+.segment-overview-brief {
+  position: absolute;
+  z-index: 26;
+  box-sizing: border-box;
+  width: min(240px, calc(100vw - 24px));
+  pointer-events: auto;
+}
+
+.segment-overview-brief-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: hsl(var(--background) / 0.94);
+  border: 1px solid hsl(var(--border) / 0.55);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.12),
+    0 0 0 1px hsl(var(--border) / 0.25);
+}
+
+.segment-overview-brief-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.segment-overview-brief-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.segment-overview-brief-kicker {
+  margin: 0 0 2px;
+  font: 600 9px/1.2 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.segment-overview-brief-title {
+  margin: 0;
+  font: 650 13px/1.25 var(--font-sans);
+  color: var(--color-fg);
+}
+
+.segment-overview-brief-span {
+  margin: 3px 0 0;
+  font: 500 10px/1.3 var(--font-sans);
+  color: var(--color-muted);
+}
+
+.segment-overview-brief-close {
+  flex-shrink: 0;
+  margin: -2px -4px 0 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--color-muted);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.segment-overview-brief-close:hover {
+  color: var(--color-fg);
+  background: hsl(var(--border) / 0.35);
+}
+
+.segment-overview-brief-body {
+  margin: 0;
+  font: 400 11px/1.45 var(--font-sans);
+  color: hsl(var(--foreground) / 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.segment-overview-brief-body.is-loading {
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.segment-overview-brief-body.is-error {
+  color: hsl(var(--destructive));
+}
+
+.segment-overview-brief-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.segment-overview-brief-more {
+  padding: 4px 10px;
+  font-size: 10px;
+}
+
 .segment-detail-cluster--tooltip {
   box-shadow:
     0 2px 12px rgba(0, 0, 0, 0.1),

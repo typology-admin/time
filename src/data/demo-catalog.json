@@ -1396,7 +1396,8 @@
     -479,
     "tier_5_human",
     "person",
-    "Q4604"
+    "Q4604",
+    "asia"
   ],
   [
     "buddha",
@@ -1415,8 +1416,9 @@
     -100,
     -44,
     "tier_5_human",
-    "person",
-    "Q1048"
+    "office",
+    "Q1048",
+    "roman-republic"
   ],
   [
     "cleopatra",
@@ -1425,8 +1427,9 @@
     -69,
     -30,
     "tier_5_human",
-    "person",
-    "Q635"
+    "politics",
+    "Q635",
+    "africa"
   ],
   [
     "jesus",
@@ -1475,8 +1478,9 @@
     1265,
     1321,
     "tier_5_human",
-    "person",
-    "Q1067"
+    "culture",
+    "Q1067",
+    "literature"
   ],
   [
     "gutenberg",
@@ -1545,8 +1549,9 @@
     1564,
     1616,
     "tier_5_human",
-    "person",
-    "Q692"
+    "culture",
+    "Q692",
+    "literature"
   ],
   [
     "elizabeth-i",
@@ -1646,7 +1651,8 @@
     1924,
     "tier_5_human",
     "politics",
-    "Q1394"
+    "Q1394",
+    "europe"
   ],
   [
     "stalin",
@@ -1656,7 +1662,8 @@
     1953,
     "tier_5_human",
     "politics",
-    "Q855"
+    "Q855",
+    "europe"
   ],
   [
     "mao",
@@ -1666,7 +1673,8 @@
     1976,
     "tier_5_human",
     "politics",
-    "Q5816"
+    "Q5816",
+    "asia"
   ],
   [
     "adam-smith",
@@ -1696,7 +1704,8 @@
     1817,
     "tier_5_human",
     "culture",
-    "Q36322"
+    "Q36322",
+    "literature"
   ],
   [
     "dickens",
@@ -1706,7 +1715,8 @@
     1870,
     "tier_5_human",
     "culture",
-    "Q5686"
+    "Q5686",
+    "literature"
   ],
   [
     "rembrandt",
@@ -1716,7 +1726,8 @@
     1669,
     "tier_5_human",
     "culture",
-    "Q5598"
+    "Q5598",
+    "literature"
   ],
   [
     "augustus",
@@ -1725,8 +1736,9 @@
     -63,
     14,
     "tier_5_human",
-    "politics",
-    "Q1405"
+    "office",
+    "Q1405",
+    "roman-empire"
   ],
   [
     "hannibal",
@@ -1736,7 +1748,8 @@
     -183,
     "tier_5_human",
     "politics",
-    "Q36456"
+    "Q36456",
+    "africa"
   ],
   [
     "newton",
@@ -1755,8 +1768,9 @@
     1685,
     1750,
     "tier_5_human",
-    "person",
-    "Q1339"
+    "culture",
+    "Q1339",
+    "music"
   ],
   [
     "voltaire",
@@ -1775,8 +1789,9 @@
     1756,
     1791,
     "tier_5_human",
-    "person",
-    "Q254"
+    "culture",
+    "Q254",
+    "music"
   ],
   [
     "napoleon",
@@ -1785,8 +1800,9 @@
     1769,
     1821,
     "tier_5_human",
-    "person",
-    "Q517"
+    "office",
+    "Q517",
+    "france"
   ],
   [
     "beethoven",
@@ -1795,8 +1811,9 @@
     1770,
     1827,
     "tier_5_human",
-    "person",
-    "Q255"
+    "culture",
+    "Q255",
+    "music"
   ],
   [
     "darwin",
@@ -1896,7 +1913,8 @@
     1948,
     "tier_5_human",
     "person",
-    "Q1001"
+    "Q1001",
+    "asia"
   ],
   [
     "franklin-r",
@@ -1936,7 +1954,8 @@
     2013,
     "tier_5_human",
     "person",
-    "Q8023"
+    "Q8023",
+    "africa"
   ],
   [
     "hawking",
@@ -2239,7 +2258,7 @@
     "tier_5_human",
     "culture",
     "Q5593",
-    "europe"
+    "literature"
   ],
   [
     "monet",
@@ -2250,7 +2269,7 @@
     "tier_5_human",
     "culture",
     "Q296",
-    "europe"
+    "literature"
   ],
   [
     "kafka",
@@ -2261,7 +2280,7 @@
     "tier_5_human",
     "culture",
     "Q905",
-    "europe"
+    "literature"
   ],
   [
     "tagore",
@@ -2272,7 +2291,7 @@
     "tier_5_human",
     "culture",
     "Q7241",
-    "asia"
+    "literature"
   ],
   [
     "friedman",
@@ -2358,9 +2377,9 @@
     1810,
     1849,
     "tier_5_human",
-    "person",
+    "culture",
     "Q1268",
-    "europe"
+    "music"
   ],
   [
     "wagner",
@@ -2369,9 +2388,9 @@
     1813,
     1883,
     "tier_5_human",
-    "person",
+    "culture",
     "Q1511",
-    "europe"
+    "music"
   ],
   [
     "freud",
@@ -6605,8 +6624,9 @@
     12,
     41,
     "tier_5_human",
-    "politics",
-    "Q1403"
+    "office",
+    "Q1403",
+    "roman-empire"
   ],
   [
     "claudius",
@@ -6615,8 +6635,9 @@
     -10,
     54,
     "tier_5_human",
-    "politics",
-    "Q1417"
+    "office",
+    "Q1417",
+    "roman-empire"
   ],
   [
     "nero",
@@ -6625,8 +6646,9 @@
     37,
     68,
     "tier_5_human",
-    "politics",
-    "Q1416"
+    "office",
+    "Q1416",
+    "roman-empire"
   ],
   [
     "vespasian",
@@ -6635,8 +6657,9 @@
     9,
     79,
     "tier_5_human",
-    "politics",
-    "Q1411"
+    "office",
+    "Q1411",
+    "roman-empire"
   ],
   [
     "titus",
@@ -6645,8 +6668,9 @@
     39,
     81,
     "tier_5_human",
-    "politics",
-    "Q1421"
+    "office",
+    "Q1421",
+    "roman-empire"
   ],
   [
     "trajan",
@@ -6655,8 +6679,9 @@
     53,
     117,
     "tier_5_human",
-    "politics",
-    "Q1425"
+    "office",
+    "Q1425",
+    "roman-empire"
   ],
   [
     "hadrian",
@@ -6665,8 +6690,9 @@
     76,
     138,
     "tier_5_human",
-    "politics",
-    "Q1427"
+    "office",
+    "Q1427",
+    "roman-empire"
   ],
   [
     "marcus-aurelius",
@@ -6675,8 +6701,9 @@
     121,
     180,
     "tier_5_human",
-    "politics",
-    "Q1430"
+    "office",
+    "Q1430",
+    "roman-empire"
   ],
   [
     "commodus",
@@ -6685,8 +6712,9 @@
     161,
     192,
     "tier_5_human",
-    "politics",
-    "Q1435"
+    "office",
+    "Q1435",
+    "roman-empire"
   ],
   [
     "septimius-severus",
@@ -6695,8 +6723,9 @@
     145,
     211,
     "tier_5_human",
-    "politics",
-    "Q1442"
+    "office",
+    "Q1442",
+    "roman-empire"
   ],
   [
     "diocletian",
@@ -6705,8 +6734,9 @@
     244,
     311,
     "tier_5_human",
-    "politics",
-    "Q43107"
+    "office",
+    "Q43107",
+    "roman-empire"
   ],
   [
     "constantine",
@@ -6715,8 +6745,9 @@
     272,
     337,
     "tier_5_human",
-    "politics",
-    "Q8413"
+    "office",
+    "Q8413",
+    "roman-empire"
   ],
   [
     "theodosius",
@@ -6725,8 +6756,9 @@
     347,
     395,
     "tier_5_human",
-    "politics",
-    "Q160534"
+    "office",
+    "Q160534",
+    "roman-empire"
   ],
   [
     "honorius",
@@ -6735,8 +6767,9 @@
     384,
     423,
     "tier_5_human",
-    "politics",
-    "Q160615"
+    "office",
+    "Q160615",
+    "roman-empire"
   ],
   [
     "cicero",
@@ -6746,7 +6779,8 @@
     -43,
     "tier_5_human",
     "politics",
-    "Q1541"
+    "Q1541",
+    "europe"
   ],
   [
     "virgil",
@@ -6756,7 +6790,8 @@
     -19,
     "tier_5_human",
     "culture",
-    "Q1398"
+    "Q1398",
+    "classical-rome"
   ],
   [
     "ovid",
@@ -6766,7 +6801,8 @@
     17,
     "tier_5_human",
     "culture",
-    "Q7198"
+    "Q7198",
+    "classical-rome"
   ],
   [
     "seneca-younger",
@@ -6776,7 +6812,8 @@
     65,
     "tier_5_human",
     "culture",
-    "Q2054"
+    "Q2054",
+    "classical-rome"
   ],
   [
     "livy",
@@ -6786,7 +6823,8 @@
     17,
     "tier_5_human",
     "culture",
-    "Q2039"
+    "Q2039",
+    "classical-rome"
   ],
   [
     "tacitus",
@@ -6796,7 +6834,8 @@
     120,
     "tier_5_human",
     "culture",
-    "Q2161"
+    "Q2161",
+    "classical-rome"
   ],
   [
     "pliny-elder",
@@ -6806,7 +6845,8 @@
     79,
     "tier_5_human",
     "culture",
-    "Q82778"
+    "Q82778",
+    "classical-rome"
   ],
   [
     "pompey",
@@ -6816,7 +6856,8 @@
     -48,
     "tier_5_human",
     "politics",
-    "Q212966"
+    "Q212966",
+    "europe"
   ],
   [
     "mark-antony",
@@ -6826,7 +6867,8 @@
     -30,
     "tier_5_human",
     "politics",
-    "Q51673"
+    "Q51673",
+    "europe"
   ],
   [
     "plutarch",
@@ -6836,7 +6878,8 @@
     120,
     "tier_5_human",
     "culture",
-    "Q41523"
+    "Q41523",
+    "classical-rome"
   ],
   [
     "scipio-africanus",
@@ -6846,7 +6889,8 @@
     -183,
     "tier_5_human",
     "politics",
-    "Q2253"
+    "Q2253",
+    "europe"
   ],
   [
     "spartacus",
@@ -6856,7 +6900,8 @@
     -71,
     "tier_5_human",
     "politics",
-    "Q19969250"
+    "Q19969250",
+    "europe"
   ],
   [
     "horace",
@@ -6866,7 +6911,8 @@
     -8,
     "tier_5_human",
     "culture",
-    "Q6197"
+    "Q6197",
+    "classical-rome"
   ],
   [
     "catullus",
@@ -6876,7 +6922,8 @@
     -54,
     "tier_5_human",
     "culture",
-    "Q7192"
+    "Q7192",
+    "classical-rome"
   ],
   [
     "juvenal",
@@ -6886,7 +6933,8 @@
     127,
     "tier_5_human",
     "culture",
-    "Q7235"
+    "Q7235",
+    "classical-rome"
   ],
   [
     "galen",
@@ -6897,7 +6945,7 @@
     "tier_6_science",
     "science",
     "Q8778",
-    null
+    "europe"
   ],
   [
     "ptolemy",
@@ -6908,7 +6956,7 @@
     "tier_6_science",
     "science",
     "Q34943",
-    null
+    "africa"
   ],
   [
     "epictetus",
@@ -6918,7 +6966,8 @@
     135,
     "tier_5_human",
     "culture",
-    "Q48235"
+    "Q48235",
+    "classical-rome"
   ],
   [
     "liu-bang",
@@ -6927,8 +6976,9 @@
     -256,
     -195,
     "tier_5_human",
-    "politics",
-    "Q7210"
+    "office",
+    "Q7210",
+    "han-dynasty"
   ],
   [
     "han-wudi",
@@ -6937,8 +6987,9 @@
     -156,
     -87,
     "tier_5_human",
-    "politics",
-    "Q7225"
+    "office",
+    "Q7225",
+    "han-dynasty"
   ],
   [
     "guangwu",
@@ -6947,8 +6998,9 @@
     5,
     57,
     "tier_5_human",
-    "politics",
-    "Q7268"
+    "office",
+    "Q7268",
+    "han-dynasty"
   ],
   [
     "wang-mang",
@@ -6957,8 +7009,9 @@
     45,
     23,
     "tier_5_human",
-    "politics",
-    "Q7250"
+    "office",
+    "Q7250",
+    "han-dynasty"
   ],
   [
     "zhang-qian",
@@ -6968,7 +7021,8 @@
     -113,
     "tier_5_human",
     "politics",
-    "Q197276"
+    "Q197276",
+    "asia"
   ],
   [
     "sima-qian",
@@ -6978,7 +7032,8 @@
     -86,
     "tier_5_human",
     "culture",
-    "Q9372"
+    "Q9372",
+    "classical-han"
   ],
   [
     "ban-zhao",
@@ -6988,7 +7043,8 @@
     120,
     "tier_5_human",
     "culture",
-    "Q177081"
+    "Q177081",
+    "classical-han"
   ],
   [
     "ban-gu",
@@ -6998,7 +7054,8 @@
     92,
     "tier_5_human",
     "culture",
-    "Q439681"
+    "Q439681",
+    "classical-han"
   ],
   [
     "zhang-heng",
@@ -7009,7 +7066,7 @@
     "tier_6_science",
     "science",
     "Q312356",
-    null
+    "asia"
   ],
   [
     "dong-zhongshu",
@@ -7019,7 +7076,8 @@
     -104,
     "tier_5_human",
     "culture",
-    "Q715263"
+    "Q715263",
+    "classical-han"
   ],
   [
     "osman-i",
@@ -7028,8 +7086,9 @@
     1258,
     1326,
     "tier_5_human",
-    "politics",
-    "Q83100"
+    "office",
+    "Q83100",
+    "ottoman-sultanate"
   ],
   [
     "orhan-i",
@@ -7038,8 +7097,9 @@
     1281,
     1362,
     "tier_5_human",
-    "politics",
-    "Q83104"
+    "office",
+    "Q83104",
+    "ottoman-sultanate"
   ],
   [
     "murad-i",
@@ -7048,8 +7108,9 @@
     1326,
     1389,
     "tier_5_human",
-    "politics",
-    "Q46409"
+    "office",
+    "Q46409",
+    "ottoman-sultanate"
   ],
   [
     "bayezid-i",
@@ -7058,8 +7119,9 @@
     1360,
     1403,
     "tier_5_human",
-    "politics",
-    "Q464091"
+    "office",
+    "Q464091",
+    "ottoman-sultanate"
   ],
   [
     "mehmed-i",
@@ -7068,8 +7130,9 @@
     1389,
     1421,
     "tier_5_human",
-    "politics",
-    "Q464096"
+    "office",
+    "Q464096",
+    "ottoman-sultanate"
   ],
   [
     "murad-ii",
@@ -7078,8 +7141,9 @@
     1404,
     1451,
     "tier_5_human",
-    "politics",
-    "Q464065"
+    "office",
+    "Q464065",
+    "ottoman-sultanate"
   ],
   [
     "mehmed-ii",
@@ -7088,8 +7152,9 @@
     1432,
     1481,
     "tier_5_human",
-    "politics",
-    "Q34503"
+    "office",
+    "Q34503",
+    "ottoman-sultanate"
   ],
   [
     "bayezid-ii",
@@ -7098,8 +7163,9 @@
     1447,
     1512,
     "tier_5_human",
-    "politics",
-    "Q371441"
+    "office",
+    "Q371441",
+    "ottoman-sultanate"
   ],
   [
     "selim-i",
@@ -7108,8 +7174,9 @@
     1470,
     1520,
     "tier_5_human",
-    "politics",
-    "Q494660"
+    "office",
+    "Q494660",
+    "ottoman-sultanate"
   ],
   [
     "suleiman",
@@ -7118,8 +7185,9 @@
     1494,
     1566,
     "tier_5_human",
-    "politics",
-    "Q8474"
+    "office",
+    "Q8474",
+    "ottoman-sultanate"
   ],
   [
     "selim-ii",
@@ -7128,8 +7196,9 @@
     1524,
     1574,
     "tier_5_human",
-    "politics",
-    "Q161872"
+    "office",
+    "Q161872",
+    "ottoman-sultanate"
   ],
   [
     "hurrem-sultan",
@@ -7139,7 +7208,8 @@
     1558,
     "tier_5_human",
     "politics",
-    "Q232052"
+    "Q232052",
+    "africa"
   ],
   [
     "mimar-sinan",
@@ -7149,7 +7219,8 @@
     1588,
     "tier_5_human",
     "culture",
-    "Q211735"
+    "Q211735",
+    "classical-ottoman"
   ],
   [
     "barbarossa",
@@ -7159,7 +7230,8 @@
     1546,
     "tier_5_human",
     "politics",
-    "Q318664"
+    "Q318664",
+    "africa"
   ],
   [
     "mahmud-ii",
@@ -7168,8 +7240,9 @@
     1785,
     1839,
     "tier_5_human",
-    "politics",
-    "Q174527"
+    "office",
+    "Q174527",
+    "ottoman-sultanate"
   ],
   [
     "abdulhamid-ii",
@@ -7178,8 +7251,416 @@
     1842,
     1918,
     "tier_5_human",
+    "office",
+    "Q176727",
+    "ottoman-sultanate"
+  ],
+  [
+    "evliya-celebi",
+    "person",
+    "Evliya Çelebi",
+    1611,
+    1682,
+    "tier_5_human",
+    "culture",
+    "Q356644",
+    "classical-ottoman"
+  ],
+  [
+    "moctezuma-ii",
+    "person",
+    "Moctezuma II",
+    1466,
+    1520,
+    "tier_5_human",
     "politics",
-    "Q176727"
+    "Q13075",
+    "americas"
+  ],
+  [
+    "benito-juarez",
+    "person",
+    "Benito Juárez",
+    1806,
+    1872,
+    "tier_5_human",
+    "politics",
+    "Q179982",
+    "americas"
+  ],
+  [
+    "evita-peron",
+    "person",
+    "Eva Perón",
+    1919,
+    1952,
+    "tier_5_human",
+    "politics",
+    "Q4098",
+    "americas"
+  ],
+  [
+    "frida-kahlo",
+    "person",
+    "Frida Kahlo",
+    1907,
+    1954,
+    "tier_5_human",
+    "culture",
+    "Q5588",
+    "literature"
+  ],
+  [
+    "sor-juana",
+    "person",
+    "Sor Juana Inés de la Cruz",
+    1648,
+    1695,
+    "tier_5_human",
+    "culture",
+    "Q46728",
+    "literature"
+  ],
+  [
+    "octavio-paz",
+    "person",
+    "Octavio Paz",
+    1914,
+    1998,
+    "tier_5_human",
+    "culture",
+    "Q131066",
+    "literature"
+  ],
+  [
+    "jorge-luis-borges",
+    "person",
+    "Jorge Luis Borges",
+    1899,
+    1986,
+    "tier_5_human",
+    "culture",
+    "Q909",
+    "literature"
+  ],
+  [
+    "celia-cruz",
+    "person",
+    "Celia Cruz",
+    1925,
+    2003,
+    "tier_5_human",
+    "culture",
+    "Q229018",
+    "music"
+  ],
+  [
+    "tupac-shakur",
+    "person",
+    "Tupac Shakur",
+    1971,
+    1996,
+    "tier_5_human",
+    "culture",
+    "Q6107",
+    "music"
+  ],
+  [
+    "mansa-musa",
+    "person",
+    "Mansa Musa",
+    1280,
+    1337,
+    "tier_5_human",
+    "politics",
+    "Q131927",
+    "africa"
+  ],
+  [
+    "queen-nzinga",
+    "person",
+    "Nzinga of Ndongo",
+    1583,
+    1663,
+    "tier_5_human",
+    "politics",
+    "Q257559",
+    "africa"
+  ],
+  [
+    "hatshepsut",
+    "person",
+    "Hatshepsut",
+    -1507,
+    -1458,
+    "tier_5_human",
+    "politics",
+    "Q193041",
+    "africa"
+  ],
+  [
+    "ibn-khaldun",
+    "person",
+    "Ibn Khaldun",
+    1332,
+    1406,
+    "tier_5_human",
+    "culture",
+    "Q31169",
+    "literature"
+  ],
+  [
+    "rumi",
+    "person",
+    "Rumi",
+    1207,
+    1273,
+    "tier_5_human",
+    "culture",
+    "Q4337",
+    "literature"
+  ],
+  [
+    "omar-khayyam",
+    "person",
+    "Omar Khayyam",
+    1048,
+    1131,
+    "tier_5_human",
+    "culture",
+    "Q9339",
+    "literature"
+  ],
+  [
+    "ibn-sina",
+    "person",
+    "Ibn Sina (Avicenna)",
+    980,
+    1037,
+    "tier_5_human",
+    "person",
+    "Q8011",
+    "africa"
+  ],
+  [
+    "ibn-battuta",
+    "person",
+    "Ibn Battuta",
+    1304,
+    1369,
+    "tier_5_human",
+    "person",
+    "Q3504",
+    "africa"
+  ],
+  [
+    "shaka-zulu",
+    "person",
+    "Shaka",
+    1787,
+    1828,
+    "tier_5_human",
+    "politics",
+    "Q152432",
+    "africa"
+  ],
+  [
+    "kwame-nkrumah",
+    "person",
+    "Kwame Nkrumah",
+    1909,
+    1972,
+    "tier_5_human",
+    "politics",
+    "Q8620",
+    "africa"
+  ],
+  [
+    "fatiha-al-fihri",
+    "person",
+    "Fatima al-Fihri",
+    800,
+    880,
+    "tier_5_human",
+    "culture",
+    "Q3067894",
+    "literature"
+  ],
+  [
+    "yahya-kemal",
+    "person",
+    "Yahya Kemal Beyatlı",
+    1884,
+    1958,
+    "tier_5_human",
+    "culture",
+    "Q357102",
+    "classical-ottoman"
+  ],
+  [
+    "murasaki-shikibu",
+    "person",
+    "Murasaki Shikibu",
+    973,
+    1014,
+    "tier_5_human",
+    "culture",
+    "Q81731",
+    "literature"
+  ],
+  [
+    "laozi",
+    "person",
+    "Laozi",
+    -604,
+    -531,
+    "tier_5_human",
+    "person",
+    "Q182638",
+    "asia"
+  ],
+  [
+    "empress-wu",
+    "person",
+    "Wu Zetian",
+    624,
+    705,
+    "tier_5_human",
+    "office",
+    "Q7167",
+    "china"
+  ],
+  [
+    "kangxi-emperor",
+    "person",
+    "Kangxi Emperor",
+    1654,
+    1722,
+    "tier_5_human",
+    "office",
+    "Q171674",
+    "china"
+  ],
+  [
+    "qianlong-emperor",
+    "person",
+    "Qianlong Emperor",
+    1711,
+    1799,
+    "tier_5_human",
+    "office",
+    "Q10218",
+    "china"
+  ],
+  [
+    "zhu-yuanzhang",
+    "person",
+    "Hongwu Emperor",
+    1328,
+    1398,
+    "tier_5_human",
+    "office",
+    "Q9679",
+    "china"
+  ],
+  [
+    "nehru",
+    "person",
+    "Jawaharlal Nehru",
+    1889,
+    1964,
+    "tier_5_human",
+    "politics",
+    "Q189711",
+    "asia"
+  ],
+  [
+    "katsushika-hokusai",
+    "person",
+    "Hokusai",
+    1760,
+    1849,
+    "tier_5_human",
+    "culture",
+    "Q5586",
+    "literature"
+  ],
+  [
+    "akira-kurosawa",
+    "person",
+    "Akira Kurosawa",
+    1910,
+    1998,
+    "tier_5_human",
+    "culture",
+    "Q8006",
+    "film"
+  ],
+  [
+    "satyajit-ray",
+    "person",
+    "Satyajit Ray",
+    1921,
+    1992,
+    "tier_5_human",
+    "culture",
+    "Q7358",
+    "film"
+  ],
+  [
+    "ravi-shankar",
+    "person",
+    "Ravi Shankar",
+    1920,
+    2012,
+    "tier_5_human",
+    "culture",
+    "Q9047",
+    "music"
+  ],
+  [
+    "bulleh-shah",
+    "person",
+    "Bulleh Shah",
+    1680,
+    1757,
+    "tier_5_human",
+    "culture",
+    "Q1002695",
+    "literature"
+  ],
+  [
+    "maria-theresa",
+    "person",
+    "Maria Theresa",
+    1717,
+    1780,
+    "tier_5_human",
+    "politics",
+    "Q131706",
+    "europe"
+  ],
+  [
+    "joan-of-arc",
+    "person",
+    "Joan of Arc",
+    1412,
+    1431,
+    "tier_5_human",
+    "politics",
+    "Q7226",
+    "europe"
+  ],
+  [
+    "isabella-castile",
+    "person",
+    "Isabella I of Castile",
+    1451,
+    1504,
+    "tier_5_human",
+    "politics",
+    "Q178038",
+    "europe"
   ],
   [
     "planck-era",
@@ -8223,17 +8704,6 @@
     "music",
     "Q1178",
     "classical"
-  ],
-  [
-    "laozi",
-    "person",
-    "Laozi",
-    -604,
-    -531,
-    "tier_6_science",
-    "philosophy",
-    "Q9441",
-    "asia"
   ],
   [
     "augustine",

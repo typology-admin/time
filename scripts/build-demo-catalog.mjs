@@ -24,6 +24,7 @@ import { SCIENCE_CATALOG } from './catalog-science.mjs'
 import { RELATIONS_CONTEXT_CATALOG } from './catalog-relations-context.mjs'
 import { ROMAN_EMPERORS_CATALOG } from './catalog-roman-emperors.mjs'
 import { CLASSICAL_EMPIRES_PEOPLE_CATALOG } from './catalog-classical-empires-people.mjs'
+import { GLOBAL_BALANCED_CATALOG } from './catalog-global-balanced.mjs'
 import { HIDDEN_LOD_BANDS_CATALOG } from './catalog-hidden-lod-bands.mjs'
 import { DETAIL_TIER_CATALOG } from './catalog-detail-tier.mjs'
 
@@ -262,9 +263,47 @@ function normalizeCatalogRow(row) {
   const [slug, entityType, title, start, end, tier, category, wid, facet] = row
   const cat = String(category)
   if (cat === 'philosophy' || cat === 'science' || cat.startsWith('future:science')) {
-    return [slug, entityType, title, start, end, 'tier_6_science', category, wid, facet]
+    return applyCatalogPatch([slug, entityType, title, start, end, 'tier_6_science', category, wid, facet])
   }
-  return row
+  return applyCatalogPatch(row)
+}
+
+/** Slug-level category/facet corrections applied after source merge. */
+const CATALOG_ROW_PATCHES = {
+  caesar: { category: 'office', facet: 'roman-republic' },
+  augustus: { category: 'office', facet: 'roman-empire' },
+  hannibal: { category: 'politics', facet: 'africa' },
+  cleopatra: { category: 'politics', facet: 'africa' },
+  washington: { category: 'politics', facet: 'americas' },
+  mao: { category: 'politics', facet: 'asia' },
+  lenin: { category: 'politics', facet: 'europe' },
+  stalin: { category: 'politics', facet: 'europe' },
+  churchill: { category: 'politics', facet: 'europe' },
+  napoleon: { category: 'office', facet: 'france' },
+  confucius: { facet: 'asia' },
+  gandhi: { facet: 'asia' },
+  mandela: { facet: 'africa' },
+  lincoln: { category: 'politics', facet: 'americas' },
+  austen: { category: 'culture', facet: 'literature' },
+  dickens: { category: 'culture', facet: 'literature' },
+  rembrandt: { category: 'culture', facet: 'literature' },
+  shakespeare: { category: 'culture', facet: 'literature' },
+  dante: { category: 'culture', facet: 'literature' },
+  chopin: { category: 'culture', facet: 'music' },
+  wagner: { category: 'culture', facet: 'music' },
+  bach: { category: 'culture', facet: 'music' },
+  mozart: { category: 'culture', facet: 'music' },
+  beethoven: { category: 'culture', facet: 'music' },
+}
+
+function applyCatalogPatch(row) {
+  const slug = String(row[0] ?? '')
+  const patch = CATALOG_ROW_PATCHES[slug]
+  if (!patch) return row
+  const next = [...row]
+  if (patch.category) next[6] = patch.category
+  if (patch.facet !== undefined) next[8] = patch.facet
+  return next
 }
 
 /** Wikidata ids already represented as National leaders (office) rows — drop duplicate person bars. */
@@ -313,6 +352,7 @@ const CATALOG = dedupeOverlappingTitles(
     ...RELATIONS_CONTEXT_CATALOG,
     ...ROMAN_EMPERORS_CATALOG,
     ...CLASSICAL_EMPIRES_PEOPLE_CATALOG,
+    ...GLOBAL_BALANCED_CATALOG,
     ...HIDDEN_LOD_BANDS_CATALOG,
     ...DETAIL_TIER_CATALOG,
     ...FUTURE_TIMELINE_CATALOG,

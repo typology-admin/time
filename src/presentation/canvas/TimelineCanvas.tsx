@@ -11,6 +11,7 @@ import type { TierRowLayoutMode } from '../../state/tierRowLayout'
 import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
 import { tierLabelWidth } from '../../state/tierSidebar'
 import { useLocale } from '../../state/hooks/useLocale'
+import { SegmentOverviewBriefs, type SegmentOverviewBrief } from '../components/SegmentOverviewBriefs'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
 import { CollectionGroupHeaders } from '../components/CollectionGroupHeaders'
 import { layoutCollectionGroupHeaders } from '../components/collectionGroupLayout'
@@ -106,7 +107,11 @@ export interface TimelineCanvasProps {
   onSelectSegment: (node: TimelineNode | null) => void
   onExpandSegment: (node: TimelineNode) => void
   onRequestWikipediaConfirm: (node: TimelineNode) => void
-  onRequestWikipediaOverview: (node: TimelineNode) => void
+  onRequestWikipediaOverview: (node: TimelineNode, anchor: { left: number; top: number }) => void
+  overviewBriefs?: SegmentOverviewBrief[]
+  onDismissOverviewBriefs?: () => void
+  onDismissOverviewBrief?: (nodeId: string) => void
+  onOpenOverviewDetails?: (brief: SegmentOverviewBrief) => void
   onRequestDetailWikipedia?: (
     title: string,
     wikidataId: string | null,
@@ -159,6 +164,10 @@ export function TimelineCanvas({
   onExpandSegment,
   onRequestWikipediaConfirm,
   onRequestWikipediaOverview,
+  overviewBriefs = [],
+  onDismissOverviewBriefs,
+  onDismissOverviewBrief,
+  onOpenOverviewDetails,
   onRequestDetailWikipedia,
   onZoomToSegment,
   subSegmentRevealKey = 0,
@@ -502,7 +511,7 @@ export function TimelineCanvas({
       const target = e.target as HTMLElement
       if (
         target.closest(
-          '.tier-label-btn, .tier-label-settings-btn, .tier-sidebar-toggle, .tier-lod-bands-toggle, .tier-filter-menu, .tier-lod-bands-menu, .timeline-nav-dock, .segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip',
+          '.tier-label-btn, .tier-label-settings-btn, .tier-sidebar-toggle, .tier-lod-bands-toggle, .tier-filter-menu, .tier-lod-bands-menu, .timeline-nav-dock, .segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip, .segment-overview-brief',
         )
       )
         return
@@ -528,7 +537,7 @@ export function TimelineCanvas({
 
       if (
         (e.target as HTMLElement).closest(
-          '.segment-pill-label, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip',
+          '.segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip, .segment-overview-brief',
         )
       ) {
         return
@@ -557,6 +566,8 @@ export function TimelineCanvas({
         clearPendingSelect()
         if (handleSegmentDoubleTap(e.clientX, e.clientY, e.shiftKey)) return
       }
+
+      onDismissOverviewBriefs?.()
       scheduleSelectAt(e.clientX, e.clientY)
     }
 
@@ -684,6 +695,7 @@ export function TimelineCanvas({
     onRequestWikipediaConfirm,
     onZoomToSegment,
     onExpandCollection,
+    onDismissOverviewBriefs,
     expandedNodeId,
     hostSize.width,
     layout,
@@ -748,9 +760,9 @@ export function TimelineCanvas({
               onRequestDetailWikipedia={onRequestDetailWikipedia}
               onRequestWikipediaOverview={
                 onRequestWikipediaOverview
-                  ? (nodeId) => {
+                  ? (nodeId, anchor) => {
                       const node = resolveSegmentNode(nodeId)
-                      if (node) onRequestWikipediaOverview(node)
+                      if (node) onRequestWikipediaOverview(node, anchor)
                     }
                   : undefined
               }
@@ -787,6 +799,13 @@ export function TimelineCanvas({
             expandedNodeId={expandedNodeId}
             nodes={nodes}
           />
+          {onDismissOverviewBrief && onOpenOverviewDetails ? (
+            <SegmentOverviewBriefs
+              briefs={overviewBriefs}
+              onDismiss={onDismissOverviewBrief}
+              onMoreDetails={onOpenOverviewDetails}
+            />
+          ) : null}
           <TimeframeFocusVeil
             segment={personalSegment}
             viewport={viewport}

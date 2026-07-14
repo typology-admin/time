@@ -4,6 +4,7 @@ import type { LodTier } from '../../data/types/timeline'
 import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
 import {
   TIER_FILTER_OPTIONS,
+  facetKeysForParent,
   filterKeysForTier,
   type TierFilterState,
 } from '../../state/tierFilters'
@@ -21,6 +22,26 @@ export interface TierFilterMenuProps {
   onTierAccentHueChange: (tier: LodTier, hue: number) => void
   onResetTierAccentHue: (tier: LodTier) => void
   onClose: () => void
+}
+
+function ParentFilterCheckbox({
+  checked,
+  indeterminate,
+  onChange,
+}: {
+  checked: boolean
+  indeterminate: boolean
+  onChange: () => void
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.indeterminate = indeterminate
+  }, [indeterminate, checked])
+
+  return (
+    <input ref={inputRef} type="checkbox" checked={checked} onChange={onChange} />
+  )
 }
 
 export function TierFilterMenu({
@@ -105,12 +126,19 @@ export function TierFilterMenu({
           <ul className="tier-filter-menu-list">
             {options.map((opt) => {
               const parentOn = filters[tier]?.[opt.id] !== false
+              const facetKeys = facetKeysForParent(tier, opt.id)
+              const enabledChildren = facetKeys.filter((k) => filters[tier]?.[k] !== false).length
+              const parentIndeterminate =
+                parentOn &&
+                facetKeys.length > 0 &&
+                enabledChildren > 0 &&
+                enabledChildren < facetKeys.length
               return (
                 <li key={opt.id} className="tier-filter-menu-group">
                   <label className="tier-filter-menu-option">
-                    <input
-                      type="checkbox"
+                    <ParentFilterCheckbox
                       checked={parentOn}
+                      indeterminate={parentIndeterminate}
                       onChange={() => onToggle(tier, opt.id)}
                     />
                     <span>{opt.label}</span>
@@ -125,7 +153,7 @@ export function TierFilterMenu({
                             <label className="tier-filter-menu-option tier-filter-menu-option--sub">
                               <input
                                 type="checkbox"
-                                checked={facetOn && parentOn}
+                                checked={facetOn}
                                 disabled={!parentOn}
                                 onChange={() => onToggle(tier, facetKey)}
                               />

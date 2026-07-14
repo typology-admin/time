@@ -39,7 +39,7 @@ export interface SegmentAnnotationsProps {
   onExpandCollection?: (nodeId: string) => void
   onZoomToSegment?: (nodeId: string) => void
   onOpenSocialStory?: (nodeId: string) => void
-  onRequestWikipediaOverview?: (nodeId: string) => void
+  onRequestWikipediaOverview?: (nodeId: string, anchor: { left: number; top: number }) => void
   collectionSourceId?: string | null
   themeAnchorIds?: readonly string[]
   subSegmentRevealKey?: number
@@ -849,7 +849,7 @@ export function SegmentAnnotations({
           }
           onShowInfo={
             onRequestWikipediaOverview
-              ? () => onRequestWikipediaOverview(item.key)
+              ? () => onRequestWikipediaOverview(item.key, relatedTooltipPosition('pill', item))
               : undefined
           }
           onSocialStory={
@@ -888,7 +888,7 @@ export function SegmentAnnotations({
           }
           onShowInfo={
             onRequestWikipediaOverview
-              ? () => onRequestWikipediaOverview(item.key)
+              ? () => onRequestWikipediaOverview(item.key, relatedTooltipPosition('external', item))
               : undefined
           }
           onSocialStory={

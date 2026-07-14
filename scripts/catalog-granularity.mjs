@@ -26,10 +26,10 @@ export const GRANULARITY_CATALOG = [
   ['saladin', 'person', 'Saladin', 1137, 1193, 'tier_5_human', 'politics', 'Q8331', 'africa'],
   ['haile-selassie', 'person', 'Haile Selassie', 1892, 1975, 'tier_5_human', 'politics', 'Q41179c', 'africa'],
   // tier_5_human — culture & economics
-  ['picasso', 'person', 'Pablo Picasso', 1881, 1973, 'tier_5_human', 'culture', 'Q5593', 'europe'],
-  ['monet', 'person', 'Claude Monet', 1840, 1926, 'tier_5_human', 'culture', 'Q296', 'europe'],
-  ['kafka', 'person', 'Franz Kafka', 1883, 1924, 'tier_5_human', 'culture', 'Q905', 'europe'],
-  ['tagore', 'person', 'Rabindranath Tagore', 1861, 1941, 'tier_5_human', 'culture', 'Q7241', 'asia'],
+  ['picasso', 'person', 'Pablo Picasso', 1881, 1973, 'tier_5_human', 'culture', 'Q5593', 'literature'],
+  ['monet', 'person', 'Claude Monet', 1840, 1926, 'tier_5_human', 'culture', 'Q296', 'literature'],
+  ['kafka', 'person', 'Franz Kafka', 1883, 1924, 'tier_5_human', 'culture', 'Q905', 'literature'],
+  ['tagore', 'person', 'Rabindranath Tagore', 1861, 1941, 'tier_5_human', 'culture', 'Q7241', 'literature'],
   ['friedman', 'person', 'Milton Friedman', 1912, 2006, 'tier_5_human', 'economics', 'Q47426', 'americas'],
   ['ricardo', 'person', 'David Ricardo', 1772, 1823, 'tier_5_human', 'economics', 'Q159632', 'europe'],
   // tier_5_human — more notable people
