@@ -843,8 +843,11 @@ body,
 .tier-filter-menu {
   position: fixed;
   z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
   min-width: 200px;
   max-width: 260px;
+  max-height: min(72vh, calc(100dvh - 16px));
   padding: var(--space-2);
   border-radius: 10px;
   border: 1px solid var(--nav-modal-border);
@@ -853,6 +856,7 @@ body,
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
   pointer-events: auto;
+  overflow: hidden;
 }
 
 .tier-filter-menu-title {
@@ -1150,6 +1154,100 @@ body,
 
 .tier-filter-menu-group {
   margin-bottom: 2px;
+}
+
+.tier-filter-menu-group-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.tier-filter-menu-group-head .tier-filter-menu-option {
+  flex: 1;
+  min-width: 0;
+}
+
+.tier-filter-menu-collapse {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  font-size: 10px;
+  line-height: 22px;
+  text-align: center;
+  color: var(--color-muted);
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.tier-filter-menu-collapse:hover {
+  color: var(--color-fg);
+  background: hsl(var(--border) / 0.35);
+}
+
+.tier-filter-menu-collapse:focus-visible {
+  outline: 2px solid hsl(var(--ring) / 0.55);
+  outline-offset: 1px;
+}
+
+.tier-filter-menu-collapse--spacer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tier-filter-menu-scroll-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: var(--space-1);
+}
+
+.tier-filter-menu-scroll-line {
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  bottom: 6px;
+  width: 1px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    hsl(var(--foreground) / 0.14) 8%,
+    hsl(var(--foreground) / 0.14) 92%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tier-filter-menu-scroll {
+  position: relative;
+  max-height: min(52vh, calc(100dvh - 220px));
+  overflow-y: auto;
+  padding-right: 10px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--foreground) / 0.34) transparent;
+}
+
+.tier-filter-menu-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+
+.tier-filter-menu-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tier-filter-menu-scroll::-webkit-scrollbar-thumb {
+  background: hsl(var(--foreground) / 0.28);
+  border-radius: 999px;
+}
+
+.tier-filter-menu-scroll::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--foreground) / 0.42);
 }
 
 .tier-filter-menu-sublist {
@@ -2001,7 +2099,8 @@ body,
 }
 
 .timeline-nav-dock-panel.has-ranges-open .timeline-nav-dock-meta {
-  margin-bottom: var(--space-1);
+  display: none;
+  margin-bottom: 0;
   padding-bottom: 0;
 }
 
@@ -2235,6 +2334,14 @@ body,
   flex: 0 0 auto;
 }
 
+.timeline-nav-dock-panel.has-ranges-open .timeline-nav-dock-header {
+  margin-bottom: 6px;
+}
+
+.timeline-nav-dock-panel.has-ranges-open .timeline-nav {
+  gap: 6px;
+}
+
 .timeline-personal-segment {
   display: flex;
   flex-direction: column;
@@ -2243,8 +2350,40 @@ body,
 }
 
 .timeline-nav-dock-panel.has-ranges-open .timeline-personal-segment {
-  padding-top: var(--space-2);
-  border-top: 1px solid hsl(var(--border) / 0.6);
+  gap: 4px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.timeline-nav-dock-panel.has-ranges-open .timeline-personal-segment-label-field-wrap {
+  gap: 4px;
+}
+
+.timeline-nav-dock-panel.has-ranges-open .timeline-time-window-fields--stacked {
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid hsl(var(--border) / 0.55);
+}
+
+.timeline-nav-dock-panel.has-ranges-open .timeline-time-window-minimap {
+  gap: 6px;
+  padding: 8px 8px 6px;
+  border: none;
+  background: hsl(var(--foreground) / 0.04);
+}
+
+.timeline-nav-dock-panel.has-ranges-open .timeline-time-window-field {
+  gap: 2px;
+}
+
+.timeline-nav-dock-panel.has-ranges-open .timeline-time-window-input {
+  padding: 6px 10px;
+}
+
+.timeline-nav-dock-panel.has-ranges-open .timeline-personal-segment-toolbar {
+  gap: 4px;
+  margin-top: 2px;
 }
 
 .timeline-personal-segment-heading {
