@@ -61,7 +61,7 @@ function drawReferenceMarkerLine(
   ctx.stroke()
   ctx.restore()
 }
-import { drawTimeSegment, NARROW_BAR_MAX_PX } from './drawSegments'
+import { drawTimeSegment, drawUnderlaySegment, NARROW_BAR_MAX_PX } from './drawSegments'
 import { type TierBandLayout, type TimelineLayout } from './tierLayout'
 
 export { AXIS_HEIGHT } from './tierLayout'
@@ -304,13 +304,19 @@ export function drawTimelineAxis({
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
 
+  const labelPad = 10
+  let lastLabelRight = -Infinity
   for (const year of ticks) {
     if (year === YEAR_ZERO || isNearPresent(year, DAY_YEARS)) continue
     const x = yearToX(year, viewport, width, scaleMode)
     const label = formatAxisTickYear(year, viewport, scaleMode)
     const labelW = ctx.measureText(label).width
-    if (x < labelW / 2 + 6 || x > width - labelW / 2 - 6) continue
+    const labelLeft = x - labelW / 2
+    const labelRight = x + labelW / 2
+    if (labelLeft < 4 || labelRight > width - 4) continue
+    if (labelLeft < lastLabelRight + labelPad) continue
     ctx.fillText(label, x, 8)
+    lastLabelRight = labelRight
   }
 
   const { timeMin, timeMax } = viewport
@@ -350,7 +356,41 @@ export function drawTimelineNodes(
   )
   drawTimeWindowHighlight(ctx, width, height, viewport, scaleMode, options?.timeWindow ?? null, theme)
 
-  for (const row of rows) {
+  const underlays = rows.filter((r) => r.isUnderlay)
+  const foreground = rows.filter((r) => !r.isUnderlay)
+
+  for (const row of underlays) {
+    const { node, y, barHeight, isSelected, isExpandedParent, emphasis } = row
+    const x0 = yearToX(node.time_start, viewport, width, scaleMode)
+    const x1 = yearToX(node.time_end, viewport, width, scaleMode)
+    const category = String(node.metadata?.category ?? node.entity_type)
+    drawUnderlaySegment(
+      ctx,
+      x0,
+      x1,
+      y,
+      barHeight,
+      node.lod_tier,
+      category,
+      viewport,
+      scaleMode,
+      width,
+      theme,
+      {
+        highlighted: isSelected || isExpandedParent || emphasis === 'emphasized',
+        emphasis:
+          emphasis === 'emphasized'
+            ? 'emphasized'
+            : emphasis === 'dimmed'
+              ? 'dimmed'
+              : isSelected || isExpandedParent
+                ? 'emphasized'
+                : 'normal',
+      },
+    )
+  }
+
+  for (const row of foreground) {
     const { node, y, barHeight, isDetail, isCollection, isSelected, isExpandedParent, emphasis } = row
     const x0 = yearToX(node.time_start, viewport, width, scaleMode)
     const x1 = yearToX(node.time_end, viewport, width, scaleMode)

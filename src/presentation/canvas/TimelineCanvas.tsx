@@ -13,6 +13,7 @@ import { tierLabelWidth } from '../../state/tierSidebar'
 import { useLocale } from '../../state/hooks/useLocale'
 import { SegmentOverviewBriefs, type SegmentOverviewBrief } from '../components/SegmentOverviewBriefs'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
+import { SegmentRelationFlows } from '../components/SegmentRelationFlows'
 import { CollectionGroupHeaders } from '../components/CollectionGroupHeaders'
 import { layoutCollectionGroupHeaders } from '../components/collectionGroupLayout'
 import { SegmentThumbnails } from '../components/SegmentThumbnails'
@@ -92,6 +93,7 @@ export interface TimelineCanvasProps {
   emptyHint?: string | null
   onToggleSidebar: () => void
   onCycleTier: (tier: LodTier) => void
+  onSoloTier: (tier: LodTier) => void
   onToggleTierFilter: (tier: LodTier, filterId: string) => void
   onResetTierFilters: (tier: LodTier) => void
   onPan: (deltaPx: number, width: number) => void
@@ -148,6 +150,7 @@ export function TimelineCanvas({
   emptyHint,
   onToggleSidebar,
   onCycleTier,
+  onSoloTier,
   onToggleTierFilter,
   onResetTierFilters,
   onPan,
@@ -728,6 +731,7 @@ export function TimelineCanvas({
             displayTiers={displayTiers}
             onToggleSidebar={onToggleSidebar}
             onCycleTier={onCycleTier}
+            onSoloTier={onSoloTier}
             onToggleFilter={onToggleTierFilter}
             onResetTierFilters={onResetTierFilters}
             onRevealLodBand={onRevealLodBand}
@@ -742,6 +746,16 @@ export function TimelineCanvas({
           {annotationsVisible ? (
             <>
               <CollectionGroupHeaders headers={collectionGroupHeaders} />
+              <SegmentRelationFlows
+                layout={layout}
+                viewport={viewport}
+                scaleMode={scaleMode}
+                plotWidth={hostSize.width}
+                tierLabelWidth={labelWidth}
+                selectedNodeId={selectedNodeId}
+                expandedNodeId={expandedNodeId}
+                collectionSourceId={collectionSourceId}
+              />
               <SegmentAnnotations
               layout={layout}
               viewport={viewport}

@@ -85,7 +85,7 @@ export function TimelineShell() {
     zoomOutCenter,
   } = useTimelineNavigation()
   const { displayTiers, labelMap, bands, revealBand, revealBands, reload: reloadLodBands } = useLodBands(zoom.level)
-  const { expansion, cycleTier, revealTier } = useTierExpansion(displayTiers)
+  const { expansion, cycleTier, soloTier, revealTier } = useTierExpansion(displayTiers)
   const { rowLayoutMode, setRowLayout } = useTierRowLayout()
   const { tierAccentHues, setTierAccentHue, resetTierAccentHue } = useTierAccentColors()
   const { sidebarCollapsed, toggleSidebar } = useTierSidebar()
@@ -859,6 +859,7 @@ export function TimelineShell() {
           personalSegment={personalSegment}
           emptyHint={emptyHint}
           onCycleTier={cycleTier}
+          onSoloTier={soloTier}
           onPan={panByPixels}
           onZoomAt={zoomAtPointer}
           onPinchZoomAt={pinchZoomAt}

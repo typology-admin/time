@@ -1,5 +1,5 @@
 import type { TimeScaleMode, ViewportBounds } from '../data/types/timeline'
-import { formatCalendarTick, formatYearPlain } from './formatYear'
+import { formatCalendarTick, formatYearPlain, isDateSafeYear } from './formatYear'
 
 /** Gregorian calendar length (matches astronomical year fraction). */
 export const DAYS_PER_YEAR = 365.25
@@ -135,7 +135,12 @@ export function computeAxisTicks(
   plotWidth: number,
   minSpacingPx = 56,
 ): number[] {
-  const maxTicks = Math.max(3, Math.floor(plotWidth / minSpacingPx))
+  const span = viewport.timeMax - viewport.timeMin
+  const midAbs = Math.abs((viewport.timeMin + viewport.timeMax) / 2)
+  // Deep-time windows need more breathing room even when the span is small.
+  const deepTimeBoost = midAbs >= 1_000_000 || span >= 1_000_000 ? 20 : 0
+  const spacing = minSpacingPx + deepTimeBoost
+  const maxTicks = Math.max(3, Math.floor(plotWidth / spacing))
   const ticks = computeTimeTicks(viewport, mode, maxTicks)
   if (plotWidth <= 0 || ticks.length <= 1) return ticks
 
@@ -143,7 +148,7 @@ export function computeAxisTicks(
   let lastX = -Infinity
   for (const year of ticks) {
     const x = yearToX(year, viewport, plotWidth, mode)
-    if (kept.length === 0 || x - lastX >= minSpacingPx) {
+    if (kept.length === 0 || x - lastX >= spacing) {
       kept.push(year)
       lastX = x
     }
@@ -284,14 +289,17 @@ export function formatAxisTickYear(
   mode: TimeScaleMode,
 ): string {
   const span = viewport.timeMax - viewport.timeMin
-  if (mode === 'linear' && span <= 2.5) {
+  const y = Math.round(year)
+  // Deep time: always compact (8.1G / 4.5M). Full digit+BCE strings collide on the axis.
+  // Also skip calendar-day labels — JS Date cannot format years beyond ~±271k.
+  if (Math.abs(y) >= 1_000_000) {
+    return formatTickYear(year)
+  }
+  if (mode === 'linear' && span <= 2.5 && isDateSafeYear(y)) {
     return formatCalendarTick(year, span)
   }
-  const y = Math.round(year)
-  if (mode === 'linear') {
-    if (span < 2_000_000) {
-      return formatYearPlain(y)
-    }
+  if (mode === 'linear' && span < 2_000_000) {
+    return formatYearPlain(y)
   }
   return formatTickYear(year)
 }

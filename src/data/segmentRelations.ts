@@ -1,4 +1,5 @@
 import type { TimelineNode } from './types/timeline'
+import { lineageRelatedSlugs } from './evolutionLineage'
 import { segmentDetailSlug } from './segmentDetails'
 
 /** Catalog slug → related slugs (peers, influences, contemporaries). */
@@ -11,6 +12,51 @@ export const RELATED_SLUGS_BY_SLUG: Record<string, string[]> = {
   einstein: ['curie', 'bohr', 'relativity', 'newton'],
   churchill: ['ww2', 'uk-pm-churchill', 'ww1'],
   'us-pres-lincoln': ['american-civil', 'us-pres-washington'],
+  ww1: [
+    'germany-unified',
+    'usa-founded',
+    'uk-pm-churchill',
+    'ottoman',
+    'ww2',
+    'interwar',
+  ],
+  ww2: [
+    'ww1',
+    'interwar',
+    'uk-pm-churchill',
+    'us-pres-fdr',
+    'us-pres-truman',
+    'us-pres-eisenhower',
+    'stalin',
+    'de-gaulle',
+    'mao',
+    'germany-unified',
+    'usa-founded',
+    'china-founded-prc',
+    'cold-war',
+  ],
+  'cold-war': [
+    'ww2',
+    'stalin',
+    'mao',
+    'ussr-dissolved',
+    'korean-war',
+    'vietnam-war',
+    'usa-founded',
+    'china-founded-prc',
+    'us-pres-eisenhower',
+    'us-pres-kennedy',
+    'us-pres-reagan',
+  ],
+  'american-civil': ['us-pres-lincoln', 'us-pres-washington', 'usa-founded'],
+  napoleonic: ['napoleon', 'french-rev-start', 'waterloo-battle', 'holy-roman', 'prussia'],
+  'hundred-years': ['joan-of-arc', 'isabella-castile', 'medieval'],
+  'korean-war': ['cold-war', 'mao', 'china-founded-prc', 'usa-founded', 'us-pres-truman', 'us-pres-eisenhower'],
+  'vietnam-war': ['cold-war', 'mao', 'china-founded-prc', 'usa-founded', 'us-pres-kennedy', 'us-pres-lbj', 'us-pres-nixon'],
+  crusades: ['saladin', 'byzantine', 'ottoman'],
+  'black-death': ['medieval', 'hundred-years'],
+  kpg: ['dinosaurs', 'cretaceous', 'cenozoic'],
+  'permian-triassic': ['permian', 'triassic'],
   roman: [
     'caesar',
     'augustus',
@@ -90,6 +136,9 @@ export function relatedSlugsForAnchor(anchor: TimelineNode): string[] {
   const relatedSlugs = new Set<string>()
   if (slug && slug in RELATED_SLUGS_BY_SLUG) {
     for (const s of RELATED_SLUGS_BY_SLUG[slug]) relatedSlugs.add(s)
+  }
+  if (slug) {
+    for (const s of lineageRelatedSlugs(slug)) relatedSlugs.add(s)
   }
   const meta = anchor.metadata?.relatedSlugs
   if (Array.isArray(meta)) {

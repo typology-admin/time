@@ -97,5 +97,6 @@ export function hitTestSegment(
     }
   }
 
-  return pickBest(candidates)!.row.node
+  const foreground = candidates.filter((c) => !c.row.isUnderlay)
+  return pickBest(foreground.length ? foreground : candidates)!.row.node
 }

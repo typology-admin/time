@@ -44,12 +44,14 @@ function weatherSummary(code: number, tMax: number, tMin: number, historical: bo
   return `${prefix}: ${band} · ${Math.round(tMin)}–${Math.round(tMax)}°C`
 }
 
-function datesInViewport(viewport: ViewportBounds): { start: Date; end: Date; days: number } {
+function datesInViewport(viewport: ViewportBounds): { start: Date; end: Date; days: number } | null {
   const start = astronomicalYearToDate(viewport.timeMin)
   const end = astronomicalYearToDate(viewport.timeMax)
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null
   start.setHours(0, 0, 0, 0)
   end.setHours(23, 59, 59, 999)
   const spanMs = end.getTime() - start.getTime()
+  if (!Number.isFinite(spanMs)) return null
   const days = Math.min(Math.max(Math.ceil(spanMs / 86_400_000) + 1, 1), MAX_WEATHER_DAYS)
   return { start, end, days }
 }
@@ -148,7 +150,9 @@ export async function fetchWeatherPulseNodes(
   const cached = responseCache.get(cacheKey)
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.nodes
 
-  const { start, end } = datesInViewport(viewport)
+  const bounds = datesInViewport(viewport)
+  if (!bounds) return []
+  const { start, end } = bounds
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 

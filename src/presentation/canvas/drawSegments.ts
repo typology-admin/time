@@ -8,6 +8,8 @@ import {
   segmentBarFill,
   segmentBarStroke,
   segmentColor,
+  segmentUnderlayFill,
+  segmentUnderlayStroke,
   type CanvasTheme,
   type SegmentBarEmphasis,
 } from '../../state/lod/tierColors'
@@ -180,6 +182,62 @@ export function drawVariableFlowSegment(
   }
 
   return true
+}
+
+/**
+ * Soft rounded band behind ordinary segments in the same LOD row.
+ * Uses a fixed corner radius (not a capsule) so tall underlays still read as rectangles.
+ */
+export function drawUnderlaySegment(
+  ctx: CanvasRenderingContext2D,
+  x0: number,
+  x1: number,
+  y: number,
+  height: number,
+  tier: LodTier,
+  category: string,
+  viewport: ViewportBounds,
+  scaleMode: TimeScaleMode,
+  width: number,
+  theme: CanvasTheme = getCanvasTheme(),
+  options?: {
+    highlighted?: boolean
+    emphasis?: SegmentBarEmphasis
+  },
+): void {
+  const barW = Math.max(x1 - x0, 24)
+  const left = x0
+  const top = y
+  const right = x0 + barW
+
+  const visStart = yearToX(viewport.timeMin, viewport, width, scaleMode)
+  const visEnd = yearToX(viewport.timeMax, viewport, width, scaleMode)
+  const clipLeft = Math.max(left, visStart)
+  const clipRight = Math.min(right, visEnd)
+  const visW = clipRight - clipLeft
+  if (visW < 2) return
+
+  const emphasized =
+    options?.emphasis === 'emphasized' || options?.highlighted === true
+  const showLeftCap = left >= visStart - 0.5
+  const showRightCap = right <= visEnd + 0.5
+  const radius = Math.min(12, height / 2, visW / 2)
+  const corners: [number, number, number, number] = [
+    showLeftCap ? radius : 0,
+    showRightCap ? radius : 0,
+    showRightCap ? radius : 0,
+    showLeftCap ? radius : 0,
+  ]
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(clipLeft, top, visW, height, corners)
+  ctx.fillStyle = segmentUnderlayFill(tier, category, theme, emphasized)
+  ctx.fill()
+  ctx.strokeStyle = segmentUnderlayStroke(tier, category, theme, emphasized)
+  ctx.lineWidth = 1
+  ctx.stroke()
+  ctx.restore()
 }
 
 /**

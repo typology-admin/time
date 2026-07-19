@@ -1,4 +1,5 @@
 import type { TimelineNode, ViewportBounds } from '../data/types/timeline'
+import { isDateSafeYear } from './formatYear'
 import { presentCalendarYear, presentFractionalYear } from './presentTime'
 
 function isIntegerYear(value: number): boolean {
@@ -69,10 +70,14 @@ export function expandViewportForFetch(viewport: ViewportBounds): ViewportBounds
 
 export function viewportContextYear(viewport: { timeMin: number; timeMax: number }): number {
   const center = (viewport.timeMin + viewport.timeMax) / 2
+  if (!Number.isFinite(center)) return 0
   const y = Math.trunc(center)
+  // Deep time: JS Date cannot represent years beyond ~±271k — return the astronomical year.
+  if (!isDateSafeYear(y)) return y
   const frac = center - y
   const daysInYear = 365 + (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 1 : 0)
   const dayIndex = Math.min(daysInYear - 1, Math.max(0, Math.round(frac * daysInYear)))
   const date = new Date(Date.UTC(y, 0, 1 + dayIndex))
-  return date.getUTCFullYear()
+  const full = date.getUTCFullYear()
+  return Number.isFinite(full) ? full : y
 }

@@ -16,6 +16,7 @@ import { DISPLAY_TIERS_TOP_TO_BOTTOM } from '../../state/lod/displayTiers'
 import type { TierExpansionMode } from '../../state/tierExpansion'
 import type { TierRowLayoutMode } from '../../state/tierRowLayout'
 import { getSegmentThickness } from '../../state/lod/timeflowMetrics'
+import { isSegmentUnderlay } from '../../state/segmentUnderlay'
 
 /** @deprecated Use tierLabelWidth() from state/tierSidebar — width is passed into layout consumers. */
 export const TIER_LABEL_WIDTH = 172
@@ -27,6 +28,10 @@ export const LANE_GAP = 3
 export const LANE_PAD_TOP = 4
 export const TIER_BAND_GAP = 3
 export const COLLAPSED_BAND_HEIGHT = 16
+/** Vertical inset so underlay bands sit slightly inside the LOD row. */
+export const UNDERLAY_BAND_INSET = 3
+/** Label chip height for underlay segments (not tied to full band height). */
+export const UNDERLAY_LABEL_HEIGHT = 14
 
 export interface TierBandLayout {
   tier: LodTier
@@ -50,6 +55,8 @@ export interface LaidOutNode {
   isCollection?: boolean
   isSelected?: boolean
   isExpandedParent?: boolean
+  /** Meta timeframe painted behind other bars in the LOD row. */
+  isUnderlay?: boolean
   emphasis?: SegmentEmphasis
 }
 
@@ -98,14 +105,17 @@ function maxLaneIndex(placed: { tierLane: number }[]): number {
 function splitTierNodes(tierNodes: TimelineNode[]): {
   mainNodes: TimelineNode[]
   detailNodes: TimelineNode[]
+  underlayNodes: TimelineNode[]
 } {
   const mainNodes: TimelineNode[] = []
   const detailNodes: TimelineNode[] = []
+  const underlayNodes: TimelineNode[] = []
   for (const node of tierNodes) {
     if (node.metadata?.isDetail === true) detailNodes.push(node)
+    else if (isSegmentUnderlay(node)) underlayNodes.push(node)
     else mainNodes.push(node)
   }
-  return { mainNodes, detailNodes }
+  return { mainNodes, detailNodes, underlayNodes }
 }
 
 function outerGroupId(node: TimelineNode): string {
@@ -194,7 +204,7 @@ function computeTierLaneHeights(
 ): number[] {
   if (mode === 'collapsed' || tierNodes.length === 0) return []
   const { mainNodes, detailNodes } = splitTierNodes(tierNodes)
-  if (mainNodes.length === 0) return []
+  if (mainNodes.length === 0 && detailNodes.length === 0) return []
   const packed = packTierWithDetailsBelowParent(mainNodes, detailNodes, expandedNodeId)
   const laneCount = maxLaneIndex(packed)
   const heights = new Array(laneCount).fill(0)
@@ -209,8 +219,11 @@ function computeTierLaneHeights(
   return heights
 }
 
-function naturalBandHeight(laneHeights: number[], mode: TierExpansionMode): number {
-  if (mode === 'collapsed' || laneHeights.length === 0) return COLLAPSED_BAND_HEIGHT
+function naturalBandHeight(laneHeights: number[], mode: TierExpansionMode, hasUnderlays = false): number {
+  if (mode === 'collapsed') return COLLAPSED_BAND_HEIGHT
+  if (laneHeights.length === 0) {
+    return hasUnderlays ? LANE_PAD_TOP + BAR_HEIGHT + 8 : COLLAPSED_BAND_HEIGHT
+  }
   const sumHeights = laneHeights.reduce((sum, h) => sum + h, 0)
   return LANE_PAD_TOP + sumHeights + (laneHeights.length - 1) * LANE_GAP + 4
 }
@@ -231,7 +244,7 @@ function placeNodesInBand(
     collectionSourceId,
     themeAnchorIds,
   })
-  const { mainNodes, detailNodes } = splitTierNodes(tierNodes)
+  const { mainNodes, detailNodes, underlayNodes } = splitTierNodes(tierNodes)
   const packed = packTierWithDetailsBelowParent(mainNodes, detailNodes, expandedNodeId)
 
   const laneHeights = computeTierLaneHeights(tierNodes, band.expansion, expandedNodeId)
@@ -242,7 +255,7 @@ function placeNodesInBand(
     currentY += laneHeights[l] + LANE_GAP
   }
 
-  return packed.map(({ node, tierLane }) => {
+  const foregroundRows: LaidOutNode[] = packed.map(({ node, tierLane }) => {
     const isDetail = node.metadata?.isDetail === true
     const isCollection = node.metadata?.isCollectionExpand === true
     const barHeight = getSegmentThickness(node)
@@ -264,6 +277,32 @@ function placeNodesInBand(
       emphasis: emphasisForNode(node.id, highlightState),
     }
   })
+
+  let underlayTop = band.yTop + UNDERLAY_BAND_INSET
+  let underlayHeight = Math.max(band.height - UNDERLAY_BAND_INSET * 2, UNDERLAY_LABEL_HEIGHT + 4)
+  if (foregroundRows.length > 0) {
+    const y0 = Math.min(...foregroundRows.map((r) => r.y))
+    const y1 = Math.max(...foregroundRows.map((r) => r.y + r.barHeight))
+    underlayTop = Math.max(band.yTop + UNDERLAY_BAND_INSET, y0 - 5)
+    underlayHeight = Math.max(y1 - underlayTop + 5, UNDERLAY_LABEL_HEIGHT + 4)
+    const bandBottom = band.yTop + band.height - UNDERLAY_BAND_INSET
+    underlayHeight = Math.min(underlayHeight, bandBottom - underlayTop)
+  }
+
+  const underlayRows: LaidOutNode[] = underlayNodes.map((node) => ({
+    node,
+    y: underlayTop,
+    barHeight: underlayHeight,
+    tier: node.lod_tier,
+    tierLane: -1,
+    tierBandIndex: band.tierBandIndex,
+    isUnderlay: true,
+    isSelected: node.id === selectedNodeId,
+    isExpandedParent: node.id === expandedNodeId,
+    emphasis: emphasisForNode(node.id, highlightState),
+  }))
+
+  return [...underlayRows, ...foregroundRows]
 }
 
 
@@ -342,10 +381,11 @@ function layoutTimelineCombined(
   }
 
   const laneHeights = computeTierLaneHeights(holisticNodes, 'compact', expandedNodeId)
+  const hasUnderlays = holisticNodes.some(isSegmentUnderlay)
   const holisticHeight =
     activeTiers.length === 0
       ? COLLAPSED_BAND_HEIGHT
-      : naturalBandHeight(laneHeights, 'compact')
+      : naturalBandHeight(laneHeights, 'compact', hasUnderlays)
 
   const holisticBand: TierBandLayout = {
     tier: activeTiers[0] ?? displayTiers[0],
@@ -392,7 +432,7 @@ function layoutTimelineDivided(
     const mode = expansion[tier] ?? 'compact'
     const tierNodes = byTier.get(tier) ?? []
     const laneHeights = computeTierLaneHeights(tierNodes, mode, expandedNodeId)
-    const height = naturalBandHeight(laneHeights, mode)
+    const height = naturalBandHeight(laneHeights, mode, tierNodes.some(isSegmentUnderlay))
 
     bands.push({
       tier,

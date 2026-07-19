@@ -1251,14 +1251,16 @@ body,
 }
 
 .tier-filter-menu-sublist {
-  margin: 2px 0 6px 0;
-  padding: 0 0 0 18px;
+  margin: 2px 0 8px 20px;
+  padding: 2px 0 2px 10px;
   list-style: none;
+  border-left: 1px solid hsl(var(--foreground) / 0.14);
 }
 
 .tier-filter-menu-option--sub {
   font-size: 11px;
-  opacity: 0.92;
+  color: hsl(var(--foreground) / 0.78);
+  padding: 3px 0;
 }
 
 .tier-lod-bands-menu {
@@ -1335,6 +1337,21 @@ body,
   z-index: 3;
   overflow: visible;
   pointer-events: none;
+}
+
+.segment-relation-flows {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.segment-relation-flow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1;
 }
 
 /* Label overlays colored canvas bar — bar hue stays visible */
@@ -1510,6 +1527,42 @@ body,
   background: hsl(var(--background) / 0.22);
   backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  gap: 4px;
+}
+
+.segment-label-conflict-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: hsl(var(--foreground) / 0.72);
+}
+
+.segment-pill-label.is-conflict-war .segment-label-conflict-icon,
+.segment-annotation-external.is-conflict-war .segment-label-conflict-icon {
+  color: hsl(12 58% 42%);
+}
+
+.segment-pill-label.is-conflict-catastrophe .segment-label-conflict-icon,
+.segment-annotation-external.is-conflict-catastrophe .segment-label-conflict-icon {
+  color: hsl(28 72% 40%);
+}
+
+.segment-annotation-external .segment-label-conflict-icon {
+  margin-bottom: 1px;
+}
+
+.segment-pill-label.is-underlay .segment-label-chip {
+  background: hsl(var(--background) / 0.38);
+  border: 1px solid hsl(var(--border) / 0.28);
+}
+
+.segment-pill-label.is-underlay .segment-label-short {
+  font-weight: 550;
+  color: hsl(var(--foreground) / 0.72);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 9px;
 }
 
 .segment-pill-label .segment-label-short {

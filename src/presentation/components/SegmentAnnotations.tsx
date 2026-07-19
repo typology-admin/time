@@ -15,6 +15,7 @@ import { visibleBarSpan } from '../canvas/barVisibility'
 import { formatTickYear } from '../../state/timeAxis'
 import { NARROW_BAR_MAX_PX, WIDE_BAR_LABEL_MAX_PX } from '../canvas/drawSegments'
 import type { TimelineLayout } from '../canvas/tierLayout'
+import { UNDERLAY_LABEL_HEIGHT } from '../canvas/tierLayout'
 import { estimateExternalLabelSize, stackExternalLabelOffsets } from './annotationLayout'
 import { buildSegmentHighlightState } from '../../state/segmentHighlight'
 import {
@@ -26,6 +27,8 @@ import {
 } from './detailClusterLayout'
 import { SegmentLabelActions } from './SegmentLabelActions'
 import { buildSocialStoryIdea } from './socialStoryIdea'
+import { segmentConflictKind } from '../../state/segmentConflict'
+import { IconCrossedSwords, IconExplosion } from './segmentConflictIcons'
 export interface SegmentAnnotationsProps {
   layout: TimelineLayout
   viewport: ViewportBounds
@@ -85,6 +88,8 @@ interface LabelItemBase {
   selected: boolean
   showActions: boolean
   socialStoryAvailable: boolean
+  isUnderlay?: boolean
+  conflictKind?: 'war' | 'catastrophe' | null
 }
 
 interface PillLabelItem extends LabelItemBase {
@@ -174,6 +179,7 @@ function SegmentLabelButton({
   const expanded = showExpanded ? ' is-label-expanded' : ''
   const saturated = emphasized ? ' is-emphasized' : ''
   const subFocusClass = isSubFocus ? ' is-sub-focus' : ''
+  const underlayClass = item.isUnderlay ? ' is-underlay' : ''
 
   const showActions = item.showActions && !isSubFocus
 
@@ -182,13 +188,20 @@ function SegmentLabelButton({
 
   if (kind === 'pill') {
     const pill = item as PillLabelItem
+    const chipHeight = pill.isUnderlay ? UNDERLAY_LABEL_HEIGHT : pill.height
+    const conflictIcon =
+      pill.conflictKind === 'war' ? (
+        <IconCrossedSwords />
+      ) : pill.conflictKind === 'catastrophe' ? (
+        <IconExplosion />
+      ) : null
     return (
       <div
-        className={`segment-pill-label-wrap segment-pill-label-wrap--${tierClass}${selected}${expanded}${saturated}${subFocusClass}`}
+        className={`segment-pill-label-wrap segment-pill-label-wrap--${tierClass}${selected}${expanded}${saturated}${subFocusClass}${underlayClass}`}
         style={{
           top: pill.top,
           left: pill.left,
-          height: pill.height,
+          height: pill.isUnderlay ? chipHeight : pill.height,
           maxWidth: pill.maxWidth,
         }}
         onPointerEnter={handleTitlePointerEnter}
@@ -197,14 +210,22 @@ function SegmentLabelButton({
         <div className="segment-label-hover-group">
           <button
             type="button"
-            className={`segment-pill-label segment-pill-label--${tierClass}${selected}${expanded}${saturated}${subFocusClass}`}
+            className={`segment-pill-label segment-pill-label--${tierClass}${selected}${expanded}${saturated}${subFocusClass}${underlayClass}${pill.conflictKind ? ` is-conflict-${pill.conflictKind}` : ''}`}
             aria-expanded={showExpanded}
             aria-label={pill.full}
             title={showExpanded ? undefined : pill.full}
             onPointerDown={stopPlotGesture}
             onClick={handleLabelClick}
           >
-            <span className="segment-label-chip" style={{ height: pill.height, borderRadius: pill.height / 2 }}>
+            <span
+              className="segment-label-chip"
+              style={{ height: chipHeight, borderRadius: chipHeight / 2 }}
+            >
+              {conflictIcon ? (
+                <span className="segment-label-conflict-icon" aria-hidden>
+                  {conflictIcon}
+                </span>
+              ) : null}
               <span className="segment-label-short">{showExpanded ? pill.full : pill.short}</span>
             </span>
           </button>
@@ -243,13 +264,22 @@ function SegmentLabelButton({
       >
         <button
           type="button"
-          className={`segment-annotation-external segment-annotation-external--${tierClass}${selected}${expanded}${saturated}${subFocusClass}`}
+          className={`segment-annotation-external segment-annotation-external--${tierClass}${selected}${expanded}${saturated}${subFocusClass}${ext.conflictKind ? ` is-conflict-${ext.conflictKind}` : ''}`}
           aria-expanded={showExpanded}
           aria-label={ext.full}
           title={showExpanded ? undefined : ext.full}
           onPointerDown={stopPlotGesture}
           onClick={handleLabelClick}
         >
+          {ext.conflictKind === 'war' ? (
+            <span className="segment-label-conflict-icon" aria-hidden>
+              <IconCrossedSwords />
+            </span>
+          ) : ext.conflictKind === 'catastrophe' ? (
+            <span className="segment-label-conflict-icon" aria-hidden>
+              <IconExplosion />
+            </span>
+          ) : null}
           <span className="segment-label-short">{showExpanded ? ext.full : ext.short}</span>
           <span className="segment-label-detail segment-label-detail--stacked">{ext.span}</span>
         </button>
@@ -574,7 +604,8 @@ export function SegmentAnnotations({
     ) => {
       if (!geom) return
       const { x0, barW, visLeft, visRight, barRight } = geom
-      const labelBarW = Math.max(barW, row.barHeight)
+      const isUnderlay = row.isUnderlay === true
+      const labelBarW = Math.max(barW, isUnderlay ? UNDERLAY_LABEL_HEIGHT : row.barHeight)
       const category = String(row.node.metadata?.category ?? row.node.entity_type)
       const accentColor = segmentAccentCss(row.tier, category)
       const span = formatSpan(row.node.time_start, row.node.time_end)
@@ -586,8 +617,9 @@ export function SegmentAnnotations({
         showActions &&
         onOpenSocialStory != null &&
         buildSocialStoryIdea(row.node, storyNodes) !== null
+      const conflictKind = segmentConflictKind(row.node)
 
-      if (labelBarW < NARROW_BAR_MAX_PX) {
+      if (!isUnderlay && labelBarW < NARROW_BAR_MAX_PX) {
         const extTop = row.y + row.barHeight / 2
         const labelLeft = Math.min(
           Math.max(barRight + 10, visRight + 4),
@@ -606,6 +638,7 @@ export function SegmentAnnotations({
           selected,
           showActions,
           socialStoryAvailable,
+          conflictKind,
         }
         if (target === 'subFocus') {
           subFocus.push({ kind: 'external', item: extItem })
@@ -647,13 +680,15 @@ export function SegmentAnnotations({
         full,
         span,
         left: labelLeft,
-        top: row.y,
+        top: isUnderlay ? row.y + 3 : row.y,
         maxWidth,
-        height: row.barHeight,
+        height: isUnderlay ? UNDERLAY_LABEL_HEIGHT : row.barHeight,
         accentColor,
         selected,
         showActions,
         socialStoryAvailable,
+        isUnderlay,
+        conflictKind,
       }
       if (target === 'subFocus') {
         subFocus.push({ kind: 'pill', item: pillItem })

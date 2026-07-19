@@ -7,8 +7,8 @@ import { lodBandForTier } from '../../data/queries/fetchLodBands'
 import { lodTierLabel, lodTierDescription } from '../../state/lod/tiers'
 import { tierRowAccentCss } from '../../state/lod/tierColors'
 import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
-import type { TierExpansionMode } from '../../state/tierExpansion'
-import { TIER_FILTER_OPTIONS, type TierFilterState } from '../../state/tierFilters'
+import { TIER_LABEL_TOOLTIP, type TierExpansionMode } from '../../state/tierExpansion'
+import { type TierFilterState } from '../../state/tierFilters'
 import type { TierRowLayoutMode } from '../../state/tierRowLayout'
 import { TIER_LABEL_WIDTH_COLLAPSED, TIER_LABEL_WIDTH_EXPANDED } from '../../state/tierSidebar'
 import type { TierBandLayout } from '../canvas/tierLayout'
@@ -30,6 +30,7 @@ export interface TierLabelColumnProps {
   displayTiers: LodTier[]
   onToggleSidebar: () => void
   onCycleTier: (tier: LodTier) => void
+  onSoloTier: (tier: LodTier) => void
   onToggleFilter: (tier: LodTier, filterId: string) => void
   onResetTierFilters: (tier: LodTier) => void
   onRevealLodBand: (bandId: LodTier) => void
@@ -51,6 +52,7 @@ export function TierLabelColumn({
   displayTiers,
   onToggleSidebar,
   onCycleTier,
+  onSoloTier,
   onToggleFilter,
   onResetTierFilters,
   onRevealLodBand,
@@ -138,6 +140,7 @@ export function TierLabelColumn({
                   coarsePointer={coarsePointer}
                   tierLabelMap={tierLabelMap}
                   onCycleTier={onCycleTier}
+                  onSoloTier={onSoloTier}
                   onToggleFilterMenu={(rect) => {
                     setLodBandsMenu(null)
                     if (filterMenu?.tier === band.tier) setFilterMenu(null)
@@ -157,10 +160,11 @@ export function TierLabelColumn({
                 coarsePointer={coarsePointer}
                 tierLabelMap={tierLabelMap}
                 onCycleTier={onCycleTier}
+                onSoloTier={onSoloTier}
                 onToggleFilterMenu={(rect) => {
-                  setLodBandsMenu(null)
-                  if (filterMenu?.tier === band.tier) setFilterMenu(null)
-                  else setFilterMenu({ tier: band.tier, anchorRect: rect })
+                    setLodBandsMenu(null)
+                    if (filterMenu?.tier === band.tier) setFilterMenu(null)
+                    else setFilterMenu({ tier: band.tier, anchorRect: rect })
                 }}
               />
             ))
@@ -231,6 +235,7 @@ function TierLabelRow({
   coarsePointer,
   tierLabelMap,
   onCycleTier,
+  onSoloTier,
   onToggleFilterMenu,
   holistic = false,
 }: {
@@ -240,13 +245,31 @@ function TierLabelRow({
   coarsePointer: boolean
   tierLabelMap?: Record<string, string>
   onCycleTier: (tier: LodTier) => void
+  onSoloTier: (tier: LodTier) => void
   onToggleFilterMenu: (rect: DOMRect) => void
   holistic?: boolean
 }) {
   const rowRef = useRef<HTMLDivElement>(null)
   const lastTapRef = useRef({ time: 0, x: 0, y: 0 })
-  const hasFilters = Boolean(TIER_FILTER_OPTIONS[band.tier]?.length)
+  const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const rowAccent = tierRowAccentCss(band.tier)
+
+  const clearClickTimer = () => {
+    if (clickTimerRef.current != null) {
+      clearTimeout(clickTimerRef.current)
+      clickTimerRef.current = null
+    }
+  }
+
+  const scheduleCycle = () => {
+    clearClickTimer()
+    // Defer single-click so a double-click / double-tap can cancel it and solo/restore instead.
+    const delayMs = coarsePointer ? 560 : 280
+    clickTimerRef.current = setTimeout(() => {
+      clickTimerRef.current = null
+      onCycleTier(band.tier)
+    }, delayMs)
+  }
 
   const openFilterMenu = () => {
     const rect = rowRef.current?.getBoundingClientRect()
@@ -266,13 +289,20 @@ function TierLabelRow({
         title={
           sidebarCollapsed
             ? lodTierLabel(band.tier, tierLabelMap)
-            : 'Tap ▾ to collapse or expand this row'
+            : TIER_LABEL_TOOLTIP
         }
         aria-expanded={band.expansion !== 'collapsed'}
         onClick={(e) => {
           e.stopPropagation()
           if (coarsePointer) return
-          onCycleTier(band.tier)
+          scheduleCycle()
+        }}
+        onDoubleClick={(e) => {
+          e.stopPropagation()
+          e.preventDefault()
+          if (coarsePointer) return
+          clearClickTimer()
+          onSoloTier(band.tier)
         }}
         onPointerUp={(e) => {
           if (e.button !== 0 || !coarsePointer) return
@@ -285,11 +315,12 @@ function TierLabelRow({
             { intervalMs: 520, slopPx: 40 },
           )
           lastTapRef.current = next
-          if (fired && hasFilters && !sidebarCollapsed) {
-            openFilterMenu()
+          if (fired) {
+            clearClickTimer()
+            onSoloTier(band.tier)
             return
           }
-          onCycleTier(band.tier)
+          scheduleCycle()
         }}
       >
         {sidebarCollapsed ? (
@@ -305,7 +336,13 @@ function TierLabelRow({
               aria-label={band.expansion === 'collapsed' ? 'Expand row' : 'Collapse row'}
               onClick={(e) => {
                 e.stopPropagation()
-                onCycleTier(band.tier)
+                scheduleCycle()
+              }}
+              onDoubleClick={(e) => {
+                e.stopPropagation()
+                e.preventDefault()
+                clearClickTimer()
+                onSoloTier(band.tier)
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {

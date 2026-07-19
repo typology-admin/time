@@ -301,6 +301,33 @@ export function segmentBarStroke(
   return `hsla(${hue}, 58%, 46%, ${alpha})`
 }
 
+/** Soft fill for meta timeframe underlay bands behind other segments. */
+export function segmentUnderlayFill(
+  tier: LodTier,
+  category: string,
+  theme: CanvasTheme,
+  emphasized = false,
+): string {
+  const { hue, sat, light } = tierSegmentHsl(tier, category, theme)
+  if (theme === 'dark') {
+    return `hsla(${hue}, ${Math.min(sat + 4, 48)}%, ${light}%, ${emphasized ? 0.34 : 0.2})`
+  }
+  return `hsla(${hue}, ${Math.max(sat - 8, 18)}%, ${Math.min(light + 6, 88)}%, ${emphasized ? 0.26 : 0.15})`
+}
+
+export function segmentUnderlayStroke(
+  tier: LodTier,
+  category: string,
+  theme: CanvasTheme,
+  emphasized = false,
+): string {
+  const { hue, sat } = tierSegmentHsl(tier, category, theme)
+  if (theme === 'dark') {
+    return `hsla(${hue}, 50%, 62%, ${emphasized ? 0.45 : 0.28})`
+  }
+  return `hsla(${hue}, ${Math.min(sat, 42)}%, 42%, ${emphasized ? 0.32 : 0.18})`
+}
+
 export function segmentAccentCss(tier: LodTier, category: string): string {
   const theme = getCanvasTheme()
   const { hue, sat, light } = tierSegmentHsl(tier, category, theme)
