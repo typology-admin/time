@@ -2,7 +2,18 @@ import { fetchWikidataSegmentDetails } from './fetchWikidataDetails'
 import segmentDetailsBySlug from './segment-details-by-slug.json'
 import type { TimelineNode } from './types/timeline'
 
-export type SegmentDetailKind = 'location' | 'work' | 'family' | 'relationship' | 'event'
+export type SegmentDetailKind =
+  | 'location'
+  | 'work'
+  | 'family'
+  | 'relationship'
+  | 'event'
+  | 'birth'
+  | 'death'
+  | 'marriage'
+  | 'child'
+  | 'award'
+  | 'publication'
 
 /** How the detail event's visible timespan was derived. */
 export type SegmentDetailDateSource = 'point' | 'resolved' | 'parent-fallback'
@@ -13,6 +24,8 @@ export interface SegmentDetailEvent {
   time_start: number
   time_end: number
   kind: SegmentDetailKind
+  /** Optional chapter / phase label (infographic-style subtitle). */
+  subtitle?: string
   /** Wikidata Q-id of the related entity (for Wikipedia links & timeline cross-highlight). */
   relatedQid?: string
   /** Canonical label for the related entity when we can promote it to a first-class segment. */
@@ -77,7 +90,7 @@ function promotionSpanForEvent(
 ): { time_start: number; time_end: number; title: string } | null {
   if (!event.relatedQid) return null
   // Works belong as dated sub-segments under the expanded parent, not cross-tier promotions.
-  if (event.kind === 'work') return null
+  if (event.kind === 'work' || event.kind === 'publication' || event.kind === 'award') return null
   // Places without their own span stay as chips on the parent bar.
   if (event.kind === 'location' && detailDateSource(event, parent) === 'parent-fallback') return null
   const title = event.relatedTitle ?? event.title
@@ -127,43 +140,77 @@ export function isPromotableRelatedDetail(
 /** Canonical detail sets keyed by demo catalog slug. */
 const DETAIL_BY_SLUG: Record<string, SegmentDetailEvent[]> = {
   mozart: [
-    { id: 'salzburg-born', title: 'Born in Salzburg', time_start: 1756, time_end: 1756, kind: 'location' },
+    {
+      id: 'salzburg-born',
+      title: 'Born in Salzburg',
+      subtitle: 'Origins',
+      time_start: 1756,
+      time_end: 1756,
+      kind: 'birth',
+    },
     {
       id: 'europe-tours',
-      title: 'Child prodigy tours (Europe)',
+      title: 'Child prodigy tours',
+      subtitle: 'Across Europe',
       time_start: 1762,
       time_end: 1773,
       kind: 'location',
     },
-    { id: 'vienna', title: 'Lived in Vienna', time_start: 1781, time_end: 1791, kind: 'location' },
     {
       id: 'salzburg-court',
       title: 'Court musician, Salzburg',
+      subtitle: 'Salzburg years',
       time_start: 1773,
       time_end: 1777,
       kind: 'event',
     },
-    { id: 'vienna-move', title: 'Left Salzburg for Vienna', time_start: 1781, time_end: 1781, kind: 'event' },
+    {
+      id: 'vienna-move',
+      title: 'Left Salzburg for Vienna',
+      subtitle: 'Vienna years',
+      time_start: 1781,
+      time_end: 1781,
+      kind: 'location',
+    },
+    {
+      id: 'vienna',
+      title: 'Lived in Vienna',
+      subtitle: 'Vienna years',
+      time_start: 1781,
+      time_end: 1791,
+      kind: 'location',
+    },
+    {
+      id: 'constanze',
+      title: 'Married Constanze Weber',
+      time_start: 1782,
+      time_end: 1782,
+      kind: 'marriage',
+      relatedTitle: 'Constanze Weber',
+    },
     {
       id: 'figaro',
       title: 'Le nozze di Figaro',
+      subtitle: 'Premiere',
       time_start: 1786,
       time_end: 1786,
-      kind: 'work',
+      kind: 'publication',
     },
     {
       id: 'don-giovanni',
       title: 'Don Giovanni',
+      subtitle: 'Premiere',
       time_start: 1787,
       time_end: 1787,
-      kind: 'work',
+      kind: 'publication',
     },
     {
       id: 'zauberflote',
       title: 'Die Zauberflöte',
+      subtitle: 'Premiere',
       time_start: 1791,
       time_end: 1791,
-      kind: 'work',
+      kind: 'publication',
     },
     {
       id: 'requiem',
@@ -172,16 +219,27 @@ const DETAIL_BY_SLUG: Record<string, SegmentDetailEvent[]> = {
       time_end: 1791,
       kind: 'work',
     },
-    { id: 'leopold', title: 'Father Leopold (teacher)', time_start: 1756, time_end: 1787, kind: 'family' },
-    { id: 'nannerl', title: 'Sister Nannerl', time_start: 1756, time_end: 1791, kind: 'family' },
     {
-      id: 'constanze',
-      title: 'Married Constanze Weber',
-      time_start: 1782,
-      time_end: 1782,
-      kind: 'relationship',
+      id: 'leopold',
+      title: 'Father Leopold (teacher)',
+      time_start: 1756,
+      time_end: 1787,
+      kind: 'family',
     },
-    { id: 'death', title: 'Died in Vienna', time_start: 1791, time_end: 1791, kind: 'event' },
+    {
+      id: 'nannerl',
+      title: 'Sister Nannerl',
+      time_start: 1756,
+      time_end: 1791,
+      kind: 'family',
+    },
+    {
+      id: 'death',
+      title: 'Died in Vienna',
+      time_start: 1791,
+      time_end: 1791,
+      kind: 'death',
+    },
   ],
   roman: [
     {
@@ -262,36 +320,61 @@ const DETAIL_BY_SLUG: Record<string, SegmentDetailEvent[]> = {
     { id: 'nephew', title: 'Guardianship of nephew Karl', time_start: 1815, time_end: 1827, kind: 'family' },
   ],
   einstein: [
-    { id: 'ulm', title: 'Born in Ulm', time_start: 1879, time_end: 1879, kind: 'location' },
-    { id: 'princeton', title: 'Institute for Advanced Study, Princeton', time_start: 1933, time_end: 1955, kind: 'location' },
     {
-      id: 'special-relativity',
-      title: 'Special relativity published',
-      time_start: 1905,
-      time_end: 1905,
-      kind: 'work',
+      id: 'ulm',
+      title: 'Born in Ulm',
+      subtitle: 'Origins',
+      time_start: 1879,
+      time_end: 1879,
+      kind: 'birth',
     },
-    {
-      id: 'general-relativity',
-      title: 'General relativity published',
-      time_start: 1915,
-      time_end: 1915,
-      kind: 'work',
-    },
-    { id: 'nobel', title: 'Nobel Prize (photoelectric effect)', time_start: 1921, time_end: 1921, kind: 'event' },
     {
       id: 'mileva',
       title: 'Married Mileva Marić',
       time_start: 1903,
-      time_end: 1919,
-      kind: 'relationship',
+      time_end: 1903,
+      kind: 'marriage',
+      relatedTitle: 'Mileva Marić',
+    },
+    {
+      id: 'special-relativity',
+      title: 'Special relativity',
+      subtitle: 'Annus Mirabilis',
+      time_start: 1905,
+      time_end: 1905,
+      kind: 'publication',
+    },
+    {
+      id: 'general-relativity',
+      title: 'General relativity',
+      subtitle: 'Published',
+      time_start: 1915,
+      time_end: 1915,
+      kind: 'publication',
     },
     {
       id: 'elsa',
       title: 'Married Elsa Löwenthal',
       time_start: 1919,
-      time_end: 1936,
-      kind: 'relationship',
+      time_end: 1919,
+      kind: 'marriage',
+      relatedTitle: 'Elsa Löwenthal',
+    },
+    {
+      id: 'nobel',
+      title: 'Nobel Prize',
+      subtitle: 'Photoelectric effect',
+      time_start: 1921,
+      time_end: 1921,
+      kind: 'award',
+    },
+    {
+      id: 'princeton',
+      title: 'Institute for Advanced Study',
+      subtitle: 'Princeton years',
+      time_start: 1933,
+      time_end: 1955,
+      kind: 'location',
     },
   ],
   shakespeare: [
@@ -491,6 +574,12 @@ const DETAIL_KINDS = new Set<SegmentDetailKind>([
   'family',
   'relationship',
   'event',
+  'birth',
+  'death',
+  'marriage',
+  'child',
+  'award',
+  'publication',
 ])
 
 function normalizeCuratedDetails(raw: unknown): SegmentDetailEvent[] {
@@ -640,11 +729,19 @@ export function segmentParentId(node: TimelineNode): string {
 
 function relatedTierForEvent(parent: TimelineNode, event: SegmentDetailEvent): TimelineNode['lod_tier'] {
   if (event.relatedEntityType === 'person') return 'tier_5_human'
-  if (event.kind === 'work') {
+  if (event.kind === 'work' || event.kind === 'publication' || event.kind === 'award') {
     return parent.lod_tier === 'tier_5_human' ? 'tier_4_cultural' : parent.lod_tier
   }
   if (event.kind === 'location') return 'tier_3_era'
-  if (event.kind === 'family') return 'tier_5_human'
+  if (
+    event.kind === 'family' ||
+    event.kind === 'marriage' ||
+    event.kind === 'child' ||
+    event.kind === 'birth' ||
+    event.kind === 'death'
+  ) {
+    return 'tier_5_human'
+  }
   if (event.relatedEntityType === 'entity' && parent.lod_tier === 'tier_5_human') {
     return 'tier_4_cultural'
   }
@@ -713,13 +810,16 @@ export function detailNodesForParent(
   )
   return remaining.map((d) => {
     const usePublicationYear =
-      d.kind === 'work' &&
+      (d.kind === 'work' || d.kind === 'publication' || d.kind === 'award') &&
       typeof d.relatedTimeStart === 'number' &&
       typeof d.relatedTimeEnd === 'number' &&
       !spansMatchParent(d.relatedTimeStart, d.relatedTimeEnd, parent)
     const time_start = usePublicationYear ? d.relatedTimeStart! : d.time_start
     const time_end = usePublicationYear ? d.relatedTimeEnd! : d.time_end
-    const title = d.kind === 'work' && d.relatedTitle ? d.relatedTitle : d.title
+    const title =
+      (d.kind === 'work' || d.kind === 'publication') && d.relatedTitle
+        ? d.relatedTitle
+        : d.title
     return {
       id: `${parent.id}--detail-${d.id}`,
       mesh_source: 'global' as const,
@@ -732,6 +832,7 @@ export function detailNodesForParent(
       metadata: {
         category: d.kind,
         detailKind: d.kind,
+        detailSubtitle: d.subtitle,
         parentId: parent.id,
         isDetail: true,
         dateSource: detailDateSource(d, parent),
@@ -756,12 +857,29 @@ export function undatedDetailAnnotationsForParent(
 }
 
 const KIND_PREFIX: Record<SegmentDetailKind, string> = {
-  location: '⌖ ',
-  work: '♪ ',
-  family: '◦ ',
-  relationship: '♥ ',
-  event: '• ',
+  location: '',
+  work: '',
+  family: '',
+  relationship: '',
+  event: '',
+  birth: '',
+  death: '',
+  marriage: '',
+  child: '',
+  award: '',
+  publication: '',
 }
+
+/** Kinds shown in the expanded “Key highlights” strip (infographic-style). */
+export const HIGHLIGHT_DETAIL_KINDS = new Set<SegmentDetailKind>([
+  'birth',
+  'death',
+  'marriage',
+  'child',
+  'award',
+  'publication',
+  'work',
+])
 
 export function detailKindPrefix(kind: SegmentDetailKind): string {
   return KIND_PREFIX[kind] ?? ''
@@ -773,4 +891,8 @@ export function detailLabelPrefix(node: TimelineNode): string {
     return KIND_PREFIX[kind as SegmentDetailKind]
   }
   return ''
+}
+
+export function isHighlightDetailKind(kind: SegmentDetailKind): boolean {
+  return HIGHLIGHT_DETAIL_KINDS.has(kind)
 }

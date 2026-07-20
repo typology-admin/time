@@ -33,8 +33,8 @@ export function SegmentLabelActions({
         <button
           type="button"
           className="segment-label-action-btn"
-          aria-label="Zoom to segment"
-          title="Zoom to segment"
+          aria-label="Center on segment"
+          title="Center on segment"
           onPointerDown={stop}
           onClick={(e) => {
             stop(e)

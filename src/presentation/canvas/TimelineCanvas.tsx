@@ -11,6 +11,7 @@ import type { TierRowLayoutMode } from '../../state/tierRowLayout'
 import type { TierAccentHueOverrides } from '../../state/tierAccentColors'
 import { tierLabelWidth } from '../../state/tierSidebar'
 import { useLocale } from '../../state/hooks/useLocale'
+import { useSegmentThumbnailImage } from '../../state/hooks/useSegmentThumbnail'
 import { SegmentOverviewBriefs, type SegmentOverviewBrief } from '../components/SegmentOverviewBriefs'
 import { SegmentAnnotations } from '../components/SegmentAnnotations'
 import { SegmentRelationFlows } from '../components/SegmentRelationFlows'
@@ -19,6 +20,7 @@ import { layoutCollectionGroupHeaders } from '../components/collectionGroupLayou
 import { SegmentThumbnails } from '../components/SegmentThumbnails'
 import { EMPTY_MULTI_TAP, registerMultiTap, type MultiTapState } from '../../state/doubleTap'
 import { segmentParentId } from '../../data/segmentDetails'
+import { expandedGroupBounds } from '../../state/segmentAgeAxis'
 import { yearToX } from '../../state/timeAxis'
 import { TierLabelColumn } from '../components/TierLabelColumn'
 import { TimeframeFocusVeil } from '../components/TimeframeFocusOverlay'
@@ -33,6 +35,37 @@ const DOUBLE_TAP_PX = 36
 const TAP_MOVE_CANCEL_PX = 10
 /** Block Wikipedia right after expand (pointer double-tap + dblclick fire together). */
 const EXPAND_TO_WIKI_COOLDOWN_MS = 800
+
+function segmentCenterY(
+  layout: TimelineLayout,
+  targetId: string,
+  expandedNodeId: string | null,
+  viewport: ViewportBounds,
+  plotWidth: number,
+  scaleMode: TimeScaleMode,
+): number | null {
+  if (expandedNodeId === targetId) {
+    const bounds = expandedGroupBounds(
+      layout.rows,
+      targetId,
+      viewport,
+      plotWidth,
+      scaleMode,
+    )
+    if (bounds) return (bounds.yTop + bounds.yBottom) / 2
+  }
+  const row =
+    layout.rows.find((r) => r.node.id === targetId && !r.isDetail) ??
+    layout.rows.find((r) => r.node.id === targetId)
+  if (!row) return null
+  return row.y + row.barHeight / 2
+}
+
+function scrollPlotToCenterY(scrollEl: HTMLElement, centerY: number) {
+  const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight)
+  const top = Math.min(maxScroll, Math.max(0, centerY - scrollEl.clientHeight / 2))
+  scrollEl.scrollTo({ top, behavior: 'smooth' })
+}
 const FOCUS_LENS_PAD_X = 18
 const FOCUS_LENS_PAD_Y = 12
 const FOCUS_LENS_RADIUS = 24
@@ -205,9 +238,20 @@ export function TimelineCanvas({
   const pinchRef = useRef<{ active: boolean; dist: number }>({ active: false, dist: 0 })
   const lastExpandGestureRef = useRef<{ parentKey: string; at: number } | null>(null)
   const pointerDoubleHandledAtRef = useRef(0)
+  const pendingScrollTargetId = useRef<string | null>(null)
   const [hostSize, setHostSize] = useState({ width: 0, height: 0 })
   const labelWidth = tierLabelWidth(sidebarCollapsed)
   const { locale } = useLocale()
+
+  const expandedParentNode = useMemo(
+    () => (expandedNodeId ? nodes.find((n) => n.id === expandedNodeId) ?? null : null),
+    [nodes, expandedNodeId],
+  )
+  const expandedBackdropImage = useSegmentThumbnailImage(
+    expandedParentNode?.wikidata_id ?? null,
+    expandedParentNode?.title ?? null,
+    480,
+  )
 
   const layout = useMemo(
     () =>
@@ -235,6 +279,39 @@ export function TimelineCanvas({
       null,
     [nodes, layout.rows],
   )
+
+  const zoomSegmentInView = useCallback(
+    (node: TimelineNode) => {
+      const parentKey = segmentParentId(node)
+      const target =
+        node.metadata?.isDetail === true
+          ? nodes.find((n) => n.id === parentKey) ?? node
+          : node
+      pendingScrollTargetId.current = target.id
+      onZoomToSegment?.(node)
+    },
+    [nodes, onZoomToSegment],
+  )
+
+  useEffect(() => {
+    const targetId = pendingScrollTargetId.current
+    if (!targetId) return
+    const scrollEl = scrollRef.current
+    if (!scrollEl || hostSize.width <= 0) return
+
+    const centerY = segmentCenterY(
+      layout,
+      targetId,
+      expandedNodeId,
+      viewport,
+      hostSize.width,
+      scaleMode,
+    )
+    if (centerY == null) return
+
+    pendingScrollTargetId.current = null
+    requestAnimationFrame(() => scrollPlotToCenterY(scrollEl, centerY))
+  }, [layout, viewport, expandedNodeId, hostSize.width, scaleMode])
 
   useEffect(() => {
     if (!expandedNodeId) lastExpandGestureRef.current = null
@@ -294,6 +371,13 @@ export function TimelineCanvas({
       }
       ctx.clearRect(0, 0, width, height)
       drawTimelineGrid(base)
+      const nodeDrawOptions = {
+        expandedNodeId,
+        timeWindow,
+        personalSegment,
+        tierLabelWidth: labelWidth,
+        expandedBackdropImage,
+      }
       const focusRect = selectedLensRect(
         layout,
         selectedNodeId,
@@ -303,20 +387,16 @@ export function TimelineCanvas({
         width,
       )
       if (!focusRect) {
-        drawTimelineNodes(base, layout, { expandedNodeId, timeWindow, personalSegment })
+        drawTimelineNodes(base, layout, nodeDrawOptions)
         return
       }
 
       const nodeLayer = createScratchCanvas(width, height, dpr)
       if (!nodeLayer) {
-        drawTimelineNodes(base, layout, { expandedNodeId, timeWindow, personalSegment })
+        drawTimelineNodes(base, layout, nodeDrawOptions)
         return
       }
-      drawTimelineNodes({ ...base, ctx: nodeLayer.ctx }, layout, {
-        expandedNodeId,
-        timeWindow,
-        personalSegment,
-      })
+      drawTimelineNodes({ ...base, ctx: nodeLayer.ctx }, layout, nodeDrawOptions)
 
       const blurLayer = createScratchCanvas(width, height, dpr)
       if (!blurLayer) {
@@ -378,6 +458,8 @@ export function TimelineCanvas({
     personalSegment,
     tierAccentHues,
     locale,
+    labelWidth,
+    expandedBackdropImage,
   ])
 
   const collectionGroupHeaders = useMemo(
@@ -496,7 +578,7 @@ export function TimelineCanvas({
       if (!node) return false
       clearPendingSelect()
       pointerDoubleHandledAtRef.current = Date.now()
-      onZoomToSegment(node)
+      zoomSegmentInView(node)
       return true
     }
 
@@ -697,6 +779,7 @@ export function TimelineCanvas({
     onExpandSegment,
     onRequestWikipediaConfirm,
     onZoomToSegment,
+    zoomSegmentInView,
     onExpandCollection,
     onDismissOverviewBriefs,
     expandedNodeId,
@@ -784,7 +867,7 @@ export function TimelineCanvas({
                 onZoomToSegment
                   ? (nodeId) => {
                       const node = resolveSegmentNode(nodeId)
-                      if (node) onZoomToSegment(node)
+                      if (node) zoomSegmentInView(node)
                     }
                   : undefined
               }

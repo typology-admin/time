@@ -5,6 +5,8 @@ import { computeTimeTicks, yearToX } from './timeAxis'
 
 export const SEGMENT_AXIS_HEIGHT = 16
 export const SEGMENT_AXIS_GAP = 4
+/** Minimum center-to-center spacing between expanded-segment axis labels. */
+export const SEGMENT_AXIS_MIN_LABEL_SPACING_PX = 34
 
 export function isPersonNode(node: TimelineNode): boolean {
   return node.entity_type === 'person'
@@ -36,6 +38,41 @@ export function segmentViewport(node: TimelineNode): ViewportBounds {
 export function segmentAxisTicks(node: TimelineNode, maxTicks = 8): number[] {
   const vp = segmentViewport(node)
   return computeTimeTicks(vp, 'linear', maxTicks)
+}
+
+/** Axis tick years thinned to fit the on-screen segment bar width. */
+export function computeSegmentAxisTicks(
+  node: TimelineNode,
+  viewport: ViewportBounds,
+  plotWidth: number,
+  scaleMode: 'linear' | 'log',
+  barWidthPx: number,
+  titleReservePx: number,
+  minSpacingPx = SEGMENT_AXIS_MIN_LABEL_SPACING_PX,
+): number[] {
+  if (barWidthPx <= titleReservePx + minSpacingPx || plotWidth <= 0) return []
+
+  const usablePx = Math.max(barWidthPx - titleReservePx - 8, minSpacingPx)
+  const maxTicks = Math.max(2, Math.floor(usablePx / minSpacingPx))
+  const candidates = segmentAxisTicks(node, maxTicks)
+
+  const { x0, x1 } = segmentAxisXBounds(node, viewport, plotWidth, scaleMode)
+  const barLeft = Math.min(x0, x1)
+  const barRight = Math.max(x0, x1)
+  const innerLeft = barLeft + titleReservePx
+  const innerRight = barRight - 8
+
+  const kept: number[] = []
+  let lastX = -Infinity
+  for (const year of candidates) {
+    const tx = yearToX(year, viewport, plotWidth, scaleMode)
+    if (tx < innerLeft || tx > innerRight) continue
+    if (kept.length === 0 || tx - lastX >= minSpacingPx) {
+      kept.push(year)
+      lastX = tx
+    }
+  }
+  return kept
 }
 
 export interface ExpandedGroupBounds {

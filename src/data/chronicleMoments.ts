@@ -90,16 +90,16 @@ function isPointSpan(start: number, end: number): boolean {
 
 function inferKindFromTitle(title: string, detailKind?: SegmentDetailKind): ChronicleMomentKind {
   const lower = title.toLowerCase()
-  if (lower.includes('born') || lower.startsWith('birth')) return 'birth'
-  if (lower.includes('died') || lower.includes('death')) return 'death'
+  if (detailKind === 'birth' || lower.includes('born') || lower.startsWith('birth')) return 'birth'
+  if (detailKind === 'death' || lower.includes('died') || lower.includes('death')) return 'death'
+  if (detailKind === 'publication' || detailKind === 'work') {
+    if (lower.includes('composed') || lower.includes(' — ')) return 'composed'
+    return 'published'
+  }
   if (lower.includes('published') || lower.includes('publication')) return 'published'
   if (lower.includes('composed') || lower.includes('composition')) return 'composed'
   if (lower.startsWith('start:')) return 'start'
   if (lower.startsWith('end:')) return 'end'
-  if (detailKind === 'work') {
-    if (lower.includes(' — ')) return 'composed'
-    return 'created'
-  }
   return 'event'
 }
 

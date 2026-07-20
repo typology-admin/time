@@ -55,7 +55,7 @@ export const HIDDEN_LOD_BANDS_CATALOG = [
   ['paris-agreement', 'event', 'Paris Agreement adopted', 2015, 2015, 'tier_8_environment', 'ecology', 'Q216219'],
 
   // tier_9_health
-  ['black-death', 'event', 'Black Death pandemic', 1346, 1353, 'tier_9_health', 'epidemiology', 'Q153'],
+  ['black-death-health', 'event', 'Black Death pandemic', 1346, 1353, 'tier_9_health', 'epidemiology', 'Q153'],
   ['cholera-pandemics', 'movement', 'Cholera pandemics', 1817, 1923, 'tier_9_health', 'epidemiology', 'Q182578'],
   ['1918-flu', 'event', '1918 influenza pandemic', 1918, 1920, 'tier_9_health', 'epidemiology', 'Q47502'],
   ['hiv-aids', 'movement', 'HIV/AIDS pandemic', 1981, 2026, 'tier_9_health', 'epidemiology', 'Q12199'],

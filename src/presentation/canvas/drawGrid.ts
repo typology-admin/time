@@ -3,10 +3,11 @@ import type { TimeWindow } from '../../data/types/timeWindow'
 import type { ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import {
   expandedGroupBottom,
+  expandedGroupBounds,
+  computeSegmentAxisTicks,
   formatSegmentAxisLabel,
   SEGMENT_AXIS_GAP,
   SEGMENT_AXIS_HEIGHT,
-  segmentAxisTicks,
   segmentAxisTitle,
 } from '../../state/segmentAgeAxis'
 import {
@@ -210,22 +211,46 @@ function drawExpandedSegmentAxis(
   ctx.lineWidth = 1
   ctx.stroke()
 
-  const ticks = segmentAxisTicks(parent.node)
+  const title = segmentAxisTitle(parent.node)
   ctx.fillStyle = palette.tick
+  ctx.font = `600 8px ${fontFamily}`
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'middle'
+  const titleX = left + 4
+  const titleW = ctx.measureText(title).width
+  ctx.fillText(title, titleX, axisTop + axisH / 2)
+
+  const ticks = computeSegmentAxisTicks(
+    parent.node,
+    viewport,
+    width,
+    scaleMode,
+    barW,
+    titleW + 10,
+  )
+
   ctx.font = `500 9px ${fontFamily}`
   ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
+
+  const occupied: Array<{ left: number; right: number }> = [
+    { left: titleX - 2, right: titleX + titleW + 6 },
+  ]
 
   for (const year of ticks) {
     const tx = yearToX(year, viewport, width, scaleMode)
-    if (tx < left + 12 || tx > left + barW - 12) continue
-    ctx.fillText(formatSegmentAxisLabel(year, parent.node), tx, axisTop + axisH / 2)
+    const label = formatSegmentAxisLabel(year, parent.node)
+    const labelW = ctx.measureText(label).width
+    const labelLeft = tx - labelW / 2
+    const labelRight = tx + labelW / 2
+    if (labelRight < left + 2 || labelLeft > left + barW - 2) continue
+    const overlaps = occupied.some(
+      (region) => labelLeft < region.right + 2 && labelRight > region.left - 2,
+    )
+    if (overlaps) continue
+    ctx.fillText(label, tx, axisTop + axisH / 2)
+    occupied.push({ left: labelLeft, right: labelRight })
   }
 
-  ctx.textAlign = 'left'
-  ctx.font = `600 8px ${fontFamily}`
-  ctx.fillStyle = palette.tick
-  ctx.fillText(segmentAxisTitle(parent.node), left + 4, axisTop + axisH / 2)
   ctx.restore()
 }
 
@@ -332,6 +357,69 @@ export function drawTimelineAxis({
   ctx.textAlign = 'left'
 }
 
+function backdropVeilStops(theme: CanvasTheme): [number, number, number] {
+  return theme === 'dark' ? [0.55, 0.72, 0.88] : [0.55, 0.72, 0.88]
+}
+
+function backdropVeilColor(alpha: number, theme: CanvasTheme): string {
+  if (typeof document !== 'undefined') {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--background').trim()
+    if (raw) return `hsl(${raw} / ${alpha})`
+  }
+  return theme === 'dark' ? `rgba(9, 9, 11, ${alpha})` : `rgba(255, 255, 255, ${alpha})`
+}
+
+/** Expanded-segment portrait backdrop — drawn beneath parent bar and detail sub-rows. */
+export function drawExpandedSegmentBackdrop(
+  ctx: CanvasRenderingContext2D,
+  layout: TimelineLayout,
+  expandedNodeId: string | null,
+  viewport: ViewportBounds,
+  scaleMode: TimeScaleMode,
+  width: number,
+  tierLabelWidth: number,
+  image: HTMLImageElement | null,
+  theme: CanvasTheme = getCanvasTheme(),
+): void {
+  if (!expandedNodeId) return
+
+  const bounds = expandedGroupBounds(layout.rows, expandedNodeId, viewport, width, scaleMode)
+  if (!bounds) return
+
+  const left = Math.max(bounds.x0, tierLabelWidth)
+  const top = bounds.yTop
+  const w = Math.max(0, bounds.x1 - left)
+  const h = bounds.yBottom - bounds.yTop
+  if (w <= 4 || h <= 4) return
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(left, top, w, h, 8)
+  ctx.clip()
+
+  if (image) {
+    const scale = Math.max(w / image.width, h / image.height)
+    const drawW = image.width * scale
+    const drawH = image.height * scale
+    const dx = left + (w - drawW) / 2
+    const dy = top + (h - drawH) * 0.2
+
+    ctx.globalAlpha = theme === 'dark' ? 0.14 : 0.22
+    ctx.drawImage(image, dx, dy, drawW, drawH)
+    ctx.globalAlpha = 1
+  }
+
+  const [a0, a1, a2] = backdropVeilStops(theme)
+  const veil = ctx.createLinearGradient(left, top, left, top + h)
+  veil.addColorStop(0, backdropVeilColor(a0, theme))
+  veil.addColorStop(0.45, backdropVeilColor(a1, theme))
+  veil.addColorStop(1, backdropVeilColor(a2, theme))
+  ctx.fillStyle = veil
+  ctx.fillRect(left, top, w, h)
+
+  ctx.restore()
+}
+
 export function drawTimelineNodes(
   { ctx, width, height, viewport, scaleMode, theme = getCanvasTheme() }: DrawContext,
   layout: TimelineLayout,
@@ -339,6 +427,8 @@ export function drawTimelineNodes(
     expandedNodeId?: string | null
     timeWindow?: TimeWindow | null
     personalSegment?: PersonalSegment | null
+    tierLabelWidth?: number
+    expandedBackdropImage?: HTMLImageElement | null
   },
 ): void {
   const { bands, rows } = layout
@@ -355,6 +445,18 @@ export function drawTimelineNodes(
     theme,
   )
   drawTimeWindowHighlight(ctx, width, height, viewport, scaleMode, options?.timeWindow ?? null, theme)
+
+  drawExpandedSegmentBackdrop(
+    ctx,
+    layout,
+    options?.expandedNodeId ?? null,
+    viewport,
+    scaleMode,
+    width,
+    options?.tierLabelWidth ?? 0,
+    options?.expandedBackdropImage ?? null,
+    theme,
+  )
 
   const underlays = rows.filter((r) => r.isUnderlay)
   const foreground = rows.filter((r) => !r.isUnderlay)

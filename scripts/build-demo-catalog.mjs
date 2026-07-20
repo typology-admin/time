@@ -338,7 +338,20 @@ function dedupeOverlappingTitles(rows) {
   })
 }
 
-const CATALOG = dedupeOverlappingTitles(
+/** Drop later rows that reuse a catalog slug (ids become demo-${slug}). */
+function dedupeCatalogSlugs(rows) {
+  const seen = new Set()
+  return rows.filter((row) => {
+    const slug = String(row[0] ?? '')
+    if (!slug) return true
+    if (seen.has(slug)) return false
+    seen.add(slug)
+    return true
+  })
+}
+
+const CATALOG = dedupeCatalogSlugs(
+  dedupeOverlappingTitles(
   dedupeOfficeHolders(
   [
     ...HISTORICAL_CATALOG,
@@ -357,6 +370,7 @@ const CATALOG = dedupeOverlappingTitles(
     ...DETAIL_TIER_CATALOG,
     ...FUTURE_TIMELINE_CATALOG,
   ].map(normalizeCatalogRow),
+  ),
   ),
 )
 

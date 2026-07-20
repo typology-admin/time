@@ -7,6 +7,9 @@ import {
 } from 'react'
 import { EMPTY_MULTI_TAP, registerMultiTap, type MultiTapState } from '../../state/doubleTap'
 import { detailLabelPrefix, undatedDetailAnnotationsForParent } from '../../data/segmentDetails'
+import { SegmentExpandHighlights } from './SegmentExpandHighlights'
+import { DetailEventIcon } from './detailEventIcons'
+import { IconCrossedSwords, IconExplosion } from './segmentConflictIcons'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
 import type { LodTier, ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import { expandedGroupBounds } from '../../state/segmentAgeAxis'
@@ -28,7 +31,6 @@ import {
 import { SegmentLabelActions } from './SegmentLabelActions'
 import { buildSocialStoryIdea } from './socialStoryIdea'
 import { segmentConflictKind } from '../../state/segmentConflict'
-import { IconCrossedSwords, IconExplosion } from './segmentConflictIcons'
 export interface SegmentAnnotationsProps {
   layout: TimelineLayout
   viewport: ViewportBounds
@@ -90,6 +92,8 @@ interface LabelItemBase {
   socialStoryAvailable: boolean
   isUnderlay?: boolean
   conflictKind?: 'war' | 'catastrophe' | null
+  detailKind?: string | null
+  detailSubtitle?: string | null
 }
 
 interface PillLabelItem extends LabelItemBase {
@@ -195,6 +199,12 @@ function SegmentLabelButton({
       ) : pill.conflictKind === 'catastrophe' ? (
         <IconExplosion />
       ) : null
+    const detailIcon = pill.detailKind ? <DetailEventIcon kind={pill.detailKind} size={11} /> : null
+    const displayShort = showExpanded
+      ? pill.full
+      : pill.detailSubtitle
+        ? `${pill.short}`
+        : pill.short
     return (
       <div
         className={`segment-pill-label-wrap segment-pill-label-wrap--${tierClass}${selected}${expanded}${saturated}${subFocusClass}${underlayClass}`}
@@ -210,7 +220,7 @@ function SegmentLabelButton({
         <div className="segment-label-hover-group">
           <button
             type="button"
-            className={`segment-pill-label segment-pill-label--${tierClass}${selected}${expanded}${saturated}${subFocusClass}${underlayClass}${pill.conflictKind ? ` is-conflict-${pill.conflictKind}` : ''}`}
+            className={`segment-pill-label segment-pill-label--${tierClass}${selected}${expanded}${saturated}${subFocusClass}${underlayClass}${pill.conflictKind ? ` is-conflict-${pill.conflictKind}` : ''}${pill.detailKind ? ` is-detail-kind-${pill.detailKind}` : ''}`}
             aria-expanded={showExpanded}
             aria-label={pill.full}
             title={showExpanded ? undefined : pill.full}
@@ -225,8 +235,12 @@ function SegmentLabelButton({
                 <span className="segment-label-conflict-icon" aria-hidden>
                   {conflictIcon}
                 </span>
+              ) : detailIcon ? (
+                <span className="segment-label-detail-icon" aria-hidden>
+                  {detailIcon}
+                </span>
               ) : null}
-              <span className="segment-label-short">{showExpanded ? pill.full : pill.short}</span>
+              <span className="segment-label-short">{displayShort}</span>
             </span>
           </button>
           {showActions ? (
@@ -242,7 +256,9 @@ function SegmentLabelButton({
             />
           ) : null}
         </div>
-        <span className="segment-label-detail">{pill.span}</span>
+        <span className="segment-label-detail">
+          {pill.detailSubtitle ? `${pill.span} · ${pill.detailSubtitle}` : pill.span}
+        </span>
       </div>
     )
   }
@@ -279,9 +295,15 @@ function SegmentLabelButton({
             <span className="segment-label-conflict-icon" aria-hidden>
               <IconExplosion />
             </span>
+          ) : ext.detailKind ? (
+            <span className="segment-label-detail-icon" aria-hidden>
+              <DetailEventIcon kind={ext.detailKind} size={11} />
+            </span>
           ) : null}
           <span className="segment-label-short">{showExpanded ? ext.full : ext.short}</span>
-          <span className="segment-label-detail segment-label-detail--stacked">{ext.span}</span>
+          <span className="segment-label-detail segment-label-detail--stacked">
+            {ext.detailSubtitle ? `${ext.span} · ${ext.detailSubtitle}` : ext.span}
+          </span>
         </button>
         {showActions ? (
           <SegmentLabelActions
@@ -359,7 +381,10 @@ function DetailClusterCard({
                   handleItemDoubleClick(item)
                 }}
               >
-                {item.short}
+                <span className="segment-detail-cluster-icon" aria-hidden>
+                  <DetailEventIcon kind={item.kind} size={10} />
+                </span>
+                {item.title}
               </button>
             </span>
           ))}
@@ -469,6 +494,24 @@ export function SegmentAnnotations({
   )
   const [parentTitleHover, setParentTitleHover] = useState(false)
   const [relatedTooltipHover, setRelatedTooltipHover] = useState(false)
+  const [highlightsHovered, setHighlightsHovered] = useState(false)
+  const highlightHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const setHighlightsHover = (hovered: boolean) => {
+    if (highlightHideTimerRef.current) {
+      clearTimeout(highlightHideTimerRef.current)
+      highlightHideTimerRef.current = null
+    }
+    if (hovered) {
+      setHighlightsHovered(true)
+      return
+    }
+    // Brief delay so the pointer can move from a highlight chip onto a cluster card.
+    highlightHideTimerRef.current = setTimeout(() => {
+      highlightHideTimerRef.current = null
+      setHighlightsHovered(false)
+    }, 180)
+  }
 
   const resetDeps = `${viewport.timeMin}:${viewport.timeMax}:${plotWidth}`
   const [prevResetDeps, setPrevResetDeps] = useState(resetDeps)
@@ -486,6 +529,7 @@ export function SegmentAnnotations({
       setDismissedSubAnnotationIds(new Set())
       setParentTitleHover(false)
       setRelatedTooltipHover(false)
+      setHighlightsHovered(false)
     }
   }
 
@@ -618,6 +662,12 @@ export function SegmentAnnotations({
         onOpenSocialStory != null &&
         buildSocialStoryIdea(row.node, storyNodes) !== null
       const conflictKind = segmentConflictKind(row.node)
+      const detailKind =
+        typeof row.node.metadata?.detailKind === 'string' ? row.node.metadata.detailKind : null
+      const detailSubtitle =
+        typeof row.node.metadata?.detailSubtitle === 'string'
+          ? row.node.metadata.detailSubtitle
+          : null
 
       if (!isUnderlay && labelBarW < NARROW_BAR_MAX_PX) {
         const extTop = row.y + row.barHeight / 2
@@ -639,6 +689,8 @@ export function SegmentAnnotations({
           showActions,
           socialStoryAvailable,
           conflictKind,
+          detailKind,
+          detailSubtitle,
         }
         if (target === 'subFocus') {
           subFocus.push({ kind: 'external', item: extItem })
@@ -689,6 +741,8 @@ export function SegmentAnnotations({
         socialStoryAvailable,
         isUnderlay,
         conflictKind,
+        detailKind,
+        detailSubtitle,
       }
       if (target === 'subFocus') {
         subFocus.push({ kind: 'pill', item: pillItem })
@@ -795,15 +849,28 @@ export function SegmentAnnotations({
 
   return (
     <div className="segment-annotations">
-      {expandedClip ? (
+      {groupBounds && expandedNodeId && expandedDetails.length > 0 ? (
+        <SegmentExpandHighlights
+          events={expandedDetails}
+          bounds={groupBounds}
+          viewport={viewport}
+          scaleMode={scaleMode}
+          plotWidth={plotWidth}
+          tierLabelWidth={tierLabelWidth}
+          onHoverChange={setHighlightsHover}
+        />
+      ) : null}
+      {expandedClip && highlightsHovered ? (
         <div
-          className="segment-expanded-clip"
+          className="segment-expanded-clip is-highlight-revealed"
           style={{
             top: expandedClip.clipTop,
             left: expandedClip.clipLeft,
             width: expandedClip.width,
             height: expandedClip.height,
           }}
+          onPointerEnter={() => setHighlightsHover(true)}
+          onPointerLeave={() => setHighlightsHover(false)}
         >
           {visibleDetailClusters.map((cluster) => (
             <DetailClusterCard

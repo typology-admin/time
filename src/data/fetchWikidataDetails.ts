@@ -12,8 +12,8 @@ interface PropertySpec {
 }
 
 const PROPERTY_SPECS: PropertySpec[] = [
-  { pid: 'P569', kind: 'event', title: () => 'Born', mode: 'time' },
-  { pid: 'P570', kind: 'event', title: () => 'Died', mode: 'time' },
+  { pid: 'P569', kind: 'birth', title: () => 'Born', mode: 'time' },
+  { pid: 'P570', kind: 'death', title: () => 'Died', mode: 'time' },
   { pid: 'P19', kind: 'location', title: (l) => `Born in ${l}`, mode: 'entity', parentSpanFallback: true },
   { pid: 'P20', kind: 'location', title: (l) => `Died in ${l}`, mode: 'entity', parentSpanFallback: true },
   { pid: 'P937', kind: 'location', title: (l) => `Worked in ${l}`, mode: 'entity-range', parentSpanFallback: true },
@@ -23,11 +23,12 @@ const PROPERTY_SPECS: PropertySpec[] = [
   { pid: 'P737', kind: 'relationship', title: (l) => `Influenced by ${l}`, mode: 'entity', parentSpanFallback: true },
   { pid: 'P802', kind: 'relationship', title: (l) => `Student of ${l}`, mode: 'entity', parentSpanFallback: true },
   { pid: 'P3342', kind: 'relationship', title: (l) => `${l}`, mode: 'entity', parentSpanFallback: true },
-  { pid: 'P26', kind: 'relationship', title: (l) => `Spouse: ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P26', kind: 'marriage', title: (l) => `Married ${l}`, mode: 'entity', parentSpanFallback: true },
   { pid: 'P22', kind: 'family', title: (l) => `Father: ${l}`, mode: 'entity', parentSpanFallback: true },
   { pid: 'P25', kind: 'family', title: (l) => `Mother: ${l}`, mode: 'entity', parentSpanFallback: true },
-  { pid: 'P40', kind: 'family', title: (l) => `Child: ${l}`, mode: 'entity', parentSpanFallback: true },
-  { pid: 'P800', kind: 'work', title: (l) => l, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P40', kind: 'child', title: (l) => `Child: ${l}`, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P800', kind: 'publication', title: (l) => l, mode: 'entity', parentSpanFallback: true },
+  { pid: 'P166', kind: 'award', title: (l) => l, mode: 'entity', parentSpanFallback: true },
   { pid: 'P527', kind: 'work', title: (l) => l, mode: 'entity-range', parentSpanFallback: true },
   { pid: 'P39', kind: 'event', title: (l) => l, mode: 'entity-range', parentSpanFallback: true },
   { pid: 'P112', kind: 'event', title: (l) => `Founded by ${l}`, mode: 'entity', parentSpanFallback: true },

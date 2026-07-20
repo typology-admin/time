@@ -79,6 +79,26 @@ export const RELATED_SLUGS_BY_SLUG: Record<string, string[]> = {
     'byzantine',
     'jesus',
   ],
+  'rome-republic': [
+    'caesar',
+    'cicero',
+    'pompey',
+    'mark-antony',
+    'scipio-africanus',
+    'spartacus',
+    'cleopatra',
+    'greece',
+    'roman',
+  ],
+  'holy-roman': [
+    'charlemagne',
+    'frederick-great',
+    'habsburg',
+    'prussia',
+    'napoleon',
+    'germany-unified',
+    'de-chancellor-bismarck',
+  ],
   impressionism: ['post-impression', 'monet', 'van-gogh'],
   'post-impression': ['impressionism', 'monet', 'van-gogh', 'baroque'],
   'van-gogh': ['monet', 'post-impression', 'impressionism', 'rembrandt'],
@@ -175,6 +195,28 @@ function facetMatchesMovement(
   return anchorCategory === nodeFacet
 }
 
+/** Match office/cultural facets to era region slugs (e.g. rome-republic ↔ roman-republic). */
+function personMatchesEraRegion(anchor: TimelineNode, node: TimelineNode): boolean {
+  if (node.entity_type !== 'person') return false
+  const regionKey =
+    (typeof anchor.metadata?.region === 'string' ? anchor.metadata.region : null) ??
+    demoSlugFromNodeId(anchor.id)
+  if (!regionKey) return false
+
+  const facet = node.metadata?.facet
+  if (typeof facet !== 'string') return false
+  if (facet === regionKey) return true
+
+  const regionAliases: Record<string, string[]> = {
+    'rome-republic': ['roman-republic'],
+    roman: ['roman-empire', 'classical-rome'],
+    han: ['han-dynasty', 'classical-han'],
+    ottoman: ['ottoman-sultanate', 'classical-ottoman'],
+    'holy-roman': ['habsburg'],
+  }
+  return regionAliases[regionKey]?.includes(facet) ?? false
+}
+
 /** People & events whose spans overlap a movement/era and share its cultural lane. */
 function autoRelatedForMovementOrEra(
   anchor: TimelineNode,
@@ -204,6 +246,9 @@ function autoRelatedForMovementOrEra(
     if (node.entity_type === 'person') {
       if (overlap < MOVEMENT_PERSON_OVERLAP_YEARS) continue
       if (facetMatchesMovement(anchorCategory, anchorFacet, nodeFacet)) {
+        out.add(node.id)
+      }
+      if (personMatchesEraRegion(anchor, node)) {
         out.add(node.id)
       }
       continue

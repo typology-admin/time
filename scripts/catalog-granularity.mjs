@@ -80,7 +80,7 @@ export const GRANULARITY_CATALOG = [
   // tier_6_science
   ['heliocentrism', 'event', 'De revolutionibus published', 1543, 1543, 'tier_6_science', 'science', 'Q6190b', 'europe'],
   ['principia', 'event', 'Principia published', 1687, 1687, 'tier_6_science', 'science', 'Q935b', 'europe'],
-  ['plate-tectonics', 'event', 'Plate tectonics accepted', 1965, 1965, 'tier_6_science', 'science', 'Q764', 'global'],
+  ['plate-tectonics-accepted', 'event', 'Plate tectonics accepted', 1965, 1965, 'tier_6_science', 'science', 'Q764', 'global'],
   ['human-genome', 'event', 'Human Genome Project completed', 2003, 2003, 'tier_6_science', 'science', 'Q7197', 'global'],
   ['pragmatism', 'movement', 'American pragmatism', 1870, 1950, 'tier_6_science', 'philosophy', 'Q7333', 'americas'],
   ['analytic-phil', 'movement', 'Analytic philosophy', 1900, 2026, 'tier_6_science', 'philosophy', 'Q7334', 'europe'],

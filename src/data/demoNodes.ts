@@ -16,9 +16,18 @@ type CatalogRow = [
   facet?: string | null,
 ]
 
-/** Client-side demo mesh (merged with API results; works offline). */
-export const DEMO_TIMELINE_NODES: TimelineNode[] = (catalog as CatalogRow[]).map(
-  ([slug, entityType, title, timeStart, timeEnd, lodTier, category, wikidataId, facet]) => ({
+function catalogRowToNode(
+  slug: string,
+  entityType: string,
+  title: string,
+  timeStart: number,
+  timeEnd: number,
+  lodTier: LodTier,
+  category: string,
+  wikidataId: string,
+  facet?: string | null,
+): TimelineNode {
+  return {
     id: `demo-${slug}`,
     mesh_source: 'global' as const,
     owner_id: null,
@@ -43,8 +52,21 @@ export const DEMO_TIMELINE_NODES: TimelineNode[] = (catalog as CatalogRow[]).map
         : {}),
     },
     wikidata_id: wikidataId,
-  }),
-)
+  }
+}
+
+/** Client-side demo mesh (merged with API results; works offline). */
+export const DEMO_TIMELINE_NODES: TimelineNode[] = (() => {
+  const seen = new Set<string>()
+  const nodes: TimelineNode[] = []
+  for (const row of catalog as CatalogRow[]) {
+    const slug = row[0]
+    if (seen.has(slug)) continue
+    seen.add(slug)
+    nodes.push(catalogRowToNode(...row))
+  }
+  return nodes
+})()
 
 export function demoNodesInViewport(viewport: ViewportBounds): TimelineNode[] {
   return DEMO_TIMELINE_NODES.filter((n) => nodeOverlapsViewport(n, viewport))

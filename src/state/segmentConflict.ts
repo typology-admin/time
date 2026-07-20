@@ -23,6 +23,7 @@ export const WAR_DEMO_SLUGS = new Set([
 /** Pandemics, extinctions, and major disasters — explosion / blast marker. */
 export const CATASTROPHE_DEMO_SLUGS = new Set([
   'black-death',
+  'black-death-health',
   'covid',
   '1918-flu',
   'cholera-pandemics',

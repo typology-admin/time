@@ -1,4 +1,3 @@
-import { detailKindPrefix, detailLabelPrefix } from '../../data/segmentDetails'
 import type { SegmentDetailKind, UndatedDetailAnnotation } from '../../data/segmentDetails'
 import type { ViewportBounds, TimeScaleMode } from '../../data/types/timeline'
 import {
@@ -13,11 +12,11 @@ export const PARENT_THUMB_SIZE = 36
 const THUMB_INSET = 6
 
 const CLUSTER_MAX_ITEMS = 14
-const CLUSTER_MAX_WIDTH = 172
+const CLUSTER_MAX_WIDTH = 280
 /** Vertical padding on `.segment-detail-cluster` (3px top + 3px bottom). */
 const CLUSTER_PAD_V = 6
-/** Single inline row (time + items + dismiss). */
-const CLUSTER_ROW_H = 14
+/** Base row height; wraps grow via CSS. */
+const CLUSTER_ROW_H = 18
 const CLUSTER_BAR_GAP = 2
 const SEGMENT_START_VISIBLE_PAD = 8
 
@@ -68,11 +67,6 @@ function clusterTimeLabel(rows: LaidOutNode[]): string {
   const e = rows[0].node.time_end
   if (Math.abs(e - s) < 0.25) return formatTickYear(s)
   return `${formatTickYear(s)} – ${formatTickYear(e)}`
-}
-
-function shortTitle(title: string, maxLen = 32): string {
-  if (title.length <= maxLen) return title
-  return `${title.slice(0, maxLen - 1)}…`
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- reserved for variable-height clusters
@@ -225,7 +219,7 @@ export function layoutDetailClusters(
       id: r.node.id,
       nodeId: r.node.id,
       title: r.node.title,
-      short: shortTitle(`${detailLabelPrefix(r.node)}${r.node.title}`, 24),
+      short: r.node.title,
       kind: (r.node.metadata?.detailKind as SegmentDetailKind) ?? 'event',
       wikidataId: r.node.wikidata_id,
     }))
@@ -335,7 +329,7 @@ export function layoutUndatedDetailCluster(
     id: entry.id,
     nodeId: `${expandedNodeId}--undated-${entry.id}`,
     title: entry.title,
-    short: shortTitle(`${detailKindPrefix(entry.kind)}${entry.title}`, 24),
+    short: entry.title,
     kind: entry.kind,
     wikidataId: entry.wikidataId,
   }))
