@@ -810,12 +810,17 @@ export function detailNodesForParent(
   )
   return remaining.map((d) => {
     const usePublicationYear =
-      (d.kind === 'work' || d.kind === 'publication' || d.kind === 'award') &&
+      (d.kind === 'work' || d.kind === 'publication') &&
       typeof d.relatedTimeStart === 'number' &&
       typeof d.relatedTimeEnd === 'number' &&
       !spansMatchParent(d.relatedTimeStart, d.relatedTimeEnd, parent)
     const time_start = usePublicationYear ? d.relatedTimeStart! : d.time_start
     const time_end = usePublicationYear ? d.relatedTimeEnd! : d.time_end
+    // Drop details that still land outside the parent lifespan (bad static / legacy data).
+    const margin = parentSpanMargin(parent)
+    if (time_end < parent.time_start - margin || time_start > parent.time_end + margin) {
+      return null
+    }
     const title =
       (d.kind === 'work' || d.kind === 'publication') && d.relatedTitle
         ? d.relatedTitle
@@ -839,7 +844,7 @@ export function detailNodesForParent(
       },
       wikidata_id: d.relatedQid ?? null,
     }
-  })
+  }).filter((node): node is NonNullable<typeof node> => node != null)
 }
 
 export function undatedDetailAnnotationsForParent(
@@ -879,6 +884,10 @@ export const HIGHLIGHT_DETAIL_KINDS = new Set<SegmentDetailKind>([
   'award',
   'publication',
   'work',
+  'event',
+  'location',
+  'family',
+  'relationship',
 ])
 
 export function detailKindPrefix(kind: SegmentDetailKind): string {

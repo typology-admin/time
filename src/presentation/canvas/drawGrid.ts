@@ -189,7 +189,7 @@ function drawExpandedSegmentAxis(
   if (!group) return
 
   const { parent, bottom } = group
-  const axisTop = bottom + SEGMENT_AXIS_GAP
+  const axisTop = bottom + (layout.highlightRevealHeight ?? 0) + SEGMENT_AXIS_GAP
   const axisH = SEGMENT_AXIS_HEIGHT
   const x0 = yearToX(parent.node.time_start, viewport, width, scaleMode)
   const x1 = yearToX(parent.node.time_end, viewport, width, scaleMode)
@@ -383,7 +383,14 @@ export function drawExpandedSegmentBackdrop(
 ): void {
   if (!expandedNodeId) return
 
-  const bounds = expandedGroupBounds(layout.rows, expandedNodeId, viewport, width, scaleMode)
+  const bounds = expandedGroupBounds(
+    layout.rows,
+    expandedNodeId,
+    viewport,
+    width,
+    scaleMode,
+    layout.highlightRevealHeight ?? 0,
+  )
   if (!bounds) return
 
   const left = Math.max(bounds.x0, tierLabelWidth)

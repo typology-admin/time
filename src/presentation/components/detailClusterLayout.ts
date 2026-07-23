@@ -186,7 +186,14 @@ export function layoutDetailClusters(
 ): DetailClusterAnnotation[] {
   if (!expandedNodeId || plotWidth <= 0) return []
 
-  const bounds = expandedGroupBounds(layout.rows, expandedNodeId, viewport, plotWidth, scaleMode)
+  const bounds = expandedGroupBounds(
+    layout.rows,
+    expandedNodeId,
+    viewport,
+    plotWidth,
+    scaleMode,
+    layout.highlightRevealHeight ?? 0,
+  )
   if (!bounds) return []
 
   const detailRows = layout.rows.filter(
@@ -315,7 +322,14 @@ export function layoutUndatedDetailCluster(
   const parentRow = layout.rows.find((r) => r.node.id === expandedNodeId && !r.isDetail)
   if (!parentRow) return null
 
-  const bounds = expandedGroupBounds(layout.rows, expandedNodeId, viewport, plotWidth, scaleMode)
+  const bounds = expandedGroupBounds(
+    layout.rows,
+    expandedNodeId,
+    viewport,
+    plotWidth,
+    scaleMode,
+    layout.highlightRevealHeight ?? 0,
+  )
   if (!bounds) return null
 
   const geom = rowBarGeom(parentRow, viewport, plotWidth, scaleMode)

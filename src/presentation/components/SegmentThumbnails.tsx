@@ -43,6 +43,7 @@ export function SegmentThumbnails({
       viewport,
       plotWidth,
       scaleMode,
+      layout.highlightRevealHeight ?? 0,
     )
     const chrome = expandedParentChrome(
       parentRow,
@@ -53,7 +54,7 @@ export function SegmentThumbnails({
       bounds,
     )
     return { left: chrome.thumbLeft, top: chrome.thumbTop }
-  }, [parentRow, layout.rows, expandedNodeId, plotWidth, viewport, scaleMode, tierLabelWidth])
+  }, [parentRow, layout.rows, layout.highlightRevealHeight, expandedNodeId, plotWidth, viewport, scaleMode, tierLabelWidth])
 
   if (!expandedNodeId || !parentRow || !placement) return null
 

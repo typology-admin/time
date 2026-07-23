@@ -1858,7 +1858,8 @@ body,
 }
 
 .timeline-nav-dock-panel,
-.timeline-nav-dock-fab {
+.timeline-nav-dock-fab,
+.timeline-nav-dock-fab-row {
   pointer-events: auto;
 }
 
@@ -3125,10 +3126,11 @@ body,
 }
 
 .segment-expanded-clip.is-highlight-revealed {
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .segment-expanded-clip.is-highlight-revealed .segment-detail-cluster-wrap {
+  pointer-events: auto;
   animation: segment-cluster-fade-in 120ms ease-out;
 }
 
@@ -3157,6 +3159,33 @@ body,
 .segment-detail-connector path {
   stroke: currentColor;
   stroke-linecap: round;
+}
+
+.segment-detail-connector--label {
+  color: hsl(var(--muted-foreground) / 0.55);
+}
+
+.segment-detail-label-wrap {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.segment-detail-label-wrap .segment-sub-annotation-wrap {
+  pointer-events: auto;
+}
+
+.segment-detail-label-wrap.is-dragging .segment-detail-connector--label {
+  color: hsl(var(--muted-foreground) / 0.85);
+}
+
+.segment-sub-annotation-wrap--draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.segment-detail-label-wrap.is-dragging .segment-sub-annotation-wrap--draggable {
+  cursor: grabbing;
 }
 
 .segment-detail-cluster {
@@ -3269,6 +3298,15 @@ body,
   transform: translateY(-50%);
 }
 
+.segment-sub-annotation-wrap--detail {
+  z-index: 12;
+  opacity: 0.92;
+}
+
+.segment-sub-annotation-wrap--detail .segment-annotation-external {
+  font-size: 10px;
+}
+
 .segment-sub-annotation-wrap > .segment-annotation-dismiss {
   position: absolute;
   top: -7px;
@@ -3281,6 +3319,21 @@ body,
   position: relative;
   top: auto !important;
   left: auto !important;
+  transform: none;
+}
+
+.segment-sub-annotation-wrap .segment-external-label-wrap,
+.segment-sub-annotation-wrap .segment-pill-label-wrap {
+  position: relative;
+  top: auto !important;
+  left: auto !important;
+  transform: none;
+}
+
+.segment-external-label-wrap.is-flow {
+  position: relative;
+  top: auto;
+  left: auto;
   transform: none;
 }
 
@@ -3341,10 +3394,7 @@ body,
 }
 
 .segment-expand-hover-band {
-  position: absolute;
-  z-index: 3;
-  pointer-events: auto;
-  background: transparent;
+  display: none;
 }
 
 .segment-expand-backdrop-img {
@@ -3384,11 +3434,19 @@ body,
 
 .segment-expand-highlight-column {
   position: absolute;
-  pointer-events: none;
+  pointer-events: auto;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* Local hit target — not the whole expanded segment. */
+.segment-expand-highlight-column::before {
+  content: '';
+  position: absolute;
+  inset: -10px -18px;
+  z-index: 0;
 }
 
 .segment-expand-highlight-yearline {
@@ -3408,8 +3466,8 @@ body,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 76px;
+  gap: 6px;
+  width: 72px;
 }
 
 .segment-expand-highlight {
@@ -3420,6 +3478,7 @@ body,
   align-items: center;
   gap: 2px;
   width: 72px;
+  flex-shrink: 0;
   padding: 0;
   margin: 0;
   border: none;
@@ -3813,6 +3872,60 @@ body,
   box-shadow:
     0 8px 28px rgba(0, 0, 0, 0.12),
     0 1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+
+.timeline-nav-dock-fab-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline-nav-dock-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeline-nav-dock-zoom-btn {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  font: 600 18px/1 var(--font-sans);
+  color: var(--color-fg);
+  background: transparent;
+  border: 1px solid hsl(var(--border) / 0.55);
+  border-radius: 50%;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+
+.timeline-nav-dock-zoom-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--nav-dock-bg);
+  -webkit-backdrop-filter: blur(var(--nav-dock-blur)) saturate(1.75);
+  backdrop-filter: blur(var(--nav-dock-blur)) saturate(1.75);
+  pointer-events: none;
+}
+
+.timeline-nav-dock-zoom-btn:hover {
+  filter: brightness(1.04);
+}
+
+.timeline-nav-dock-zoom-btn:active {
+  transform: scale(0.96);
 }
 
 .timeline-nav-dock-fab > * {

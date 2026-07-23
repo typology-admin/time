@@ -51,6 +51,7 @@ function segmentCenterY(
       viewport,
       plotWidth,
       scaleMode,
+      layout.highlightRevealHeight ?? 0,
     )
     if (bounds) return (bounds.yTop + bounds.yBottom) / 2
   }
@@ -253,6 +254,12 @@ export function TimelineCanvas({
     480,
   )
 
+  const [highlightRevealHeight, setHighlightRevealHeight] = useState(0)
+
+  useEffect(() => {
+    setHighlightRevealHeight(0)
+  }, [expandedNodeId, viewport.timeMin, viewport.timeMax])
+
   const layout = useMemo(
     () =>
       layoutTimeline(
@@ -265,11 +272,13 @@ export function TimelineCanvas({
           activeThemeId,
           collectionSourceId,
           themeAnchorIds,
+          highlightRevealHeight,
+          viewport,
         },
         displayTiers,
         rowLayoutMode,
       ),
-    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails, activeThemeId, collectionSourceId, themeAnchorIds, displayTiers, rowLayoutMode],
+    [nodes, expansion, expandedNodeId, selectedNodeId, expandedDetails, activeThemeId, collectionSourceId, themeAnchorIds, displayTiers, rowLayoutMode, highlightRevealHeight, viewport],
   )
 
   const resolveSegmentNode = useCallback(
@@ -855,6 +864,7 @@ export function TimelineCanvas({
               onExpandSegment={expandFromLabel}
               onExpandCollection={expandCollectionFromLabel}
               onRequestDetailWikipedia={onRequestDetailWikipedia}
+              onHighlightRevealHeightChange={setHighlightRevealHeight}
               onRequestWikipediaOverview={
                 onRequestWikipediaOverview
                   ? (nodeId, anchor) => {

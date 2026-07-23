@@ -413,18 +413,25 @@ export function TimelineShell() {
         setSelectedNodeId(parentKey)
         return
       }
+      // Leave prior "expand related" focus so this segment can open as a first-class parent.
+      if (collectionSourceId && collectionSourceId !== parentKey) {
+        clearCollection()
+      }
       setSocialStoryHash(null)
       setSelectedNodeId(node.metadata?.isDetail ? parentKey : node.id)
       setExpandedNodeId(parentKey)
       void ensureDetails(parentNode)
     },
-    [nodes, ensureDetails, resolveParent, expandedNodeId],
+    [nodes, ensureDetails, resolveParent, expandedNodeId, collectionSourceId, clearCollection],
   )
 
   const handleExpandCollection = useCallback(
     (node: TimelineNode) => {
       const parentKey = segmentParentId(node)
       const parentNode = resolveParent(node, rawWithCollection)
+      if (expandedNodeId && expandedNodeId !== parentKey) {
+        setExpandedNodeId(null)
+      }
       setSelectedNodeId(parentKey)
       void ensureCollection(
         parentNode,
@@ -434,7 +441,14 @@ export function TimelineShell() {
         revealBands(tiersNeededForCollection(result.nodes))
       })
     },
-    [rawWithCollection, ensureCollection, zoom.viewport, revealBands, resolveParent],
+    [
+      rawWithCollection,
+      ensureCollection,
+      zoom.viewport,
+      revealBands,
+      resolveParent,
+      expandedNodeId,
+    ],
   )
 
   const openWikipediaOverview = useCallback(
@@ -825,6 +839,8 @@ export function TimelineShell() {
             >
               {auth.profile ? auth.profile.displayName ?? t.chrome.account : t.chrome.signIn}
             </button>
+            <LanguageSelect locale={locale} onChange={setLocale} languageLabel={t.language.label} />
+            <ThemeToggle theme={theme} onToggle={toggleTheme} labels={t.theme} />
             <button
               type="button"
               className="timeline-chrome-btn"
@@ -832,8 +848,6 @@ export function TimelineShell() {
             >
               {t.chrome.about}
             </button>
-            <LanguageSelect locale={locale} onChange={setLocale} languageLabel={t.language.label} />
-            <ThemeToggle theme={theme} onToggle={toggleTheme} labels={t.theme} />
             <VersionBadge inline />
           </div>
         </div>

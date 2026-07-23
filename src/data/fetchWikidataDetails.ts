@@ -144,12 +144,15 @@ function standaloneRelatedSpan(
 function resolveEntityClaimYears(
   claim: WikidataClaim,
   relatedEntity: WikidataEntity | undefined,
+  kind: SegmentDetailKind,
 ): { start: number; end: number } | null {
   const qualStart = qualifierYear(claim, 'P580') ?? qualifierYear(claim, 'P585')
   const qualEnd = qualifierYear(claim, 'P582')
   if (qualStart != null) {
     return { start: qualStart, end: qualEnd ?? qualStart }
   }
+  // Awards: never use the prize’s founding/inception year as the receipt date.
+  if (kind === 'award') return null
   return yearsFromRelatedEntity(relatedEntity)
 }
 
@@ -283,7 +286,7 @@ export async function fetchWikidataSegmentDetails(
 
   for (const item of pendingEntities) {
     const relatedEntity = related[item.entityQid]
-    let resolved = resolveEntityClaimYears(item.claim, relatedEntity)
+    let resolved = resolveEntityClaimYears(item.claim, relatedEntity, item.spec.kind)
     let dateSource: SegmentDetailDateSource = 'resolved'
     if (!resolved && item.spec.parentSpanFallback !== false) {
       resolved = { start: parent.time_start, end: parent.time_end }

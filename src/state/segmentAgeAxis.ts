@@ -92,15 +92,18 @@ export function expandedGroupBounds(
   viewport: ViewportBounds,
   plotWidth: number,
   scaleMode: 'linear' | 'log',
+  /** Extra px under detail lanes (highlight “more” / label stacks) without moving stubs. */
+  revealExtraPx = 0,
 ): ExpandedGroupBounds | null {
   const group = expandedGroupBottom(rows, expandedNodeId)
   if (!group) return null
   const { x0, x1 } = segmentAxisXBounds(group.parent.node, viewport, plotWidth, scaleMode)
+  const detailsBottom = group.bottom + Math.max(0, revealExtraPx)
   return {
     parent: group.parent,
     yTop: group.parent.y,
-    detailsBottom: group.bottom,
-    yBottom: group.bottom + SEGMENT_AXIS_GAP + SEGMENT_AXIS_HEIGHT,
+    detailsBottom,
+    yBottom: detailsBottom + SEGMENT_AXIS_GAP + SEGMENT_AXIS_HEIGHT,
     x0: Math.min(x0, x1),
     x1: Math.max(x0, x1),
   }
@@ -133,6 +136,24 @@ export function expandedNodeIdSet(rows: LaidOutNode[], expandedNodeId: string | 
     }
   }
   return ids
+}
+
+/** Push rows below the expanded group so reveal padding fits under detail lanes. */
+export function shiftRowsForHighlightReveal(
+  rows: LaidOutNode[],
+  expandedNodeId: string | null,
+  extraPx: number,
+): void {
+  if (!expandedNodeId || extraPx <= 0) return
+  const group = expandedGroupBottom(rows, expandedNodeId)
+  if (!group) return
+  const keep = expandedNodeIdSet(rows, expandedNodeId)
+  const threshold = group.bottom - 0.5
+  for (const row of rows) {
+    if (!keep.has(row.node.id) && row.y >= threshold) {
+      row.y += extraPx
+    }
+  }
 }
 
 /** Push non-expanded rows down so the segment age axis does not overlap them. */

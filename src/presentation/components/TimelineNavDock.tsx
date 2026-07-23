@@ -73,6 +73,8 @@ export function TimelineNavDock({
   onLodBandsChanged,
   onMeshRefresh,
   onAddTemporaryNode,
+  onZoomIn,
+  onZoomOut,
   ...navProps
 }: TimelineNavDockProps) {
   const { t } = useLocale()
@@ -126,19 +128,41 @@ export function TimelineNavDock({
   return (
     <div className={`timeline-nav-dock${collapsed ? ' is-collapsed' : ''}`}>
       {collapsed ? (
-        <button
-          type="button"
-          className="timeline-nav-dock-fab"
-          onClick={expand}
-          aria-expanded={false}
-          aria-controls="timeline-nav-panel"
-          title={t.nav.showNav}
-        >
-          <span className="timeline-nav-dock-fab-icon" aria-hidden>
-            ⏱
-          </span>
-          <span className="timeline-nav-dock-fab-label">{t.nav.navigateTime}</span>
-        </button>
+        <div className="timeline-nav-dock-fab-row">
+          <button
+            type="button"
+            className="timeline-nav-dock-fab"
+            onClick={expand}
+            aria-expanded={false}
+            aria-controls="timeline-nav-panel"
+            title={t.nav.showNav}
+          >
+            <span className="timeline-nav-dock-fab-icon" aria-hidden>
+              ⏱
+            </span>
+            <span className="timeline-nav-dock-fab-label">{t.nav.navigateTime}</span>
+          </button>
+          <div className="timeline-nav-dock-zoom" role="group" aria-label={t.nav.zoom}>
+            <button
+              type="button"
+              className="timeline-nav-dock-zoom-btn"
+              onClick={onZoomOut}
+              title={t.nav.zoomOut}
+              aria-label={t.nav.zoomOut}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="timeline-nav-dock-zoom-btn"
+              onClick={onZoomIn}
+              title={t.nav.zoomIn}
+              aria-label={t.nav.zoomIn}
+            >
+              +
+            </button>
+          </div>
+        </div>
       ) : (
         <>
           <button
@@ -218,6 +242,8 @@ export function TimelineNavDock({
             ) : null}
             <TimelineNavBar
               {...navProps}
+              onZoomIn={onZoomIn}
+              onZoomOut={onZoomOut}
               hideTitle
               rangesPanelOpen={rangesPanelOpen}
               personalSegment={personalSegment}

@@ -31,7 +31,7 @@ export function SegmentExpansionPanel({
   onClearCollection,
   onGroupModeChange,
 }: SegmentExpansionPanelProps) {
-  if (!node || node.metadata?.isDetail === true || node.metadata?.isCollectionExpand === true) {
+  if (!node || node.metadata?.isDetail === true) {
     return null
   }
 

@@ -233,7 +233,7 @@ export async function loadCollectionExpansion(
   viewport: ViewportBounds,
   groupMode: CollectionGroupMode = 'organization',
 ): Promise<CollectionLoadResult> {
-  if (parent.metadata?.isDetail === true || parent.metadata?.isCollectionExpand === true) {
+  if (parent.metadata?.isDetail === true) {
     return {
       nodes: [],
       summary: {

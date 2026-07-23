@@ -1,12 +1,14 @@
-import type { LodTier, TimelineNode } from '../../data/types/timeline'
+import type { LodTier, TimelineNode, ViewportBounds } from '../../data/types/timeline'
 import {
   expandedGroupBottom,
   shiftRowsForSegmentAxis,
+  shiftRowsForHighlightReveal,
   SEGMENT_AXIS_GAP,
   SEGMENT_AXIS_HEIGHT,
 } from '../../state/segmentAgeAxis'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
 import { detailNodesForParent, promotedRelatedNodesForParent } from '../../data/segmentDetails'
+import { nodeOverlapsViewport } from '../../state/effectiveNodeTime'
 import {
   buildSegmentHighlightState,
   emphasisForNode,
@@ -68,6 +70,10 @@ export interface TimelineLayoutOptions {
   collectionSourceId?: string | null
   themeAnchorIds?: readonly string[]
   allLayoutNodes?: TimelineNode[]
+  /** Extra vertical space under the expanded parent for revealed highlight stacks. */
+  highlightRevealHeight?: number
+  /** Current time window — detail sub-rows outside it are omitted from layout. */
+  viewport?: ViewportBounds | null
 }
 
 /**
@@ -310,18 +316,28 @@ export interface TimelineLayout {
   bands: TierBandLayout[]
   rows: LaidOutNode[]
   plotHeight: number
+  /** Extra px under the expanded group for highlight/label stacks. */
+  highlightRevealHeight?: number
 }
 
 function nodesForLayout(
   nodes: TimelineNode[],
   expandedNodeId: string | null,
   expandedDetails: SegmentDetailEvent[],
+  viewport?: ViewportBounds | null,
 ): TimelineNode[] {
   if (!expandedNodeId || expandedDetails.length === 0) return nodes
   const parent = nodes.find((n) => n.id === expandedNodeId)
   if (!parent) return nodes
-  const detailNodes = detailNodesForParent(parent, expandedDetails)
-  const promotedNodes = promotedRelatedNodesForParent(parent, expandedDetails, nodes)
+  let detailNodes = detailNodesForParent(parent, expandedDetails)
+  // Only reserve vertical lanes for details that fall in the visible time window.
+  // Otherwise a zoomed-in view still grows a tall empty expand zone for off-screen events.
+  if (viewport) {
+    detailNodes = detailNodes.filter((n) => nodeOverlapsViewport(n, viewport))
+  }
+  const promotedNodes = promotedRelatedNodesForParent(parent, expandedDetails, nodes).filter(
+    (n) => !viewport || nodeOverlapsViewport(n, viewport),
+  )
   return [...nodes, ...detailNodes, ...promotedNodes]
 }
 
@@ -335,7 +351,12 @@ export function layoutTimeline(
 ): TimelineLayout {
   const expandedNodeId = layoutOptions.expandedNodeId ?? null
   const expandedDetails = layoutOptions.expandedDetails ?? []
-  const layoutNodes = nodesForLayout(nodes, expandedNodeId, expandedDetails)
+  const layoutNodes = nodesForLayout(
+    nodes,
+    expandedNodeId,
+    expandedDetails,
+    layoutOptions.viewport,
+  )
   const layoutOptionsWithNodes: TimelineLayoutOptions = {
     ...layoutOptions,
     allLayoutNodes: layoutNodes,
@@ -468,9 +489,15 @@ function finalizeTimelineLayout(
   layoutOptions: TimelineLayoutOptions,
 ): TimelineLayout {
   const expanded = layoutOptions.expandedNodeId ?? null
+  const reveal = layoutOptions.highlightRevealHeight ?? 0
+  shiftRowsForHighlightReveal(rows, expanded, reveal)
   shiftRowsForSegmentAxis(rows, expanded)
+  syncBandsAfterRowShifts(bands, rows, expanded, reveal)
 
   let totalHeight = plotHeight
+  for (const band of bands) {
+    totalHeight = Math.max(totalHeight, band.yTop + band.height)
+  }
   for (const row of rows) {
     totalHeight = Math.max(totalHeight, row.y + row.barHeight)
   }
@@ -479,12 +506,56 @@ function finalizeTimelineLayout(
     if (group) {
       totalHeight = Math.max(
         totalHeight,
-        group.bottom + SEGMENT_AXIS_GAP + SEGMENT_AXIS_HEIGHT + 6,
+        group.bottom + reveal + SEGMENT_AXIS_GAP + SEGMENT_AXIS_HEIGHT + 6,
       )
     }
   }
 
-  return { bands, rows, plotHeight: totalHeight }
+  return { bands, rows, plotHeight: totalHeight, highlightRevealHeight: reveal }
+}
+
+/**
+ * Row shifts (expand reveal / age axis) move content without rewriting band boxes.
+ * Recompute each band from its rows so tier labels and band fills stay aligned.
+ */
+function syncBandsAfterRowShifts(
+  bands: TierBandLayout[],
+  rows: LaidOutNode[],
+  expandedNodeId: string | null,
+  reveal: number,
+): void {
+  if (bands.length === 0) return
+
+  const byBand = new Map<number, LaidOutNode[]>()
+  for (const row of rows) {
+    const list = byBand.get(row.tierBandIndex) ?? []
+    list.push(row)
+    byBand.set(row.tierBandIndex, list)
+  }
+
+  const group = expandedGroupBottom(rows, expandedNodeId)
+  const expandedBandIndex =
+    group && !group.parent.isDetail ? group.parent.tierBandIndex : null
+  const expandPad =
+    group != null ? reveal + SEGMENT_AXIS_GAP + SEGMENT_AXIS_HEIGHT : 0
+
+  for (const band of bands) {
+    const tierRows = byBand.get(band.tierBandIndex) ?? []
+    if (tierRows.length === 0) continue
+
+    const contentTop = Math.min(...tierRows.map((r) => r.y))
+    let contentBottom = Math.max(...tierRows.map((r) => r.y + r.barHeight))
+    if (expandedBandIndex === band.tierBandIndex && group) {
+      contentBottom = Math.max(contentBottom, group.bottom + expandPad)
+    }
+
+    // Whole-band slide (tiers below an expand): follow the rows.
+    if (contentTop > band.yTop + band.height - 0.5) {
+      band.yTop = Math.max(0, contentTop - LANE_PAD_TOP)
+    }
+
+    band.height = Math.max(band.height, contentBottom - band.yTop)
+  }
 }
 
 /** @deprecated Use computeTierLaneHeights via layoutTimeline; kept for tests if any. */
