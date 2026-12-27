@@ -1,6 +1,6 @@
 import type { LodTier, MeshSource, TimelineNode, ViewportBounds } from '../types/timeline'
 import { expandViewportForFetch } from '../../state/effectiveNodeTime'
-import { getInitError, getSupabase } from '../supabase/bootstrap'
+import { getInitError, getSupabase, initSupabase } from '../supabase/bootstrap'
 
 export interface FetchTimelineParams {
   viewport: ViewportBounds
@@ -15,6 +15,7 @@ export async function fetchTimelineNodes({
   mesh = 'global',
   ownerId = null,
 }: FetchTimelineParams): Promise<TimelineNode[]> {
+  await initSupabase()
   const configError = getInitError()
   if (configError) {
     throw new Error(configError)

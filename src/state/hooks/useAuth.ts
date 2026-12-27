@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Session, User } from '@supabase/supabase-js'
-import { getSupabase } from '../../data/supabase/bootstrap'
+import type { Session, User } from '../../data/supabase/client'
+import { getSupabase, initSupabase, tryGetSupabase } from '../../data/supabase/bootstrap'
 
 export type UserRole = 'viewer' | 'editor' | 'admin'
 
@@ -23,11 +23,11 @@ export function useAuth() {
     session: null,
     user: null,
     profile: null,
-    loading: !!getSupabase(),
+    loading: true,
   }))
 
   const loadProfile = useCallback(async (userId: string) => {
-    const supabase = getSupabase()
+    const supabase = tryGetSupabase()
     if (!supabase) return null
 
     const { data: timelineProfile, error: timelineError } = await supabase
@@ -73,51 +73,66 @@ export function useAuth() {
   }, [])
 
   useEffect(() => {
-    const supabase = getSupabase()
-    if (!supabase) {
-      return
-    }
-
     let cancelled = false
 
-    const applySession = async (session: Session | null) => {
-      if (cancelled) return
-      if (!session?.user) {
-        setState({ session: null, user: null, profile: null, loading: false })
+    const start = async () => {
+      await initSupabase()
+      const supabase = tryGetSupabase()
+      if (!supabase) {
+        if (!cancelled) setState({ session: null, user: null, profile: null, loading: false })
         return
       }
-      const profile = await loadProfile(session.user.id)
-      if (cancelled) return
-      setState({
-        session,
-        user: session.user,
-        profile,
-        loading: false,
+
+      const applySession = async (session: Session | null) => {
+        if (cancelled) return
+        if (!session?.user) {
+          setState({ session: null, user: null, profile: null, loading: false })
+          return
+        }
+        const profile = await loadProfile(session.user.id)
+        if (cancelled) return
+        setState({
+          session,
+          user: session.user,
+          profile,
+          loading: false,
+        })
+      }
+
+      void supabase.auth.getSession().then(({ data }) => applySession(data.session))
+
+      const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+        void applySession(session)
       })
+
+      return () => {
+        sub.subscription.unsubscribe()
+      }
     }
 
-    void supabase.auth.getSession().then(({ data }) => applySession(data.session))
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      void applySession(session)
+    let unsubscribe: (() => void) | undefined
+    void start().then((cleanup) => {
+      if (cancelled) {
+        cleanup?.()
+        return
+      }
+      unsubscribe = cleanup
     })
 
     return () => {
       cancelled = true
-      sub.subscription.unsubscribe()
+      unsubscribe?.()
     }
   }, [loadProfile])
 
   const signInWithPassword = useCallback(async (email: string, password: string) => {
     const supabase = getSupabase()
-    if (!supabase) throw new Error('Supabase not configured')
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) throw error
   }, [])
 
   const signUpWithPassword = useCallback(async (email: string, password: string) => {
     const supabase = getSupabase()
-    if (!supabase) throw new Error('Supabase not configured')
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -128,7 +143,7 @@ export function useAuth() {
   }, [])
 
   const signOut = useCallback(async () => {
-    const supabase = getSupabase()
+    const supabase = tryGetSupabase()
     if (!supabase) return
     await supabase.auth.signOut()
   }, [])

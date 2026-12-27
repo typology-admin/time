@@ -52,12 +52,13 @@ function drawReferenceMarkerLine(
   x: number,
   gridBottom: number,
   strokeStyle: string,
+  gridTop = 0,
 ): void {
   ctx.save()
   ctx.strokeStyle = strokeStyle
   ctx.lineWidth = 2.5
   ctx.beginPath()
-  ctx.moveTo(x + 0.5, 0)
+  ctx.moveTo(x + 0.5, gridTop)
   ctx.lineTo(x + 0.5, gridBottom)
   ctx.stroke()
   ctx.restore()
@@ -77,6 +78,8 @@ export interface DrawContext {
   plotHeight: number
   /** When set, vertical grid lines extend to at least this height (e.g. full viewport). */
   gridHeight?: number
+  /** Plot-space Y where the visible viewport starts (for viewport-sized canvases). */
+  gridTop?: number
   theme?: CanvasTheme
 }
 
@@ -262,11 +265,12 @@ export function drawTimelineGrid({
   scaleMode,
   plotHeight,
   gridHeight,
+  gridTop = 0,
   theme = getCanvasTheme(),
 }: DrawContext): void {
   const palette = canvasPalette(theme)
   const ticks = computeGridTicks(viewport, scaleMode)
-  /** Vertical grid lines span the full painted canvas (at least viewport height). */
+  /** Vertical grid lines span the visible painted canvas (at least viewport height). */
   const gridBottom = gridHeight ?? Math.max(height, plotHeight)
 
   for (const tick of ticks) {
@@ -274,7 +278,7 @@ export function drawTimelineGrid({
     ctx.strokeStyle = tick.major ? palette.gridMajor : palette.gridMinor
     ctx.lineWidth = tick.major ? 1.5 : 0.75
     ctx.beginPath()
-    ctx.moveTo(x + 0.5, 0)
+    ctx.moveTo(x + 0.5, gridTop)
     ctx.lineTo(x + 0.5, gridBottom)
     ctx.stroke()
   }
@@ -284,7 +288,7 @@ export function drawTimelineGrid({
     if (marker.year < timeMin || marker.year > timeMax) continue
     const x = yearToX(marker.year, viewport, width, scaleMode)
     if (x < -2 || x > width + 2) continue
-    drawReferenceMarkerLine(ctx, x, gridBottom, palette[marker.lineKey])
+    drawReferenceMarkerLine(ctx, x, gridBottom, palette[marker.lineKey], gridTop)
   }
 }
 
@@ -436,10 +440,16 @@ export function drawTimelineNodes(
     personalSegment?: PersonalSegment | null
     tierLabelWidth?: number
     expandedBackdropImage?: HTMLImageElement | null
+    viewTop?: number
+    viewBottom?: number
   },
 ): void {
   const { bands, rows } = layout
   if (bands.length === 0) return
+  const viewTop = options?.viewTop
+  const viewBottom = options?.viewBottom
+  const rowVisible = (y: number, barHeight: number) =>
+    viewTop == null || viewBottom == null || (y + barHeight >= viewTop && y <= viewBottom)
 
   drawTierBandBackgrounds(ctx, bands, width, layout.plotHeight, height, theme)
   drawPersonalSegmentSpotlight(
@@ -470,6 +480,7 @@ export function drawTimelineNodes(
 
   for (const row of underlays) {
     const { node, y, barHeight, isSelected, isExpandedParent, emphasis } = row
+    if (!rowVisible(y, barHeight)) continue
     const x0 = yearToX(node.time_start, viewport, width, scaleMode)
     const x1 = yearToX(node.time_end, viewport, width, scaleMode)
     const category = String(node.metadata?.category ?? node.entity_type)
@@ -501,6 +512,7 @@ export function drawTimelineNodes(
 
   for (const row of foreground) {
     const { node, y, barHeight, isDetail, isCollection, isSelected, isExpandedParent, emphasis } = row
+    if (!rowVisible(y, barHeight)) continue
     const x0 = yearToX(node.time_start, viewport, width, scaleMode)
     const x1 = yearToX(node.time_end, viewport, width, scaleMode)
     const category = String(node.metadata?.category ?? node.entity_type)

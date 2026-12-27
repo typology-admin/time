@@ -1,6 +1,5 @@
 import type { LodTier, TimelineNode, ViewportBounds } from './types/timeline'
 import { nodeOverlapsViewport } from '../state/effectiveNodeTime'
-import catalog from './demo-catalog.json'
 import officeTermsBySlug from './office-terms-by-slug.json'
 import segmentDetailsBySlug from './segment-details-by-slug.json'
 
@@ -55,18 +54,44 @@ function catalogRowToNode(
   }
 }
 
-/** Client-side demo mesh (merged with API results; works offline). */
-export const DEMO_TIMELINE_NODES: TimelineNode[] = (() => {
+function nodesFromCatalog(catalog: CatalogRow[]): TimelineNode[] {
   const seen = new Set<string>()
   const nodes: TimelineNode[] = []
-  for (const row of catalog as CatalogRow[]) {
+  for (const row of catalog) {
     const slug = row[0]
     if (seen.has(slug)) continue
     seen.add(slug)
     nodes.push(catalogRowToNode(...row))
   }
   return nodes
-})()
+}
+
+/** Client-side demo mesh (merged with API results; works offline). Filled after `loadDemoCatalog()`. */
+export const DEMO_TIMELINE_NODES: TimelineNode[] = []
+
+let catalogPromise: Promise<TimelineNode[]> | null = null
+let catalogLoaded = false
+
+export function isDemoCatalogLoaded(): boolean {
+  return catalogLoaded
+}
+
+export function loadDemoCatalog(): Promise<TimelineNode[]> {
+  if (!catalogPromise) {
+    catalogPromise = import('./demo-catalog.json').then((mod) => {
+      const nodes = nodesFromCatalog(mod.default as CatalogRow[])
+      DEMO_TIMELINE_NODES.length = 0
+      DEMO_TIMELINE_NODES.push(...nodes)
+      catalogLoaded = true
+      return DEMO_TIMELINE_NODES
+    })
+  }
+  return catalogPromise
+}
+
+if (typeof window !== 'undefined') {
+  void loadDemoCatalog()
+}
 
 export function demoNodesInViewport(viewport: ViewportBounds): TimelineNode[] {
   return DEMO_TIMELINE_NODES.filter((n) => nodeOverlapsViewport(n, viewport))

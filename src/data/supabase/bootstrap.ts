@@ -1,5 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from './database.types'
+import { createTimelineClient, type TimelineClient } from './client'
 import {
   getSupabaseConfigError,
   isSupabaseConfigured,
@@ -15,8 +14,9 @@ declare global {
   }
 }
 
-let client: SupabaseClient<Database> | null = null
+let client: TimelineClient | null = null
 let initError: string | null = null
+let initPromise: Promise<void> | null = null
 
 interface RuntimeConfig {
   supabaseUrl?: string
@@ -28,9 +28,28 @@ function createFromConfig(cfg: RuntimeConfig): boolean {
   const url = cfg.supabaseUrl?.trim() ?? ''
   const key = cfg.anonKey?.trim()
   if (!key || !looksLikeSupabaseUrl(url)) return false
-  client = createClient<Database>(url, key)
+  client = createTimelineClient(url, key)
+  initError = null
   return true
 }
+
+function tryCreateFromKnownConfig(): boolean {
+  if (client) return true
+  if (isSupabaseConfigured()) {
+    client = createTimelineClient(supabaseUrl, supabaseAnonKey)
+    return true
+  }
+  if (typeof window !== 'undefined' && window.__TIME_CONFIG__) {
+    if (createFromConfig(window.__TIME_CONFIG__)) return true
+    const setupError = window.__TIME_CONFIG__.setupError?.trim()
+    if (setupError && !window.__TIME_CONFIG__.anonKey?.trim()) {
+      initError = setupError
+    }
+  }
+  return false
+}
+
+tryCreateFromKnownConfig()
 
 async function loadRuntimeConfigFile(): Promise<RuntimeConfig | null> {
   try {
@@ -52,18 +71,8 @@ function localDevConfigError(): string {
   )
 }
 
-export async function initSupabase(): Promise<void> {
-  if (client) return
-
-  // .env.local via Vite (local dev and builds with VITE_* set)
-  if (isSupabaseConfigured()) {
-    client = createClient<Database>(supabaseUrl, supabaseAnonKey)
-    return
-  }
-
-  if (typeof window !== 'undefined' && window.__TIME_CONFIG__?.anonKey && createFromConfig(window.__TIME_CONFIG__)) {
-    return
-  }
+async function doInit(): Promise<void> {
+  if (tryCreateFromKnownConfig()) return
 
   const fileCfg = await loadRuntimeConfigFile()
   if (fileCfg && createFromConfig(fileCfg)) return
@@ -84,9 +93,19 @@ export async function initSupabase(): Promise<void> {
   initError = getSupabaseConfigError()
 }
 
-export function getSupabase(): SupabaseClient<Database> {
+export function initSupabase(): Promise<void> {
+  if (client) return Promise.resolve()
+  if (!initPromise) initPromise = doInit()
+  return initPromise
+}
+
+export function getSupabase(): TimelineClient {
   if (client) return client
   throw new Error(initError ?? 'Supabase not initialized')
+}
+
+export function tryGetSupabase(): TimelineClient | null {
+  return client
 }
 
 export function getInitError(): string | null {

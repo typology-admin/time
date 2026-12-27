@@ -1,11 +1,12 @@
 import type { LodBand } from '../types/lodBand'
 import type { LodTier } from '../types/timeline'
-import { getInitError, getSupabase } from '../supabase/bootstrap'
+import { getInitError, getSupabase, initSupabase } from '../supabase/bootstrap'
 
 export async function fetchVisibleLodBands(options?: {
   includeHidden?: boolean
   query?: string | null
 }): Promise<LodBand[]> {
+  await initSupabase()
   const configError = getInitError()
   if (configError) return []
 
@@ -27,6 +28,7 @@ export async function adminUpdateLodBand(
   defaultVisible: boolean,
   revealMode?: LodBand['reveal_mode'],
 ): Promise<LodBand> {
+  await initSupabase()
   const configError = getInitError()
   if (configError) throw new Error(configError)
 

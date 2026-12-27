@@ -3,19 +3,10 @@ import { segmentDetailSlug } from './segmentDetails'
 import { DEMO_TIMELINE_NODES } from './demoNodes'
 import { RELATED_SLUGS_BY_SLUG } from './segmentRelations'
 import type { TimelineNode } from './types/timeline'
-import catalog from './demo-catalog.json'
 
-type CatalogRow = [
-  slug: string,
-  entityType: string,
-  title: string,
-  timeStart: number,
-  timeEnd: number,
-  lodTier: LodTier,
-  category: string,
-  wikidataId: string,
-  facet?: string | null,
-]
+function demoSlug(node: TimelineNode): string | null {
+  return node.id.startsWith('demo-') ? node.id.slice(5) : null
+}
 
 export interface SegmentTheme {
   id: string
@@ -153,10 +144,11 @@ export function timeRangeForTheme(themeId: string | null): { start: number; end:
   const slugSet = new Set(allSlugsForTheme(themeId))
   let start = Infinity
   let end = -Infinity
-  for (const row of catalog as CatalogRow[]) {
-    if (!slugSet.has(row[0])) continue
-    start = Math.min(start, row[3])
-    end = Math.max(end, row[4])
+  for (const node of DEMO_TIMELINE_NODES) {
+    const slug = demoSlug(node)
+    if (!slug || !slugSet.has(slug)) continue
+    start = Math.min(start, node.time_start)
+    end = Math.max(end, node.time_end)
   }
   if (!Number.isFinite(start)) return null
   return { start, end }
@@ -167,8 +159,9 @@ export function lodTiersForTheme(themeId: string | null): LodTier[] {
   if (!theme) return []
   const slugSet = new Set(allSlugsForTheme(themeId))
   const tiers = new Set<LodTier>()
-  for (const row of catalog as CatalogRow[]) {
-    if (slugSet.has(row[0])) tiers.add(row[5])
+  for (const node of DEMO_TIMELINE_NODES) {
+    const slug = demoSlug(node)
+    if (slug && slugSet.has(slug)) tiers.add(node.lod_tier)
   }
   return [...tiers]
 }

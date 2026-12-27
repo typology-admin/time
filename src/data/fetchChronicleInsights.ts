@@ -1,3 +1,4 @@
+import { loadDemoCatalog } from './demoNodes'
 import {
   findCatalogNodeByWikidataId,
   registerChronicleMoments,
@@ -141,6 +142,7 @@ export async function fetchChronicleInsights(
   locale: string,
   limit = 12,
 ): Promise<ChronicleMoment[]> {
+  await loadDemoCatalog()
   const wikiLang = wikiLangForLocale(locale)
   const key = cacheKey(calendarYear, month, day, wikiLang)
   const cached = responseCache.get(key)

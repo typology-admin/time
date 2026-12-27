@@ -1,5 +1,5 @@
 import type { LodTier, TimelineNode } from '../types/timeline'
-import { getSupabase } from '../supabase/bootstrap'
+import { getSupabase, initSupabase, tryGetSupabase } from '../supabase/bootstrap'
 
 export async function fetchPersonalNodesInViewport(
   ownerId: string,
@@ -7,7 +7,8 @@ export async function fetchPersonalNodesInViewport(
   timeMax: number,
   lodTiers: LodTier[],
 ): Promise<TimelineNode[]> {
-  const supabase = getSupabase()
+  await initSupabase()
+  const supabase = tryGetSupabase()
   if (!supabase) return []
   const { data, error } = await supabase.rpc('fetch_timeline_nodes_in_viewport', {
     p_time_min: timeMin,
@@ -40,8 +41,8 @@ export async function createPersonalNode(input: {
   entityType?: string
   metadata?: Record<string, unknown>
 }) {
+  await initSupabase()
   const supabase = getSupabase()
-  if (!supabase) throw new Error('Supabase not configured')
   const { data, error } = await supabase
     .from('timeline_nodes')
     .insert({

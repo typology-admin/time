@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { messagesFor, setRuntimeLocale, type Locale } from './index'
+import { loadLocaleMessages, messagesFor, setRuntimeLocale, type Locale } from './index'
 import type { Messages } from './types'
 import { SUPPORTED_LOCALES } from './types'
 
@@ -22,16 +22,24 @@ const LocaleContext = createContext<LocaleContextValue | null>(null)
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(readStoredLocale)
+  const [messages, setMessages] = useState<Messages>(() => messagesFor(readStoredLocale()))
 
   useEffect(() => {
     setRuntimeLocale(locale)
     localStorage.setItem(STORAGE_KEY, locale)
+    let cancelled = false
+    void loadLocaleMessages(locale).then((next) => {
+      if (!cancelled) setMessages(next)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [locale])
 
   const setLocale = useCallback((next: Locale) => setLocaleState(next), [])
   const value = useMemo(
-    () => ({ locale, setLocale, t: messagesFor(locale) }),
-    [locale, setLocale],
+    () => ({ locale, setLocale, t: messages }),
+    [locale, setLocale, messages],
   )
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
 import type { PersonalSegment } from '../../data/types/personalSegment'
 import type { TimeWindow } from '../../data/types/timeWindow'
@@ -106,13 +106,21 @@ function selectedLensRect(
   }
 }
 
-function createScratchCanvas(width: number, height: number, dpr: number) {
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.floor(width * dpr)
-  canvas.height = Math.floor(height * dpr)
+function ensureScratchCanvas(
+  prev: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null,
+  width: number,
+  height: number,
+  dpr: number,
+) {
+  const pixelW = Math.max(1, Math.floor(width * dpr))
+  const pixelH = Math.max(1, Math.floor(height * dpr))
+  const canvas = prev?.canvas ?? document.createElement('canvas')
+  if (canvas.width !== pixelW) canvas.width = pixelW
+  if (canvas.height !== pixelH) canvas.height = pixelH
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, width, height)
   return { canvas, ctx }
 }
 
@@ -234,6 +242,11 @@ export function TimelineCanvas({
     lastX: 0,
     startX: 0,
   })
+  const panDeltaRef = useRef(0)
+  const panFlushRafRef = useRef(0)
+  const paintRafRef = useRef(0)
+  const nodeLayerRef = useRef<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null>(null)
+  const blurLayerRef = useRef<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null>(null)
   const lastTapRef = useRef<MultiTapState>(EMPTY_MULTI_TAP)
   const pendingSelectRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pinchRef = useRef<{ active: boolean; dist: number }>({ active: false, dist: 0 })
@@ -352,33 +365,52 @@ export function TimelineCanvas({
     return () => ro.disconnect()
   }, [])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current
+    const scrollEl = scrollRef.current
     if (!canvas || hostSize.width <= 0 || contentHeight <= 0) return
 
     const paint = () => {
       const dpr = window.devicePixelRatio || 1
       const width = hostSize.width
-      const height = contentHeight
-      canvas.width = Math.floor(width * dpr)
-      canvas.height = Math.floor(height * dpr)
+      const viewH = scrollEl?.clientHeight || hostSize.height
+      const scrollTop = scrollEl?.scrollTop ?? 0
+      if (viewH <= 0) return
+
+      const pixelW = Math.floor(width * dpr)
+      const pixelH = Math.floor(viewH * dpr)
+      if (canvas.width !== pixelW) canvas.width = pixelW
+      if (canvas.height !== pixelH) canvas.height = pixelH
       canvas.style.width = `${width}px`
-      canvas.style.height = `${height}px`
+      canvas.style.height = `${viewH}px`
+
       const ctx = canvas.getContext('2d')
       if (!ctx) return
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, width, viewH)
+
+      const overscan = 64
+      const viewTop = Math.max(0, scrollTop - overscan)
+      const viewBottom = scrollTop + viewH + overscan
+
+      ctx.save()
+      ctx.translate(0, -scrollTop)
+      ctx.beginPath()
+      ctx.rect(0, viewTop, width, viewBottom - viewTop)
+      ctx.clip()
+
       const base = {
         ctx,
         width,
-        height,
+        height: contentHeight,
         dpr,
         viewport,
         scaleMode,
         plotHeight: layout.plotHeight,
-        gridHeight: contentHeight,
+        gridHeight: viewBottom,
+        gridTop: viewTop,
         theme,
       }
-      ctx.clearRect(0, 0, width, height)
       drawTimelineGrid(base)
       const nodeDrawOptions = {
         expandedNodeId,
@@ -386,6 +418,8 @@ export function TimelineCanvas({
         personalSegment,
         tierLabelWidth: labelWidth,
         expandedBackdropImage,
+        viewTop,
+        viewBottom,
       }
       const focusRect = selectedLensRect(
         layout,
@@ -397,31 +431,38 @@ export function TimelineCanvas({
       )
       if (!focusRect) {
         drawTimelineNodes(base, layout, nodeDrawOptions)
+        ctx.restore()
         return
       }
 
-      const nodeLayer = createScratchCanvas(width, height, dpr)
+      const nodeLayer = ensureScratchCanvas(nodeLayerRef.current, width, viewH, dpr)
       if (!nodeLayer) {
         drawTimelineNodes(base, layout, nodeDrawOptions)
+        ctx.restore()
         return
       }
-      drawTimelineNodes({ ...base, ctx: nodeLayer.ctx }, layout, nodeDrawOptions)
+      nodeLayerRef.current = nodeLayer
+      nodeLayer.ctx.save()
+      nodeLayer.ctx.translate(0, -scrollTop)
+      drawTimelineNodes({ ...base, ctx: nodeLayer.ctx, height: contentHeight }, layout, nodeDrawOptions)
+      nodeLayer.ctx.restore()
 
-      const blurLayer = createScratchCanvas(width, height, dpr)
+      const blurLayer = ensureScratchCanvas(blurLayerRef.current, width, viewH, dpr)
       if (!blurLayer) {
-        ctx.drawImage(nodeLayer.canvas, 0, 0, width, height)
+        ctx.drawImage(nodeLayer.canvas, 0, scrollTop, width, viewH)
       } else {
+        blurLayerRef.current = blurLayer
         blurLayer.ctx.filter = 'blur(2px) saturate(0.99)'
-        blurLayer.ctx.drawImage(nodeLayer.canvas, 0, 0, width, height)
+        blurLayer.ctx.drawImage(nodeLayer.canvas, 0, 0, width, viewH)
         blurLayer.ctx.filter = 'none'
 
         ctx.save()
-        ctx.drawImage(blurLayer.canvas, 0, 0, width, height)
+        ctx.drawImage(blurLayer.canvas, 0, scrollTop, width, viewH)
         ctx.fillStyle = 'rgba(244, 247, 252, 0.06)'
-        ctx.fillRect(0, 0, width, height)
+        ctx.fillRect(0, viewTop, width, viewBottom - viewTop)
         buildFocusLensPath(ctx, focusRect)
         ctx.clip()
-        ctx.drawImage(nodeLayer.canvas, 0, 0, width, height)
+        ctx.drawImage(nodeLayer.canvas, 0, scrollTop, width, viewH)
         ctx.restore()
       }
 
@@ -449,9 +490,24 @@ export function TimelineCanvas({
       ctx.lineWidth = 1.5
       ctx.stroke()
       ctx.restore()
+      ctx.restore()
+    }
+
+    const schedulePaint = () => {
+      if (paintRafRef.current) return
+      paintRafRef.current = requestAnimationFrame(() => {
+        paintRafRef.current = 0
+        paint()
+      })
     }
 
     paint()
+    scrollEl?.addEventListener('scroll', schedulePaint, { passive: true })
+    return () => {
+      scrollEl?.removeEventListener('scroll', schedulePaint)
+      if (paintRafRef.current) cancelAnimationFrame(paintRafRef.current)
+      paintRafRef.current = 0
+    }
   }, [
     nodes,
     viewport,
@@ -459,6 +515,7 @@ export function TimelineCanvas({
     expansion,
     layout,
     hostSize.width,
+    hostSize.height,
     contentHeight,
     theme,
     expandedNodeId,
@@ -615,15 +672,37 @@ export function TimelineCanvas({
       el.classList.add('is-panning')
     }
 
+    const flushPan = () => {
+      panFlushRafRef.current = 0
+      const delta = panDeltaRef.current
+      panDeltaRef.current = 0
+      if (delta !== 0) onPan(delta, hostSize.width)
+    }
+
+    const queuePan = (delta: number) => {
+      panDeltaRef.current += delta
+      if (!panFlushRafRef.current) {
+        panFlushRafRef.current = requestAnimationFrame(flushPan)
+      }
+    }
+
     const onPointerMove = (e: PointerEvent) => {
       if (!panRef.current.active) return
       const delta = e.clientX - panRef.current.lastX
       panRef.current.lastX = e.clientX
-      onPan(delta, hostSize.width)
+      queuePan(delta)
     }
 
     const endPan = (e: PointerEvent) => {
       if (!panRef.current.active) return
+      if (panFlushRafRef.current) {
+        cancelAnimationFrame(panFlushRafRef.current)
+        panFlushRafRef.current = 0
+      }
+      if (panDeltaRef.current !== 0) {
+        onPan(panDeltaRef.current, hostSize.width)
+        panDeltaRef.current = 0
+      }
       const moved = Math.abs(e.clientX - panRef.current.startX)
       panRef.current.active = false
       el.classList.remove('is-panning')
@@ -738,7 +817,7 @@ export function TimelineCanvas({
       // Horizontal scroll / trackpad swipe → pan (never zoom)
       if (absX > absY && absX > 0.5) {
         e.preventDefault()
-        onPan(e.deltaX, hostSize.width)
+        queuePan(e.deltaX)
         return
       }
 
@@ -769,6 +848,8 @@ export function TimelineCanvas({
 
     return () => {
       clearPendingSelect()
+      if (panFlushRafRef.current) cancelAnimationFrame(panFlushRafRef.current)
+      panFlushRafRef.current = 0
       el.removeEventListener('pointerdown', onPointerDown)
       el.removeEventListener('pointermove', onPointerMove)
       el.removeEventListener('pointerup', endPan)

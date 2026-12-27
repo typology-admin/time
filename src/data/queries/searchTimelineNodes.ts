@@ -1,5 +1,5 @@
 import type { ViewportBounds } from '../types/timeline'
-import { getInitError, getSupabase } from '../supabase/bootstrap'
+import { getInitError, getSupabase, initSupabase } from '../supabase/bootstrap'
 import type { TimelineNode } from '../types/timeline'
 
 export type SegmentVisibility = 'featured' | 'standard' | 'extended' | 'search_only'
@@ -17,6 +17,7 @@ export async function searchTimelineNodes({
   visibilityLevels = ['featured', 'standard', 'extended', 'search_only'],
   limit = 100,
 }: SearchTimelineParams): Promise<TimelineNode[]> {
+  await initSupabase()
   const configError = getInitError()
   if (configError) return []
 
