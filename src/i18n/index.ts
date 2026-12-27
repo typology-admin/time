@@ -1,20 +1,17 @@
 import type { Locale, Messages } from './types'
-import { de } from './messages/de'
 import { en } from './messages/en'
-import { es } from './messages/es'
-import { fr } from './messages/fr'
-import { sv } from './messages/sv'
 
 export type { Locale, Messages }
 export { SUPPORTED_LOCALES } from './types'
-export { en, de, sv, fr, es }
+export { en }
 
-const messages: Record<Locale, Messages> = {
-  en,
-  de,
-  sv,
-  fr,
-  es,
+const cache: Partial<Record<Locale, Messages>> = { en }
+
+const loaders: Record<Exclude<Locale, 'en'>, () => Promise<{ [key: string]: Messages }>> = {
+  de: () => import('./messages/de'),
+  sv: () => import('./messages/sv'),
+  fr: () => import('./messages/fr'),
+  es: () => import('./messages/es'),
 }
 
 let runtimeLocale: Locale = 'en'
@@ -29,7 +26,17 @@ export function setRuntimeLocale(locale: Locale) {
 }
 
 export function messagesFor(locale: Locale): Messages {
-  return messages[locale] ?? en
+  return cache[locale] ?? en
+}
+
+export async function loadLocaleMessages(locale: Locale): Promise<Messages> {
+  const hit = cache[locale]
+  if (hit) return hit
+  if (locale === 'en') return en
+  const mod = await loaders[locale]()
+  const messages = mod[locale] ?? en
+  cache[locale] = messages
+  return messages
 }
 
 export function tierLabelFor(locale: Locale, tier: keyof Messages['tiers']): string | undefined {

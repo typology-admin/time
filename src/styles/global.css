@@ -485,6 +485,10 @@ body,
 .timeline-plot canvas {
   display: block;
   width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
 /* Personal timeframe: canvas spotlight under bars; veil covers flanks on top of plot. */

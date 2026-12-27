@@ -1,4 +1,4 @@
-import { DEMO_TIMELINE_NODES } from './demoNodes'
+import { DEMO_TIMELINE_NODES, loadDemoCatalog } from './demoNodes'
 import {
   getStaticSegmentDetails,
   hasDefensibleDetailSpan,
@@ -7,7 +7,6 @@ import {
   type SegmentDetailEvent,
   type SegmentDetailKind,
 } from './segmentDetails'
-import preciseDates from './chronicle-precise-dates.json'
 import type { TimelineNode } from './types/timeline'
 import { presentCalendarYear } from '../state/presentTime'
 
@@ -57,8 +56,18 @@ interface PreciseDateRow {
 }
 
 const PRECISE_BY_NODE_MOMENT = new Map<string, { month: number; day: number }>()
-for (const row of preciseDates as PreciseDateRow[]) {
-  PRECISE_BY_NODE_MOMENT.set(`${row.nodeId}::${row.momentKey}`, { month: row.month, day: row.day })
+
+let preciseDatesPromise: Promise<void> | null = null
+
+function loadPreciseDates(): Promise<void> {
+  if (!preciseDatesPromise) {
+    preciseDatesPromise = import('./chronicle-precise-dates.json').then((mod) => {
+      for (const row of mod.default as PreciseDateRow[]) {
+        PRECISE_BY_NODE_MOMENT.set(`${row.nodeId}::${row.momentKey}`, { month: row.month, day: row.day })
+      }
+    })
+  }
+  return preciseDatesPromise
 }
 
 function resolveMomentKey(
@@ -259,8 +268,9 @@ function momentsForParent(node: TimelineNode): ChronicleMoment[] {
 
 let cachedIndex: ChronicleMoment[] | null = null
 
-export function allChronicleMoments(): ChronicleMoment[] {
+export async function allChronicleMoments(): Promise<ChronicleMoment[]> {
   if (cachedIndex) return cachedIndex
+  await Promise.all([loadDemoCatalog(), loadPreciseDates()])
   const byId = new Map<string, ChronicleMoment>()
   for (const node of DEMO_TIMELINE_NODES) {
     for (const moment of momentsForParent(node)) {
@@ -278,8 +288,9 @@ export interface ChronicleAnchor {
   anchorYear: number
 }
 
-export function chronicleMomentsForAnchor(anchor: ChronicleAnchor, limit = 12): ChronicleMoment[] {
-  return allChronicleMoments()
+export async function chronicleMomentsForAnchor(anchor: ChronicleAnchor, limit = 12): Promise<ChronicleMoment[]> {
+  const moments = await allChronicleMoments()
+  return moments
     .map((moment) => {
       if (moment.precision !== 'day' || moment.month == null || moment.day == null) {
         return { moment, score: -1 }

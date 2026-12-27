@@ -1,5 +1,5 @@
 import type { Json } from '../supabase/database.types'
-import { getSupabase } from '../supabase/bootstrap'
+import { getSupabase, initSupabase, tryGetSupabase } from '../supabase/bootstrap'
 
 export type SuggestionKind = 'segment' | 'detail' | 'edit'
 
@@ -8,8 +8,8 @@ export async function submitSegmentSuggestion(input: {
   title: string
   payload: Record<string, unknown>
 }) {
+  await initSupabase()
   const supabase = getSupabase()
-  if (!supabase) throw new Error('Supabase not configured')
 
   const { data: userData, error: userError } = await supabase.auth.getUser()
   if (userError || !userData.user) throw new Error('Sign in to submit suggestions')
@@ -34,7 +34,8 @@ export interface PendingSuggestion {
 }
 
 export async function fetchPendingSuggestions(): Promise<PendingSuggestion[]> {
-  const supabase = getSupabase()
+  await initSupabase()
+  const supabase = tryGetSupabase()
   if (!supabase) return []
   const { data, error } = await supabase
     .from('segment_suggestions')
@@ -51,8 +52,8 @@ export async function reviewSuggestion(
   status: 'approved' | 'rejected',
   reviewNote?: string,
 ) {
+  await initSupabase()
   const supabase = getSupabase()
-  if (!supabase) throw new Error('Supabase not configured')
   const { data: userData } = await supabase.auth.getUser()
   const { error } = await supabase
     .from('segment_suggestions')

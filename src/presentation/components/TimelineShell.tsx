@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchWikidataImageUrl, loadImageForCanvas } from '../../data/fetchWikidataMedia'
 import { mergeCollectionNodes, resolveCollectionGroupMode, tiersNeededForCollection } from '../../data/collectionExpansion'
 import { lodTiersForTheme, timeRangeForTheme } from '../../data/segmentThemes'
@@ -28,16 +28,27 @@ import type { TimeWindow } from '../../data/types/timeWindow'
 import type { TimelineNode } from '../../data/types/timeline'
 import { TimelineCanvas } from '../canvas/TimelineCanvas'
 import { useAuth } from '../../state/hooks/useAuth'
-import { AuthLoginModal } from './AuthLoginModal'
-import { TimelineAboutModal } from './TimelineAboutModal'
 import { TimelineNavDock } from './TimelineNavDock'
 import { TimelineMinimap } from './TimelineMinimap'
-import { SocialStoryModal } from './SocialStoryModal'
-import { ChroniclesModal } from './ChroniclesModal'
 import { ThemeToggle } from './ThemeToggle'
 import { LanguageSelect } from './LanguageSelect'
 import { VersionBadge } from './VersionBadge'
-import { WikipediaConfirmModal } from './WikipediaConfirmModal'
+
+const AuthLoginModal = lazy(() =>
+  import('./AuthLoginModal').then((m) => ({ default: m.AuthLoginModal })),
+)
+const TimelineAboutModal = lazy(() =>
+  import('./TimelineAboutModal').then((m) => ({ default: m.TimelineAboutModal })),
+)
+const WikipediaConfirmModal = lazy(() =>
+  import('./WikipediaConfirmModal').then((m) => ({ default: m.WikipediaConfirmModal })),
+)
+const SocialStoryModal = lazy(() =>
+  import('./SocialStoryModal').then((m) => ({ default: m.SocialStoryModal })),
+)
+const ChroniclesModal = lazy(() =>
+  import('./ChroniclesModal').then((m) => ({ default: m.ChroniclesModal })),
+)
 import { type SegmentOverviewBrief } from './SegmentOverviewBriefs'
 import {
   buildSocialStoryIdea,
@@ -906,58 +917,68 @@ export function TimelineShell() {
           subYearZoom={isSubYearSnap(zoom.snapIndex)}
         />
       </div>
-      <AuthLoginModal
-        open={authOpen}
-        profile={auth.profile}
-        onClose={() => setAuthOpen(false)}
-        onSignIn={auth.signInWithPassword}
-        onSignUp={auth.signUpWithPassword}
-        onSignOut={auth.signOut}
-      />
-      <TimelineAboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
-      <WikipediaConfirmModal
-        open={wikipediaConfirm !== null}
-        title={wikipediaConfirm?.title ?? ''}
-        qid={wikipediaConfirm?.qid ?? null}
-        timeStart={wikipediaConfirm?.timeStart}
-        timeEnd={wikipediaConfirm?.timeEnd}
-        onConfirm={confirmWikipediaOpen}
-        onCancel={cancelWikipediaConfirm}
-      />
-      <SocialStoryModal
-        open={socialStoryOpen}
-        idea={socialStoryIdea}
-        companionOptions={socialStoryCompanionOptions}
-        customHeadline={socialStoryHeadline}
-        onClose={() => {
-          setSocialStoryOpen(false)
-          setSocialStoryHash((prev) => (prev ? { ...prev, open: false } : prev))
-        }}
-        onHeadlineChange={setSocialStoryHeadline}
-        onCompanionChange={setSocialStoryCompanionId}
-        onPreview={handlePreviewSocialStory}
-        onCopyLink={() => void handleCopySocialStoryLink()}
-        onExportImage={handleExportSocialStoryImage}
-      />
-      <ChroniclesModal
-        open={chroniclesOpen}
-        idea={chronicleIdea}
-        loading={chronicleIdea.loading}
-        error={chronicleIdea.error}
-        selectedOffset={chronicleOffset}
-        onClose={() => {
-          setChroniclesOpen(false)
-          setChronicleHash((prev) => (prev ? { ...prev, open: false } : prev))
-        }}
-        onSelectOffset={(offset) => {
-          setChronicleOffset(offset)
-          setChronicleHash({ yearsAgo: offset, open: true })
-        }}
-        onPreview={handlePreviewChronicle}
-        onCopyLink={() => void handleCopyChronicleLink()}
-        onExportImage={handleExportChronicleImage}
-        onOpenMoment={(moment) => void handleOpenChronicleMoment(moment)}
-      />
+      <Suspense fallback={null}>
+        {authOpen ? (
+          <AuthLoginModal
+            open={authOpen}
+            profile={auth.profile}
+            onClose={() => setAuthOpen(false)}
+            onSignIn={auth.signInWithPassword}
+            onSignUp={auth.signUpWithPassword}
+            onSignOut={auth.signOut}
+          />
+        ) : null}
+        {aboutOpen ? <TimelineAboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} /> : null}
+        {wikipediaConfirm ? (
+          <WikipediaConfirmModal
+            open
+            title={wikipediaConfirm.title}
+            qid={wikipediaConfirm.qid}
+            timeStart={wikipediaConfirm.timeStart}
+            timeEnd={wikipediaConfirm.timeEnd}
+            onConfirm={confirmWikipediaOpen}
+            onCancel={cancelWikipediaConfirm}
+          />
+        ) : null}
+        {socialStoryOpen ? (
+          <SocialStoryModal
+            open={socialStoryOpen}
+            idea={socialStoryIdea}
+            companionOptions={socialStoryCompanionOptions}
+            customHeadline={socialStoryHeadline}
+            onClose={() => {
+              setSocialStoryOpen(false)
+              setSocialStoryHash((prev) => (prev ? { ...prev, open: false } : prev))
+            }}
+            onHeadlineChange={setSocialStoryHeadline}
+            onCompanionChange={setSocialStoryCompanionId}
+            onPreview={handlePreviewSocialStory}
+            onCopyLink={() => void handleCopySocialStoryLink()}
+            onExportImage={handleExportSocialStoryImage}
+          />
+        ) : null}
+        {chroniclesOpen ? (
+          <ChroniclesModal
+            open={chroniclesOpen}
+            idea={chronicleIdea}
+            loading={chronicleIdea.loading}
+            error={chronicleIdea.error}
+            selectedOffset={chronicleOffset}
+            onClose={() => {
+              setChroniclesOpen(false)
+              setChronicleHash((prev) => (prev ? { ...prev, open: false } : prev))
+            }}
+            onSelectOffset={(offset) => {
+              setChronicleOffset(offset)
+              setChronicleHash({ yearsAgo: offset, open: true })
+            }}
+            onPreview={handlePreviewChronicle}
+            onCopyLink={() => void handleCopyChronicleLink()}
+            onExportImage={handleExportChronicleImage}
+            onOpenMoment={(moment) => void handleOpenChronicleMoment(moment)}
+          />
+        ) : null}
+      </Suspense>
       <TimelineMinimap
         nodes={rawWithCollection}
         viewport={zoom.viewport}

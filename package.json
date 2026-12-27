@@ -14,7 +14,8 @@
     "ingest:wikidata": "node scripts/wikidata-ingest.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.8",
+    "@supabase/auth-js": "2.107.0",
+    "@supabase/postgrest-js": "2.107.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   },
