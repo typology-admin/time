@@ -123,10 +123,13 @@ export interface Messages {
       empty: string
       open: string
       moreDetails: string
+      details: string
+      milestones: string
+      expandSheet: string
+      collapseSheet: string
       wikipedia: string
       wikidata: string
       openWikidata: string
-      milestones: string
     }
     socialStory: {
       title: string

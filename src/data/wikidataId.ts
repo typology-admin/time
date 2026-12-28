@@ -4,6 +4,11 @@ export function normalizeWikidataQid(raw: string | null | undefined): string | n
   return match ? match[1].toUpperCase() : null
 }
 
+/** True when a display string is still an unresolved Wikidata id (`Q123`). */
+export function isUnresolvedQidLabel(label: string | null | undefined): boolean {
+  return /^Q\d+$/i.test(String(label ?? '').trim())
+}
+
 export function wikidataEntityUrl(qid: string): string {
   return `https://www.wikidata.org/wiki/${qid}`
 }

@@ -261,13 +261,19 @@ export function centerViewportOn(
   return { timeMin: year - half, timeMax: year + half }
 }
 
-/** Fit viewport to a time interval with padding (e.g. double-tap on a segment). */
+/**
+ * Fit viewport to a time interval.
+ * `paddingFraction` is extra span on each side of the core range (0.28 ≈ 18% viewport margin).
+ */
 export function viewportForTimeRange(
   timeStart: number,
   timeEnd: number,
   paddingFraction = 0.2,
 ): ViewportBounds {
   const core = Math.max(timeEnd - timeStart, 1)
+  if (paddingFraction <= 0) {
+    return { timeMin: timeStart, timeMax: Math.max(timeEnd, timeStart + 1) }
+  }
   const pad = Math.max(core * paddingFraction, core < 50 ? 8 : core * 0.12)
   return { timeMin: timeStart - pad, timeMax: timeEnd + pad }
 }

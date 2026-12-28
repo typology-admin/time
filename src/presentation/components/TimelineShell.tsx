@@ -147,6 +147,7 @@ export function TimelineShell() {
 
   const [temporaryNodes, setTemporaryNodes] = useState<TimelineNode[]>([])
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
+  const [focusSegmentId, setFocusSegmentId] = useState<string | null>(null)
 
   const handleAddTemporaryNode = useCallback((node: TimelineNode) => {
     setTemporaryNodes((prev) => {
@@ -586,6 +587,10 @@ export function TimelineShell() {
     setWikipediaConfirm(null)
   }, [])
 
+  const handleFocusSegmentConsumed = useCallback(() => {
+    setFocusSegmentId(null)
+  }, [])
+
   const handleZoomToSegment = useCallback(
     (node: TimelineNode) => {
       const parentKey = segmentParentId(node)
@@ -594,13 +599,14 @@ export function TimelineShell() {
           ? rawNodes.find((n) => n.id === parentKey) ?? node
           : node
       const span = target.time_end - target.time_start
-      const pad = Math.max(2, span * 0.15)
       if (span < 0.5) {
-        zoomToTimeRange(target.time_start - 10, target.time_end + 10)
+        zoomToTimeRange(target.time_start - 10, target.time_end + 10, 0)
       } else {
-        zoomToTimeRange(target.time_start - pad, target.time_end + pad)
+        // 0.28 of the span on each side ≈ 18% viewport margin.
+        zoomToTimeRange(target.time_start, target.time_end, 0.28)
       }
       setSelectedNodeId(target.id)
+      setFocusSegmentId(target.id)
     },
     [rawNodes, zoomToTimeRange],
   )
@@ -871,7 +877,9 @@ export function TimelineShell() {
 
   return (
     <div
-      className={`timeline-shell${compactUi ? ' is-compact-ui' : ''}${compactUi && inspectorNode && !wikipediaConfirm ? ' has-inspector' : ''}${compactUi && compactRailOpen ? ' is-compact-rail-open' : ''}`}
+      className={`timeline-shell${compactUi ? ' is-compact-ui' : ''}${
+        compactUi && inspectorNode && !wikipediaConfirm ? ' has-inspector' : ''
+      }${compactUi && compactRailOpen ? ' is-compact-rail-open' : ''}`}
     >
       <header className={`timeline-chrome${compactUi ? ' is-overlay' : ''}`}>
         <div className="timeline-chrome-top">
@@ -988,6 +996,8 @@ export function TimelineShell() {
           onOpenOverviewDetails={openOverviewDetails}
           onRequestDetailWikipedia={handleRequestDetailWikipedia}
           onZoomToSegment={handleZoomToSegment}
+          focusSegmentId={focusSegmentId}
+          onFocusSegmentConsumed={handleFocusSegmentConsumed}
           onOpenSocialStory={handleOpenSocialStoryForNode}
           subSegmentRevealKey={subSegmentRevealKey}
           annotationsVisible={annotationsVisible}
@@ -1001,6 +1011,7 @@ export function TimelineShell() {
         />
         {compactUi && inspectorNode && !wikipediaConfirm ? (
           <SegmentInspectorSheet
+            key={inspectorNode.id}
             node={inspectorNode}
             details={inspectorDetails}
             detailsLoading={loadingParentId === inspectorNode.id}

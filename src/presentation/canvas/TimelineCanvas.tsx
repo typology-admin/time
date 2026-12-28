@@ -67,9 +67,23 @@ function segmentCenterY(
   return row.y + row.barHeight / 2
 }
 
-function scrollPlotToCenterY(scrollEl: HTMLElement, centerY: number) {
+function readCssPx(el: Element | null, name: string): number {
+  if (!el) return 0
+  const raw = getComputedStyle(el).getPropertyValue(name)
+  const n = Number.parseFloat(raw)
+  return Number.isFinite(n) ? n : 0
+}
+
+function scrollPlotToCenterY(
+  scrollEl: HTMLElement,
+  centerY: number,
+  insets?: { top: number; bottom: number },
+) {
+  const topInset = Math.max(0, insets?.top ?? 0)
+  const bottomInset = Math.max(0, insets?.bottom ?? 0)
+  const visibleH = Math.max(40, scrollEl.clientHeight - topInset - bottomInset)
   const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight)
-  const top = Math.min(maxScroll, Math.max(0, centerY - scrollEl.clientHeight / 2))
+  const top = Math.min(maxScroll, Math.max(0, centerY - topInset - visibleH / 2))
   scrollEl.scrollTo({ top, behavior: 'smooth' })
 }
 const FOCUS_LENS_PAD_X = 18
@@ -170,6 +184,8 @@ export interface TimelineCanvasProps {
     fallbackQid?: string | null,
   ) => void
   onZoomToSegment?: (node: TimelineNode) => void
+  focusSegmentId?: string | null
+  onFocusSegmentConsumed?: () => void
   subSegmentRevealKey?: number
   displayTiers: LodTier[]
   tierLabelMap?: Record<string, string>
@@ -226,6 +242,8 @@ export function TimelineCanvas({
   onOpenOverviewDetails,
   onRequestDetailWikipedia,
   onZoomToSegment,
+  focusSegmentId = null,
+  onFocusSegmentConsumed,
   subSegmentRevealKey = 0,
   annotationsVisible = true,
   onToggleAnnotationsVisible,
@@ -335,19 +353,17 @@ export function TimelineCanvas({
 
   const zoomSegmentInView = useCallback(
     (node: TimelineNode) => {
-      const parentKey = segmentParentId(node)
-      const target =
-        node.metadata?.isDetail === true
-          ? nodes.find((n) => n.id === parentKey) ?? node
-          : node
-      pendingScrollTargetId.current = target.id
       onZoomToSegment?.(node)
     },
-    [nodes, onZoomToSegment],
+    [onZoomToSegment],
   )
 
   useEffect(() => {
-    const targetId = pendingScrollTargetId.current
+    if (focusSegmentId) pendingScrollTargetId.current = focusSegmentId
+  }, [focusSegmentId])
+
+  useEffect(() => {
+    const targetId = pendingScrollTargetId.current ?? focusSegmentId
     if (!targetId) return
     const scrollEl = scrollRef.current
     if (!scrollEl || hostSize.width <= 0) return
@@ -363,8 +379,30 @@ export function TimelineCanvas({
     if (centerY == null) return
 
     pendingScrollTargetId.current = null
-    requestAnimationFrame(() => scrollPlotToCenterY(scrollEl, centerY))
-  }, [layout, viewport, expandedNodeId, hostSize.width, scaleMode])
+    onFocusSegmentConsumed?.()
+
+    const shell = scrollEl.closest('.timeline-shell')
+    const topInset = compactUi ? readCssPx(shell, '--compact-chrome-height') : 0
+    const bottomInset =
+      compactUi && (selectedNodeId || focusSegmentId)
+        ? readCssPx(shell, '--timeline-inspector-stack')
+        : 0
+
+    requestAnimationFrame(() =>
+      scrollPlotToCenterY(scrollEl, centerY, { top: topInset, bottom: bottomInset }),
+    )
+  }, [
+    layout,
+    viewport,
+    expandedNodeId,
+    hostSize.width,
+    hostSize.height,
+    scaleMode,
+    compactUi,
+    selectedNodeId,
+    focusSegmentId,
+    onFocusSegmentConsumed,
+  ])
 
   useEffect(() => {
     if (!expandedNodeId) lastExpandGestureRef.current = null
@@ -404,7 +442,7 @@ export function TimelineCanvas({
     const paint = () => {
       const dpr = window.devicePixelRatio || 1
       const width = hostSize.width
-      const viewH = scrollEl?.clientHeight || hostSize.height
+      const viewH = hostSize.height || scrollEl?.clientHeight || 0
       const scrollTop = scrollEl?.scrollTop ?? 0
       if (viewH <= 0) return
 
@@ -412,15 +450,15 @@ export function TimelineCanvas({
       const pixelH = Math.floor(viewH * dpr)
       if (canvas.width !== pixelW) canvas.width = pixelW
       if (canvas.height !== pixelH) canvas.height = pixelH
-      canvas.style.width = `${width}px`
-      canvas.style.height = `${viewH}px`
+      canvas.style.width = '100%'
+      canvas.style.height = '100%'
 
       const ctx = canvas.getContext('2d')
       if (!ctx) return
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, width, viewH)
 
-      const overscan = 64
+      const overscan = 160
       const viewTop = Math.max(0, scrollTop - overscan)
       const viewBottom = scrollTop + viewH + overscan
 
@@ -479,8 +517,21 @@ export function TimelineCanvas({
       nodeLayer.ctx.restore()
 
       const blurLayer = ensureScratchCanvas(blurLayerRef.current, width, viewH, dpr)
+      const blit = (source: HTMLCanvasElement) => {
+        ctx.drawImage(
+          source,
+          0,
+          0,
+          source.width,
+          source.height,
+          0,
+          scrollTop,
+          width,
+          viewH,
+        )
+      }
       if (!blurLayer) {
-        ctx.drawImage(nodeLayer.canvas, 0, scrollTop, width, viewH)
+        blit(nodeLayer.canvas)
       } else {
         blurLayerRef.current = blurLayer
         blurLayer.ctx.filter = 'blur(2px) saturate(0.99)'
@@ -488,12 +539,12 @@ export function TimelineCanvas({
         blurLayer.ctx.filter = 'none'
 
         ctx.save()
-        ctx.drawImage(blurLayer.canvas, 0, scrollTop, width, viewH)
+        blit(blurLayer.canvas)
         ctx.fillStyle = 'rgba(244, 247, 252, 0.06)'
         ctx.fillRect(0, viewTop, width, viewBottom - viewTop)
         buildFocusLensPath(ctx, focusRect)
         ctx.clip()
-        ctx.drawImage(nodeLayer.canvas, 0, scrollTop, width, viewH)
+        blit(nodeLayer.canvas)
         ctx.restore()
       }
 
@@ -985,20 +1036,21 @@ export function TimelineCanvas({
   ])
 
   return (
-    <div ref={hostRef} className="timeline-canvas-host">
-      <div
-        ref={scrollRef}
-        className={`timeline-plot-scroll${hasSegments ? ' has-segments' : ''}`}
-      >
+    <div className="timeline-canvas-host">
+      <div ref={hostRef} className="timeline-plot-stack">
+        <canvas ref={canvasRef} className="timeline-plot-canvas" aria-label="Timeline visualization" />
         <div
-          ref={plotRef}
-          className="timeline-plot"
-          style={{
-            height: contentHeight,
-            minHeight: hasSegments ? '100%' : undefined,
-          }}
+          ref={scrollRef}
+          className={`timeline-plot-scroll${hasSegments ? ' has-segments' : ''}`}
         >
-          <canvas ref={canvasRef} aria-label="Timeline visualization" />
+          <div
+            ref={plotRef}
+            className="timeline-plot"
+            style={{
+              height: contentHeight,
+              minHeight: hasSegments ? '100%' : undefined,
+            }}
+          >
           <TierLabelColumn
             bands={layout.bands}
             sidebarCollapsed={sidebarCollapsed}
@@ -1107,6 +1159,7 @@ export function TimelineCanvas({
             theme={theme}
           />
           {emptyHint ? <p className="timeline-empty">{emptyHint}</p> : null}
+        </div>
         </div>
       </div>
       <div className="timeline-axis-bar-wrap">
