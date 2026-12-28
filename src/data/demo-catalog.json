@@ -7,7 +7,7 @@
     -13799000000,
     "tier_1_galactic",
     "cosmology",
-    "Q331"
+    "Q323"
   ],
   [
     "inflation",
@@ -17,7 +17,7 @@
     -13799500000,
     "tier_1_galactic",
     "cosmology",
-    "Q31990"
+    "Q273508"
   ],
   [
     "dark-ages",
@@ -27,7 +27,7 @@
     -180000000,
     "tier_1_galactic",
     "cosmology",
-    "Q7188"
+    ""
   ],
   [
     "recombination",
@@ -37,7 +37,7 @@
     -370000,
     "tier_1_galactic",
     "cosmology",
-    "Q31990b"
+    ""
   ],
   [
     "reionization",
@@ -47,7 +47,7 @@
     -1000000000,
     "tier_1_galactic",
     "cosmology",
-    "Q7189"
+    ""
   ],
   [
     "milky-way",
@@ -67,7 +67,7 @@
     5000000000,
     "tier_1_galactic",
     "cosmology",
-    "Q25316"
+    ""
   ],
   [
     "sun-formation",
@@ -77,7 +77,7 @@
     -4500000000,
     "tier_1_galactic",
     "stellar",
-    "Q41179"
+    ""
   ],
   [
     "solar-main",
@@ -87,7 +87,7 @@
     5000000000,
     "tier_1_galactic",
     "stellar",
-    "Q41179b"
+    ""
   ],
   [
     "olbers-paradox",
@@ -97,7 +97,7 @@
     2026,
     "tier_1_galactic",
     "cosmology",
-    "Q323"
+    ""
   ],
   [
     "hubble-law",
@@ -107,7 +107,7 @@
     2026,
     "tier_1_galactic",
     "cosmology",
-    "Q6530"
+    ""
   ],
   [
     "cmb-discovery",
@@ -117,7 +117,7 @@
     1965,
     "tier_1_galactic",
     "cosmology",
-    "Q31990c"
+    ""
   ],
   [
     "earth-form",
@@ -127,7 +127,7 @@
     -4000000000,
     "tier_2_geologic",
     "geology",
-    "Q5377"
+    "Q156312"
   ],
   [
     "moon-form",
@@ -147,7 +147,7 @@
     -3800000000,
     "tier_2_geologic",
     "geology",
-    "Q11396"
+    ""
   ],
   [
     "first-life",
@@ -157,7 +157,7 @@
     -3500000000,
     "tier_2_geologic",
     "geology",
-    "Q1073"
+    ""
   ],
   [
     "photosynthesis",
@@ -167,7 +167,7 @@
     -2500000000,
     "tier_2_geologic",
     "geology",
-    "Q11467"
+    ""
   ],
   [
     "great-oxidation",
@@ -177,7 +177,7 @@
     -2000000000,
     "tier_2_geologic",
     "geology",
-    "Q11399b"
+    ""
   ],
   [
     "eurasia",
@@ -187,7 +187,7 @@
     -1500000000,
     "tier_2_geologic",
     "geology",
-    "Q7338"
+    ""
   ],
   [
     "snowball",
@@ -197,7 +197,7 @@
     -580000000,
     "tier_2_geologic",
     "geology",
-    "Q113869"
+    "Q214689"
   ],
   [
     "cambrian",
@@ -207,7 +207,7 @@
     -514000000,
     "tier_2_geologic",
     "geology",
-    "Q25348"
+    "Q32919"
   ],
   [
     "ordovician",
@@ -217,7 +217,7 @@
     -443800000,
     "tier_2_geologic",
     "geology",
-    "Q47083"
+    "Q62100"
   ],
   [
     "devonian",
@@ -227,7 +227,7 @@
     -358900000,
     "tier_2_geologic",
     "geology",
-    "Q44338"
+    "Q65955"
   ],
   [
     "carboniferous",
@@ -237,7 +237,7 @@
     -298900000,
     "tier_2_geologic",
     "geology",
-    "Q47084"
+    "Q133738"
   ],
   [
     "permian",
@@ -247,7 +247,7 @@
     -252200000,
     "tier_2_geologic",
     "geology",
-    "Q47085"
+    "Q76402"
   ],
   [
     "permian-triassic",
@@ -257,7 +257,7 @@
     -247000000,
     "tier_2_geologic",
     "geology",
-    "Q146083"
+    "Q141118"
   ],
   [
     "triassic",
@@ -267,7 +267,7 @@
     -201300000,
     "tier_2_geologic",
     "geology",
-    "Q46959"
+    "Q47158"
   ],
   [
     "jurassic",
@@ -277,7 +277,7 @@
     -145000000,
     "tier_2_geologic",
     "geology",
-    "Q44350"
+    ""
   ],
   [
     "cretaceous",
@@ -287,7 +287,7 @@
     -66000000,
     "tier_2_geologic",
     "geology",
-    "Q44354"
+    "Q44626"
   ],
   [
     "kpg",
@@ -297,7 +297,7 @@
     -65500000,
     "tier_2_geologic",
     "geology",
-    "Q75450"
+    ""
   ],
   [
     "phanerozoic",
@@ -307,7 +307,7 @@
     0,
     "tier_2_geologic",
     "geology",
-    "Q26963"
+    "Q101313"
   ],
   [
     "mesozoic",
@@ -317,7 +317,7 @@
     -66000000,
     "tier_2_geologic",
     "geology",
-    "Q46947"
+    "Q83222"
   ],
   [
     "cenozoic",
@@ -327,7 +327,7 @@
     0,
     "tier_2_geologic",
     "geology",
-    "Q26963b"
+    "Q102416"
   ],
   [
     "paleogene",
@@ -337,7 +337,7 @@
     -23000000,
     "tier_2_geologic",
     "geology",
-    "Q47086"
+    "Q55810"
   ],
   [
     "neogene",
@@ -347,7 +347,7 @@
     -2580000,
     "tier_2_geologic",
     "geology",
-    "Q47087"
+    "Q1382612"
   ],
   [
     "quaternary",
@@ -357,7 +357,7 @@
     0,
     "tier_2_geologic",
     "geology",
-    "Q47088"
+    ""
   ],
   [
     "ice-age",
@@ -367,7 +367,7 @@
     -19000,
     "tier_2_geologic",
     "geology",
-    "Q182746"
+    "Q1979625"
   ],
   [
     "pangaea",
@@ -377,7 +377,7 @@
     -175000000,
     "tier_2_geologic",
     "geology",
-    "Q16503"
+    "Q4398"
   ],
   [
     "dinosaurs",
@@ -387,7 +387,7 @@
     -66000000,
     "tier_2_geologic",
     "geology",
-    "Q44348"
+    ""
   ],
   [
     "plate-tectonics",
@@ -397,7 +397,7 @@
     1970,
     "tier_2_geologic",
     "geology",
-    "Q11468"
+    "Q7950"
   ],
   [
     "sumer",
@@ -407,7 +407,7 @@
     -2000,
     "tier_3_era",
     "history",
-    "Q159618"
+    ""
   ],
   [
     "akkad",
@@ -417,7 +417,7 @@
     -2154,
     "tier_3_era",
     "history",
-    "Q130721"
+    "Q4461035"
   ],
   [
     "egypt-old",
@@ -427,7 +427,7 @@
     -2181,
     "tier_3_era",
     "history",
-    "Q11768a"
+    ""
   ],
   [
     "egypt",
@@ -447,7 +447,7 @@
     -539,
     "tier_3_era",
     "history",
-    "Q41410"
+    "Q47690"
   ],
   [
     "assyria",
@@ -457,7 +457,7 @@
     -609,
     "tier_3_era",
     "history",
-    "Q130721b"
+    "Q41137"
   ],
   [
     "china-shang",
@@ -467,7 +467,7 @@
     -1046,
     "tier_3_era",
     "history",
-    "Q272284"
+    "Q128938"
   ],
   [
     "china-zhou",
@@ -477,7 +477,7 @@
     -256,
     "tier_3_era",
     "history",
-    "Q107351"
+    "Q35216"
   ],
   [
     "greece",
@@ -497,7 +497,7 @@
     -31,
     "tier_3_era",
     "history",
-    "Q11772b"
+    "Q428995"
   ],
   [
     "rome-republic",
@@ -557,7 +557,7 @@
     1291,
     "tier_3_era",
     "history",
-    "Q12506"
+    "Q12546"
   ],
   [
     "mongol",
@@ -587,7 +587,7 @@
     1700,
     "tier_3_era",
     "history",
-    "Q119888"
+    "Q133641"
   ],
   [
     "ottoman",
@@ -607,7 +607,7 @@
     1815,
     "tier_3_era",
     "history",
-    "Q12564"
+    "Q12539"
   ],
   [
     "industrial",
@@ -627,7 +627,7 @@
     1815,
     "tier_3_era",
     "history",
-    "Q179818"
+    "Q78994"
   ],
   [
     "american-civil",
@@ -657,7 +657,7 @@
     1939,
     "tier_3_era",
     "history",
-    "Q361b"
+    "Q154611"
   ],
   [
     "ww2",
@@ -687,7 +687,7 @@
     1975,
     "tier_3_era",
     "history",
-    "Q8684"
+    "Q230533"
   ],
   [
     "eu",
@@ -707,7 +707,7 @@
     2026,
     "tier_3_era",
     "history",
-    "Q355"
+    "Q466"
   ],
   [
     "covid",
@@ -727,7 +727,7 @@
     1648,
     "tier_3_era",
     "geopolitics",
-    "Q150684"
+    "Q150995"
   ],
   [
     "congress-vienna",
@@ -737,7 +737,7 @@
     1815,
     "tier_3_era",
     "geopolitics",
-    "Q160038"
+    "Q46362"
   ],
   [
     "usa-founded",
@@ -777,7 +777,7 @@
     1885,
     "tier_3_era",
     "geopolitics",
-    "Q151616"
+    "Q13582"
   ],
   [
     "versailles-treaty",
@@ -787,7 +787,7 @@
     1919,
     "tier_3_era",
     "geopolitics",
-    "Q152750"
+    ""
   ],
   [
     "un-founded",
@@ -807,7 +807,7 @@
     1947,
     "tier_3_era",
     "geopolitics",
-    "Q150807"
+    "Q129053"
   ],
   [
     "israel-founded",
@@ -867,7 +867,7 @@
     -500,
     "tier_3_era",
     "history",
-    "Q11762"
+    "Q11764"
   ],
   [
     "printing",
@@ -877,7 +877,7 @@
     1550,
     "tier_3_era",
     "history",
-    "Q12568"
+    ""
   ],
   [
     "french-rev",
@@ -897,7 +897,7 @@
     1975,
     "tier_3_era",
     "history",
-    "Q32925"
+    "Q2006880"
   ],
   [
     "gothic",
@@ -907,7 +907,7 @@
     1500,
     "tier_4_cultural",
     "art",
-    "Q37853b"
+    "Q46825"
   ],
   [
     "renaissance-art",
@@ -947,7 +947,7 @@
     1850,
     "tier_4_cultural",
     "art",
-    "Q122961"
+    ""
   ],
   [
     "romantic",
@@ -967,7 +967,7 @@
     1880,
     "tier_4_cultural",
     "art",
-    "Q37069"
+    "Q10857409"
   ],
   [
     "impressionism",
@@ -987,7 +987,7 @@
     1905,
     "tier_4_cultural",
     "art",
-    "Q40416"
+    "Q166713"
   ],
   [
     "expressionism",
@@ -997,7 +997,7 @@
     1925,
     "tier_4_cultural",
     "art",
-    "Q42943"
+    "Q80113"
   ],
   [
     "cubism",
@@ -1007,7 +1007,7 @@
     1920,
     "tier_4_cultural",
     "art",
-    "Q42944"
+    "Q42934"
   ],
   [
     "surrealism",
@@ -1017,7 +1017,7 @@
     1966,
     "tier_4_cultural",
     "art",
-    "Q42945"
+    "Q39427"
   ],
   [
     "modernism",
@@ -1027,7 +1027,7 @@
     1950,
     "tier_4_cultural",
     "art",
-    "Q42942"
+    "Q878985"
   ],
   [
     "abstract",
@@ -1037,7 +1037,7 @@
     1965,
     "tier_4_cultural",
     "art",
-    "Q42946"
+    "Q177725"
   ],
   [
     "pop-art",
@@ -1047,7 +1047,7 @@
     1970,
     "tier_4_cultural",
     "art",
-    "Q42947"
+    "Q134147"
   ],
   [
     "baroque-music",
@@ -1067,7 +1067,7 @@
     1820,
     "tier_4_cultural",
     "music",
-    "Q8362"
+    "Q9730"
   ],
   [
     "romantic-music",
@@ -1077,7 +1077,7 @@
     1910,
     "tier_4_cultural",
     "music",
-    "Q8363"
+    "Q207591"
   ],
   [
     "jazz",
@@ -1087,7 +1087,7 @@
     1935,
     "tier_4_cultural",
     "music",
-    "Q188539"
+    "Q122379716"
   ],
   [
     "bebop",
@@ -1097,7 +1097,7 @@
     1955,
     "tier_4_cultural",
     "music",
-    "Q188540"
+    "Q105513"
   ],
   [
     "rock",
@@ -1117,7 +1117,7 @@
     1985,
     "tier_4_cultural",
     "music",
-    "Q188541"
+    "Q3071"
   ],
   [
     "hip-hop",
@@ -1137,7 +1137,7 @@
     1929,
     "tier_4_cultural",
     "film",
-    "Q125255a"
+    "Q226730"
   ],
   [
     "hollywood",
@@ -1147,7 +1147,7 @@
     1960,
     "tier_4_cultural",
     "film",
-    "Q125255"
+    ""
   ],
   [
     "new-wave",
@@ -1157,7 +1157,7 @@
     1973,
     "tier_4_cultural",
     "film",
-    "Q125256"
+    "Q193541"
   ],
   [
     "greek-drama",
@@ -1167,7 +1167,7 @@
     -200,
     "tier_4_cultural",
     "theatre",
-    "Q8364"
+    "Q2860319"
   ],
   [
     "shakespeare-era",
@@ -1177,7 +1177,7 @@
     1603,
     "tier_4_cultural",
     "theatre",
-    "Q8365"
+    "Q65042422"
   ],
   [
     "beat-gen",
@@ -1187,7 +1187,7 @@
     1965,
     "tier_4_cultural",
     "literature",
-    "Q8367"
+    "Q213457"
   ],
   [
     "star-wars",
@@ -1207,7 +1207,7 @@
     1972,
     "tier_4_cultural",
     "film",
-    "Q47797"
+    ""
   ],
   [
     "lotr-published",
@@ -1217,7 +1217,7 @@
     1954,
     "tier_4_cultural",
     "literature",
-    "Q33203"
+    ""
   ],
   [
     "1984-published",
@@ -1227,7 +1227,7 @@
     1949,
     "tier_4_cultural",
     "literature",
-    "Q208402"
+    ""
   ],
   [
     "thriller-video",
@@ -1237,7 +1237,7 @@
     1983,
     "tier_4_cultural",
     "music",
-    "Q756"
+    ""
   ],
   [
     "ancient-philosophy",
@@ -1247,7 +1247,7 @@
     -300,
     "tier_6_science",
     "philosophy",
-    "Q5131",
+    "",
     null
   ],
   [
@@ -1258,7 +1258,7 @@
     100,
     "tier_6_science",
     "philosophy",
-    "Q48362",
+    "Q753132",
     null
   ],
   [
@@ -1269,7 +1269,7 @@
     1700,
     "tier_6_science",
     "philosophy",
-    "Q7332",
+    "Q41679",
     null
   ],
   [
@@ -1280,7 +1280,7 @@
     1815,
     "tier_6_science",
     "philosophy",
-    "Q8974",
+    "Q10710179",
     null
   ],
   [
@@ -1291,7 +1291,7 @@
     1960,
     "tier_6_science",
     "philosophy",
-    "Q8366",
+    "Q38066",
     null
   ],
   [
@@ -1313,7 +1313,7 @@
     1687,
     "tier_6_science",
     "science",
-    "Q13136",
+    "Q214078",
     null
   ],
   [
@@ -1324,7 +1324,7 @@
     1800,
     "tier_6_science",
     "science",
-    "Q188539b",
+    "",
     null
   ],
   [
@@ -1335,7 +1335,7 @@
     1950,
     "tier_6_science",
     "science",
-    "Q13136b",
+    "",
     null
   ],
   [
@@ -1986,7 +1986,7 @@
     1215,
     "tier_3_era",
     "geopolitics",
-    "Q15175"
+    "Q490742"
   ],
   [
     "printing-press",
@@ -1996,7 +1996,7 @@
     1455,
     "tier_4_cultural",
     "literature",
-    "Q8958b"
+    ""
   ],
   [
     "us-independence",
@@ -2006,7 +2006,7 @@
     1776,
     "tier_3_era",
     "geopolitics",
-    "Q16450"
+    ""
   ],
   [
     "french-rev-start",
@@ -2016,7 +2016,7 @@
     1789,
     "tier_3_era",
     "geopolitics",
-    "Q6534b"
+    "Q6539"
   ],
   [
     "telegraph",
@@ -2026,7 +2026,7 @@
     1844,
     "tier_6_science",
     "science",
-    "Q8744",
+    "",
     null
   ],
   [
@@ -2037,7 +2037,7 @@
     1905,
     "tier_6_science",
     "science",
-    "Q937",
+    "",
     null
   ],
   [
@@ -2048,7 +2048,7 @@
     1942,
     "tier_6_science",
     "science",
-    "Q529",
+    "",
     null
   ],
   [
@@ -2059,7 +2059,7 @@
     1953,
     "tier_6_science",
     "science",
-    "Q129081",
+    "",
     null
   ],
   [
@@ -2070,7 +2070,7 @@
     1989,
     "tier_6_science",
     "science",
-    "Q355",
+    "",
     null
   ],
   [
@@ -2202,7 +2202,7 @@
     1790,
     "tier_5_human",
     "politics",
-    "Q49085",
+    "Q34969",
     "americas"
   ],
   [
@@ -2224,7 +2224,7 @@
     -1330,
     "tier_5_human",
     "politics",
-    "Q134192",
+    "Q106008892",
     "africa"
   ],
   [
@@ -2235,7 +2235,7 @@
     1193,
     "tier_5_human",
     "politics",
-    "Q8331",
+    "Q8581",
     "africa"
   ],
   [
@@ -2246,7 +2246,7 @@
     1975,
     "tier_5_human",
     "politics",
-    "Q41179c",
+    "Q41178",
     "africa"
   ],
   [
@@ -2312,7 +2312,7 @@
     1823,
     "tier_5_human",
     "economics",
-    "Q159632",
+    "Q160270",
     "europe"
   ],
   [
@@ -2323,7 +2323,7 @@
     -370,
     "tier_5_human",
     "person",
-    "Q40987",
+    "Q5264",
     "global"
   ],
   [
@@ -2345,7 +2345,7 @@
     1543,
     "tier_5_human",
     "person",
-    "Q6190",
+    "Q619",
     "europe"
   ],
   [
@@ -2367,7 +2367,7 @@
     1527,
     "tier_5_human",
     "person",
-    "Q151818",
+    "Q1399",
     "europe"
   ],
   [
@@ -2411,7 +2411,7 @@
     2005,
     "tier_5_human",
     "person",
-    "Q419",
+    "Q28732995",
     "americas"
   ],
   [
@@ -2422,7 +2422,7 @@
     2026,
     "tier_5_human",
     "person",
-    "Q184",
+    "Q184746",
     "global"
   ],
   [
@@ -2433,7 +2433,7 @@
     1815,
     "tier_3_era",
     "geopolitics",
-    "Q150684b",
+    "Q48314",
     "europe"
   ],
   [
@@ -2444,7 +2444,7 @@
     1944,
     "tier_3_era",
     "geopolitics",
-    "Q130279",
+    "",
     "europe"
   ],
   [
@@ -2455,7 +2455,7 @@
     1962,
     "tier_3_era",
     "geopolitics",
-    "Q12856",
+    "Q1619053",
     "americas"
   ],
   [
@@ -2466,7 +2466,7 @@
     2012,
     "tier_3_era",
     "geopolitics",
-    "Q337",
+    "Q33761",
     "africa"
   ],
   [
@@ -2477,7 +2477,7 @@
     1872,
     "tier_4_cultural",
     "art",
-    "Q40415b",
+    "",
     "europe"
   ],
   [
@@ -2488,7 +2488,7 @@
     1937,
     "tier_4_cultural",
     "art",
-    "Q5593b",
+    "",
     "europe"
   ],
   [
@@ -2499,7 +2499,7 @@
     1964,
     "tier_4_cultural",
     "music",
-    "Q1299",
+    "",
     "modern"
   ],
   [
@@ -2510,7 +2510,7 @@
     1969,
     "tier_4_cultural",
     "music",
-    "Q131420",
+    "",
     "modern"
   ],
   [
@@ -2521,7 +2521,7 @@
     1941,
     "tier_4_cultural",
     "film",
-    "Q24871",
+    "Q24815",
     "hollywood"
   ],
   [
@@ -2532,7 +2532,7 @@
     1927,
     "tier_4_cultural",
     "film",
-    "Q57121",
+    "",
     "europe"
   ],
   [
@@ -2543,7 +2543,7 @@
     1623,
     "tier_4_cultural",
     "literature",
-    "Q692b",
+    "Q5084",
     "europe"
   ],
   [
@@ -2554,7 +2554,7 @@
     1813,
     "tier_4_cultural",
     "literature",
-    "Q36322b",
+    "",
     "europe"
   ],
   [
@@ -2565,7 +2565,7 @@
     1953,
     "tier_4_cultural",
     "theatre",
-    "Q49535",
+    "",
     "europe"
   ],
   [
@@ -2576,7 +2576,7 @@
     1875,
     "tier_4_cultural",
     "music",
-    "Q185",
+    "",
     "classical"
   ],
   [
@@ -2587,7 +2587,7 @@
     1913,
     "tier_4_cultural",
     "music",
-    "Q7315",
+    "",
     "classical"
   ],
   [
@@ -2609,7 +2609,7 @@
     1066,
     "tier_3_era",
     "history",
-    "Q12506b",
+    "",
     "medieval"
   ],
   [
@@ -2620,7 +2620,7 @@
     1453,
     "tier_3_era",
     "history",
-    "Q12507",
+    "",
     "medieval"
   ],
   [
@@ -2653,7 +2653,7 @@
     1912,
     "tier_3_era",
     "history",
-    "Q122327b",
+    "Q174231",
     "modern"
   ],
   [
@@ -2664,7 +2664,7 @@
     1939,
     "tier_3_era",
     "history",
-    "Q8691",
+    "Q8698",
     "modern"
   ],
   [
@@ -2675,7 +2675,7 @@
     2026,
     "tier_3_era",
     "history",
-    "Q355b",
+    "",
     "modern"
   ],
   [
@@ -2708,7 +2708,7 @@
     2016,
     "tier_3_era",
     "geopolitics",
-    "Q309",
+    "Q21812812",
     "europe"
   ],
   [
@@ -2719,7 +2719,7 @@
     1992,
     "tier_3_era",
     "geopolitics",
-    "Q458b",
+    "Q11146",
     "europe"
   ],
   [
@@ -2730,7 +2730,7 @@
     -330,
     "tier_3_era",
     "region",
-    "Q12559",
+    "Q389688",
     "asia"
   ],
   [
@@ -2741,7 +2741,7 @@
     1533,
     "tier_3_era",
     "region",
-    "Q28567",
+    "Q28573",
     "americas"
   ],
   [
@@ -2752,7 +2752,7 @@
     1521,
     "tier_3_era",
     "region",
-    "Q28554",
+    "Q2608489",
     "americas"
   ],
   [
@@ -2763,7 +2763,7 @@
     1670,
     "tier_3_era",
     "region",
-    "Q191616",
+    "Q184536",
     "africa"
   ],
   [
@@ -2774,7 +2774,7 @@
     1543,
     "tier_6_science",
     "science",
-    "Q6190b",
+    "",
     "europe"
   ],
   [
@@ -2785,7 +2785,7 @@
     1687,
     "tier_6_science",
     "science",
-    "Q935b",
+    "",
     "europe"
   ],
   [
@@ -2796,7 +2796,7 @@
     1965,
     "tier_6_science",
     "science",
-    "Q764",
+    "",
     "global"
   ],
   [
@@ -2807,7 +2807,7 @@
     2003,
     "tier_6_science",
     "science",
-    "Q7197",
+    "",
     "global"
   ],
   [
@@ -2818,7 +2818,7 @@
     1950,
     "tier_6_science",
     "philosophy",
-    "Q7333",
+    "Q126692",
     "americas"
   ],
   [
@@ -2829,7 +2829,7 @@
     2026,
     "tier_6_science",
     "philosophy",
-    "Q7334",
+    "Q183216",
     "europe"
   ],
   [
@@ -2873,7 +2873,7 @@
     1836,
     "tier_5_human",
     "office",
-    "Q11805",
+    "Q11813",
     "us-president"
   ],
   [
@@ -2906,7 +2906,7 @@
     1845,
     "tier_5_human",
     "office",
-    "Q118",
+    "Q11817",
     "us-president"
   ],
   [
@@ -2928,7 +2928,7 @@
     1841,
     "tier_5_human",
     "office",
-    "Q35687",
+    "Q11869",
     "us-president"
   ],
   [
@@ -2939,7 +2939,7 @@
     1862,
     "tier_5_human",
     "office",
-    "Q4397",
+    "Q11881",
     "us-president"
   ],
   [
@@ -2961,7 +2961,7 @@
     1850,
     "tier_5_human",
     "office",
-    "Q35691",
+    "Q11896",
     "us-president"
   ],
   [
@@ -2972,7 +2972,7 @@
     1874,
     "tier_5_human",
     "office",
-    "Q11668",
+    "Q12306",
     "us-president"
   ],
   [
@@ -2983,7 +2983,7 @@
     1869,
     "tier_5_human",
     "office",
-    "Q276030",
+    "Q12312",
     "us-president"
   ],
   [
@@ -2994,7 +2994,7 @@
     1868,
     "tier_5_human",
     "office",
-    "Q35686",
+    "Q12325",
     "us-president"
   ],
   [
@@ -3016,7 +3016,7 @@
     1875,
     "tier_5_human",
     "office",
-    "Q27655",
+    "",
     "us-president"
   ],
   [
@@ -3049,7 +3049,7 @@
     1881,
     "tier_5_human",
     "office",
-    "Q35688",
+    "Q34597",
     "us-president"
   ],
   [
@@ -3060,7 +3060,7 @@
     1886,
     "tier_5_human",
     "office",
-    "Q35689",
+    "Q35498",
     "us-president"
   ],
   [
@@ -3071,7 +3071,7 @@
     1908,
     "tier_5_human",
     "office",
-    "Q35690",
+    "Q35171",
     "us-president"
   ],
   [
@@ -3082,7 +3082,7 @@
     1901,
     "tier_5_human",
     "office",
-    "Q35692",
+    "Q35678",
     "us-president"
   ],
   [
@@ -3093,7 +3093,7 @@
     1901,
     "tier_5_human",
     "office",
-    "Q35693",
+    "Q35041",
     "us-president"
   ],
   [
@@ -3104,7 +3104,7 @@
     1919,
     "tier_5_human",
     "office",
-    "Q33563",
+    "Q33866",
     "us-president"
   ],
   [
@@ -3115,7 +3115,7 @@
     1930,
     "tier_5_human",
     "office",
-    "Q35695",
+    "Q35648",
     "us-president"
   ],
   [
@@ -3126,7 +3126,7 @@
     1924,
     "tier_5_human",
     "office",
-    "Q34266",
+    "Q34296",
     "us-president"
   ],
   [
@@ -3137,7 +3137,7 @@
     1923,
     "tier_5_human",
     "office",
-    "Q35696",
+    "Q35286",
     "us-president"
   ],
   [
@@ -3148,7 +3148,7 @@
     1933,
     "tier_5_human",
     "office",
-    "Q35697",
+    "",
     "us-president"
   ],
   [
@@ -3159,7 +3159,7 @@
     1964,
     "tier_5_human",
     "office",
-    "Q35698",
+    "",
     "us-president"
   ],
   [
@@ -3214,7 +3214,7 @@
     1973,
     "tier_5_human",
     "office",
-    "Q18836",
+    "",
     "us-president"
   ],
   [
@@ -3247,7 +3247,7 @@
     2024,
     "tier_5_human",
     "office",
-    "Q29524",
+    "Q23685",
     "us-president"
   ],
   [
@@ -3346,7 +3346,7 @@
     1967,
     "tier_5_human",
     "office",
-    "Q4127",
+    "",
     "de-chancellor"
   ],
   [
@@ -3357,7 +3357,7 @@
     1977,
     "tier_5_human",
     "office",
-    "Q156084",
+    "Q2496",
     "de-chancellor"
   ],
   [
@@ -3368,7 +3368,7 @@
     1988,
     "tier_5_human",
     "office",
-    "Q152105",
+    "Q2512",
     "de-chancellor"
   ],
   [
@@ -3379,7 +3379,7 @@
     1992,
     "tier_5_human",
     "office",
-    "Q4430",
+    "Q2514",
     "de-chancellor"
   ],
   [
@@ -3390,7 +3390,7 @@
     2015,
     "tier_5_human",
     "office",
-    "Q2545",
+    "Q2516",
     "de-chancellor"
   ],
   [
@@ -3401,7 +3401,7 @@
     2017,
     "tier_5_human",
     "office",
-    "Q57447",
+    "Q2518",
     "de-chancellor"
   ],
   [
@@ -3412,7 +3412,7 @@
     2026,
     "tier_5_human",
     "office",
-    "Q1722442",
+    "",
     "de-chancellor"
   ],
   [
@@ -3445,7 +3445,7 @@
     1965,
     "tier_5_human",
     "office",
-    "Q8102",
+    "Q8016",
     "uk-pm"
   ],
   [
@@ -3456,7 +3456,7 @@
     2013,
     "tier_5_human",
     "office",
-    "Q132524",
+    "Q7416",
     "uk-pm"
   ],
   [
@@ -3511,7 +3511,7 @@
     2026,
     "tier_5_human",
     "office",
-    "Q19843099",
+    "Q20055561",
     "uk-pm"
   ],
   [
@@ -3522,7 +3522,7 @@
     2026,
     "tier_5_human",
     "office",
-    "Q2061397",
+    "Q6383803",
     "uk-pm"
   ],
   [
@@ -3610,7 +3610,7 @@
     2026,
     "tier_5_human",
     "economics",
-    "Q483352",
+    "Q483382",
     "americas"
   ],
   [
@@ -3643,7 +3643,7 @@
     1955,
     "tier_5_human",
     "culture",
-    "Q310423",
+    "Q83359",
     "film"
   ],
   [
@@ -3665,7 +3665,7 @@
     1962,
     "tier_5_human",
     "culture",
-    "Q4615",
+    "Q4616",
     "film"
   ],
   [
@@ -3676,7 +3676,7 @@
     2026,
     "tier_5_human",
     "culture",
-    "Q41594",
+    "Q873",
     "film"
   ],
   [
@@ -3720,7 +3720,7 @@
     1966,
     "tier_5_human",
     "culture",
-    "Q1030",
+    "Q103949",
     "film"
   ],
   [
@@ -3731,7 +3731,7 @@
     1980,
     "tier_5_human",
     "culture",
-    "Q9314",
+    "Q7374",
     "film"
   ],
   [
@@ -3786,7 +3786,7 @@
     1782,
     "tier_5_human",
     "culture",
-    "Q168635",
+    "Q106641",
     "music"
   ],
   [
@@ -3940,7 +3940,7 @@
     2018,
     "tier_5_human",
     "culture",
-    "Q1256",
+    "Q125121",
     "music"
   ],
   [
@@ -3995,7 +3995,7 @@
     2026,
     "tier_5_human",
     "politics",
-    "Q309",
+    "Q3099714",
     "americas"
   ],
   [
@@ -4017,7 +4017,7 @@
     888,
     "tier_3_era",
     "history",
-    "Q3044b",
+    "Q31929",
     "medieval"
   ],
   [
@@ -4028,7 +4028,7 @@
     1066,
     "tier_3_era",
     "history",
-    "Q8743b",
+    "Q200485",
     "medieval"
   ],
   [
@@ -4039,7 +4039,7 @@
     1353,
     "tier_3_era",
     "history",
-    "Q12192",
+    "",
     "medieval"
   ],
   [
@@ -4050,7 +4050,7 @@
     1559,
     "tier_3_era",
     "history",
-    "Q12509",
+    "Q273348",
     "medieval"
   ],
   [
@@ -4061,7 +4061,7 @@
     1648,
     "tier_3_era",
     "history",
-    "Q152750b",
+    "Q2487",
     "medieval"
   ],
   [
@@ -4072,7 +4072,7 @@
     1687,
     "tier_3_era",
     "history",
-    "Q13136c",
+    "Q214078",
     "modern"
   ],
   [
@@ -4083,7 +4083,7 @@
     1763,
     "tier_3_era",
     "history",
-    "Q7520",
+    "Q33143",
     "modern"
   ],
   [
@@ -4094,7 +4094,7 @@
     1849,
     "tier_3_era",
     "history",
-    "Q1848",
+    "Q3588",
     "modern"
   ],
   [
@@ -4105,7 +4105,7 @@
     1914,
     "tier_3_era",
     "history",
-    "Q131021",
+    "Q466887",
     "modern"
   ],
   [
@@ -4116,7 +4116,7 @@
     1929,
     "tier_3_era",
     "history",
-    "Q131022",
+    "",
     "modern"
   ],
   [
@@ -4127,7 +4127,7 @@
     1970,
     "tier_3_era",
     "history",
-    "Q1542323",
+    "Q1506365",
     "modern"
   ],
   [
@@ -4149,7 +4149,7 @@
     1991,
     "tier_3_era",
     "history",
-    "Q15180b",
+    "",
     "modern"
   ],
   [
@@ -4160,7 +4160,7 @@
     2021,
     "tier_3_era",
     "history",
-    "Q185682",
+    "",
     "modern"
   ],
   [
@@ -4171,7 +4171,7 @@
     2012,
     "tier_3_era",
     "history",
-    "Q337b",
+    "Q33761",
     "modern"
   ],
   [
@@ -4193,7 +4193,7 @@
     1918,
     "tier_3_era",
     "region",
-    "Q71084",
+    "Q153136",
     "europe"
   ],
   [
@@ -4226,7 +4226,7 @@
     1736,
     "tier_3_era",
     "region",
-    "Q42421",
+    "Q18234383",
     "asia"
   ],
   [
@@ -4259,7 +4259,7 @@
     1897,
     "tier_3_era",
     "region",
-    "Q253953",
+    "",
     "africa"
   ],
   [
@@ -4270,7 +4270,7 @@
     1989,
     "tier_3_era",
     "geopolitics",
-    "Q5083b",
+    "",
     "europe"
   ],
   [
@@ -4303,7 +4303,7 @@
     2014,
     "tier_3_era",
     "geopolitics",
-    "Q15916880",
+    "",
     "europe"
   ],
   [
@@ -4314,7 +4314,7 @@
     1453,
     "tier_4_cultural",
     "art",
-    "Q37853c",
+    "",
     "europe"
   ],
   [
@@ -4336,7 +4336,7 @@
     1940,
     "tier_4_cultural",
     "art",
-    "Q173436",
+    "",
     "europe"
   ],
   [
@@ -4347,7 +4347,7 @@
     1980,
     "tier_4_cultural",
     "art",
-    "Q203209",
+    "",
     "americas"
   ],
   [
@@ -4358,7 +4358,7 @@
     2026,
     "tier_4_cultural",
     "art",
-    "Q201469",
+    "",
     "americas"
   ],
   [
@@ -4369,7 +4369,7 @@
     1500,
     "tier_4_cultural",
     "music",
-    "Q209232",
+    "",
     "classical"
   ],
   [
@@ -4391,7 +4391,7 @@
     1950,
     "tier_4_cultural",
     "music",
-    "Q188538",
+    "",
     "modern"
   ],
   [
@@ -4402,7 +4402,7 @@
     1980,
     "tier_4_cultural",
     "music",
-    "Q131421",
+    "",
     "modern"
   ],
   [
@@ -4413,7 +4413,7 @@
     2026,
     "tier_4_cultural",
     "music",
-    "Q131422",
+    "",
     "modern"
   ],
   [
@@ -4424,7 +4424,7 @@
     2026,
     "tier_4_cultural",
     "music",
-    "Q213405",
+    "",
     "modern"
   ],
   [
@@ -4435,7 +4435,7 @@
     1960,
     "tier_4_cultural",
     "film",
-    "Q125255c",
+    "",
     "hollywood"
   ],
   [
@@ -4446,7 +4446,7 @@
     2026,
     "tier_4_cultural",
     "film",
-    "Q125255d",
+    "",
     "hollywood"
   ],
   [
@@ -4457,7 +4457,7 @@
     2026,
     "tier_4_cultural",
     "film",
-    "Q43473",
+    "",
     "hollywood"
   ],
   [
@@ -4490,7 +4490,7 @@
     2020,
     "tier_4_cultural",
     "film",
-    "Q27958298",
+    "",
     "hollywood"
   ],
   [
@@ -4501,7 +4501,7 @@
     500,
     "tier_4_cultural",
     "literature",
-    "Q6691b",
+    "",
     "europe"
   ],
   [
@@ -4512,7 +4512,7 @@
     1935,
     "tier_4_cultural",
     "literature",
-    "Q8368",
+    "",
     "americas"
   ],
   [
@@ -4523,7 +4523,7 @@
     1980,
     "tier_4_cultural",
     "literature",
-    "Q8369",
+    "",
     "americas"
   ],
   [
@@ -4534,7 +4534,7 @@
     1968,
     "tier_4_cultural",
     "theatre",
-    "Q8365b",
+    "",
     "americas"
   ],
   [
@@ -4545,7 +4545,7 @@
     2015,
     "tier_4_cultural",
     "theatre",
-    "Q19878145",
+    "",
     "americas"
   ],
   [
@@ -4556,7 +4556,7 @@
     1922,
     "tier_4_cultural",
     "literature",
-    "Q131224",
+    "",
     "europe"
   ],
   [
@@ -4567,7 +4567,7 @@
     1967,
     "tier_4_cultural",
     "literature",
-    "Q242631",
+    "",
     "americas"
   ],
   [
@@ -4578,7 +4578,7 @@
     1800,
     "tier_7_economy",
     "macro",
-    "Q192504",
+    "",
     "era-naming"
   ],
   [
@@ -4589,7 +4589,7 @@
     1914,
     "tier_7_economy",
     "macro",
-    "Q182590",
+    "",
     "era-naming"
   ],
   [
@@ -4600,7 +4600,7 @@
     1971,
     "tier_7_economy",
     "macro",
-    "Q179195",
+    "",
     "era-naming"
   ],
   [
@@ -4611,7 +4611,7 @@
     2026,
     "tier_7_economy",
     "macro",
-    "Q188569",
+    "",
     "era-naming"
   ],
   [
@@ -4622,7 +4622,7 @@
     2026,
     "tier_7_economy",
     "macro",
-    "Q166142",
+    "",
     "era-naming"
   ],
   [
@@ -4633,7 +4633,7 @@
     1637,
     "tier_7_economy",
     "crisis",
-    "Q463912",
+    "",
     "crisis"
   ],
   [
@@ -4644,7 +4644,7 @@
     1720,
     "tier_7_economy",
     "crisis",
-    "Q501549",
+    "",
     "crisis"
   ],
   [
@@ -4655,7 +4655,7 @@
     1907,
     "tier_7_economy",
     "crisis",
-    "Q1752164",
+    "",
     "crisis"
   ],
   [
@@ -4666,7 +4666,7 @@
     1929,
     "tier_7_economy",
     "crisis",
-    "Q8691",
+    "",
     "crisis"
   ],
   [
@@ -4677,7 +4677,7 @@
     1939,
     "tier_7_economy",
     "crisis",
-    "Q8691b",
+    "",
     "crisis"
   ],
   [
@@ -4688,7 +4688,7 @@
     1974,
     "tier_7_economy",
     "crisis",
-    "Q193078",
+    "",
     "crisis"
   ],
   [
@@ -4699,7 +4699,7 @@
     1982,
     "tier_7_economy",
     "crisis",
-    "Q1198885",
+    "",
     "crisis"
   ],
   [
@@ -4710,7 +4710,7 @@
     1987,
     "tier_7_economy",
     "crisis",
-    "Q828490",
+    "",
     "crisis"
   ],
   [
@@ -4721,7 +4721,7 @@
     1998,
     "tier_7_economy",
     "crisis",
-    "Q319642",
+    "",
     "crisis"
   ],
   [
@@ -4732,7 +4732,7 @@
     2002,
     "tier_7_economy",
     "crisis",
-    "Q329931",
+    "",
     "crisis"
   ],
   [
@@ -4743,7 +4743,7 @@
     2009,
     "tier_7_economy",
     "crisis",
-    "Q459490",
+    "",
     "crisis"
   ],
   [
@@ -4754,7 +4754,7 @@
     2015,
     "tier_7_economy",
     "crisis",
-    "Q52847",
+    "",
     "crisis"
   ],
   [
@@ -4787,7 +4787,7 @@
     1911,
     "tier_7_economy",
     "company",
-    "Q180376",
+    "",
     "company"
   ],
   [
@@ -4809,7 +4809,7 @@
     2026,
     "tier_7_economy",
     "company",
-    "Q35962",
+    "",
     "company"
   ],
   [
@@ -5117,7 +5117,7 @@
     2026,
     "tier_5_human",
     "awards",
-    "Q946117",
+    "",
     "nobel"
   ],
   [
@@ -5161,7 +5161,7 @@
     2026,
     "tier_5_human",
     "awards",
-    "Q131333",
+    "",
     "pulitzer"
   ],
   [
@@ -5172,7 +5172,7 @@
     2026,
     "tier_5_human",
     "awards",
-    "Q5147993",
+    "",
     "pulitzer"
   ],
   [
@@ -5304,7 +5304,7 @@
     2021,
     "tier_5_human",
     "culture",
-    "Q16223599",
+    "",
     "design"
   ],
   [
@@ -5337,7 +5337,7 @@
     2020,
     "tier_5_human",
     "sports",
-    "Q3735",
+    "",
     "football"
   ],
   [
@@ -5370,7 +5370,7 @@
     2026,
     "tier_5_human",
     "sports",
-    "Q230502",
+    "",
     "football"
   ],
   [
@@ -5414,7 +5414,7 @@
     2026,
     "tier_5_human",
     "sports",
-    "Q9501",
+    "",
     "boxing"
   ],
   [
@@ -5425,7 +5425,7 @@
     2008,
     "tier_5_human",
     "sports",
-    "Q44220",
+    "",
     "chess"
   ],
   [
@@ -5447,7 +5447,7 @@
     2026,
     "tier_5_human",
     "sports",
-    "Q313466",
+    "",
     "chess"
   ],
   [
@@ -5491,7 +5491,7 @@
     2026,
     "tier_5_human",
     "sports",
-    "Q18002770",
+    "",
     "tennis"
   ],
   [
@@ -5502,7 +5502,7 @@
     1933,
     "tier_4_cultural",
     "design",
-    "Q12407",
+    "",
     "modernism"
   ],
   [
@@ -5513,7 +5513,7 @@
     1980,
     "tier_4_cultural",
     "design",
-    "Q1785981",
+    "",
     "graphic"
   ],
   [
@@ -5524,7 +5524,7 @@
     1969,
     "tier_4_cultural",
     "design",
-    "Q1932343",
+    "",
     "product"
   ],
   [
@@ -5535,7 +5535,7 @@
     1990,
     "tier_4_cultural",
     "design",
-    "Q7257672",
+    "",
     "product"
   ],
   [
@@ -5546,7 +5546,7 @@
     1988,
     "tier_4_cultural",
     "design",
-    "Q1367772",
+    "",
     "product"
   ],
   [
@@ -5557,7 +5557,7 @@
     1995,
     "tier_4_cultural",
     "design",
-    "Q1185321",
+    "",
     "graphic"
   ],
   [
@@ -5568,7 +5568,7 @@
     2026,
     "tier_4_cultural",
     "design",
-    "Q638",
+    "",
     "digital"
   ],
   [
@@ -5590,7 +5590,7 @@
     2020,
     "tier_4_cultural",
     "design",
-    "Q17082693",
+    "",
     "digital"
   ],
   [
@@ -5601,7 +5601,7 @@
     2026,
     "tier_4_cultural",
     "design",
-    "Q7632181",
+    "",
     "product"
   ],
   [
@@ -5612,7 +5612,7 @@
     1609,
     "tier_6_science",
     "science",
-    "Q224542",
+    "",
     null
   ],
   [
@@ -5623,7 +5623,7 @@
     1704,
     "tier_6_science",
     "science",
-    "Q935c",
+    "",
     null
   ],
   [
@@ -5634,7 +5634,7 @@
     1785,
     "tier_6_science",
     "science",
-    "Q11468c",
+    "",
     null
   ],
   [
@@ -5645,7 +5645,7 @@
     1831,
     "tier_6_science",
     "science",
-    "Q8750",
+    "",
     null
   ],
   [
@@ -5656,7 +5656,7 @@
     1865,
     "tier_6_science",
     "science",
-    "Q181651",
+    "",
     null
   ],
   [
@@ -5667,7 +5667,7 @@
     1895,
     "tier_6_science",
     "science",
-    "Q83035",
+    "",
     null
   ],
   [
@@ -5678,7 +5678,7 @@
     1896,
     "tier_6_science",
     "science",
-    "Q1123",
+    "",
     null
   ],
   [
@@ -5689,7 +5689,7 @@
     1900,
     "tier_6_science",
     "science",
-    "Q41388",
+    "",
     null
   ],
   [
@@ -5700,7 +5700,7 @@
     1913,
     "tier_6_science",
     "science",
-    "Q80930",
+    "",
     null
   ],
   [
@@ -5711,7 +5711,7 @@
     1915,
     "tier_6_science",
     "science",
-    "Q11474",
+    "",
     null
   ],
   [
@@ -5733,7 +5733,7 @@
     1939,
     "tier_6_science",
     "science",
-    "Q11439",
+    "",
     null
   ],
   [
@@ -5744,7 +5744,7 @@
     1945,
     "tier_6_science",
     "science",
-    "Q170000",
+    "",
     null
   ],
   [
@@ -5755,7 +5755,7 @@
     1960,
     "tier_6_science",
     "science",
-    "Q161439",
+    "",
     null
   ],
   [
@@ -5766,7 +5766,7 @@
     1992,
     "tier_6_science",
     "science",
-    "Q623",
+    "",
     null
   ],
   [
@@ -5777,7 +5777,7 @@
     2012,
     "tier_6_science",
     "science",
-    "Q207007",
+    "",
     null
   ],
   [
@@ -5788,7 +5788,7 @@
     2016,
     "tier_6_science",
     "science",
-    "Q2744642",
+    "",
     null
   ],
   [
@@ -5799,7 +5799,7 @@
     2019,
     "tier_6_science",
     "science",
-    "Q48802733",
+    "",
     null
   ],
   [
@@ -5810,7 +5810,7 @@
     2021,
     "tier_6_science",
     "science",
-    "Q108767041",
+    "",
     null
   ],
   [
@@ -5821,7 +5821,7 @@
     1975,
     "tier_6_science",
     "science",
-    "Q40561b",
+    "",
     null
   ],
   [
@@ -5832,7 +5832,7 @@
     1789,
     "tier_6_science",
     "science",
-    "Q39609",
+    "",
     null
   ],
   [
@@ -5843,7 +5843,7 @@
     1800,
     "tier_6_science",
     "science",
-    "Q47428",
+    "",
     null
   ],
   [
@@ -5854,7 +5854,7 @@
     1869,
     "tier_6_science",
     "science",
-    "Q106893",
+    "",
     null
   ],
   [
@@ -5865,7 +5865,7 @@
     2004,
     "tier_6_science",
     "science",
-    "Q671867",
+    "",
     null
   ],
   [
@@ -5876,7 +5876,7 @@
     1700,
     "tier_6_science",
     "science",
-    "Q11412",
+    "",
     null
   ],
   [
@@ -5887,7 +5887,7 @@
     1796,
     "tier_6_science",
     "science",
-    "Q49636",
+    "",
     null
   ],
   [
@@ -5898,7 +5898,7 @@
     1839,
     "tier_6_science",
     "science",
-    "Q190590",
+    "",
     null
   ],
   [
@@ -5909,7 +5909,7 @@
     1861,
     "tier_6_science",
     "science",
-    "Q41265",
+    "",
     null
   ],
   [
@@ -5920,7 +5920,7 @@
     1859,
     "tier_6_science",
     "science",
-    "Q12665",
+    "",
     null
   ],
   [
@@ -5931,7 +5931,7 @@
     1922,
     "tier_6_science",
     "science",
-    "Q41267",
+    "",
     null
   ],
   [
@@ -5942,7 +5942,7 @@
     1955,
     "tier_6_science",
     "science",
-    "Q183356",
+    "",
     null
   ],
   [
@@ -5953,7 +5953,7 @@
     1967,
     "tier_6_science",
     "science",
-    "Q131322",
+    "",
     null
   ],
   [
@@ -5964,7 +5964,7 @@
     1973,
     "tier_6_science",
     "science",
-    "Q166283",
+    "",
     null
   ],
   [
@@ -5975,7 +5975,7 @@
     1983,
     "tier_6_science",
     "science",
-    "Q186442",
+    "",
     null
   ],
   [
@@ -5986,7 +5986,7 @@
     1996,
     "tier_6_science",
     "science",
-    "Q2113",
+    "",
     null
   ],
   [
@@ -5997,7 +5997,7 @@
     2010,
     "tier_6_science",
     "science",
-    "Q83310",
+    "",
     null
   ],
   [
@@ -6008,7 +6008,7 @@
     2012,
     "tier_6_science",
     "science",
-    "Q138948",
+    "",
     null
   ],
   [
@@ -6030,7 +6030,7 @@
     2026,
     "tier_6_science",
     "science",
-    "Q7197b",
+    "",
     null
   ],
   [
@@ -6041,7 +6041,7 @@
     1769,
     "tier_6_science",
     "science",
-    "Q201149",
+    "",
     null
   ],
   [
@@ -6052,7 +6052,7 @@
     1903,
     "tier_6_science",
     "science",
-    "Q6106",
+    "",
     null
   ],
   [
@@ -6063,7 +6063,7 @@
     1954,
     "tier_6_science",
     "science",
-    "Q12705",
+    "",
     null
   ],
   [
@@ -6074,7 +6074,7 @@
     1957,
     "tier_6_science",
     "science",
-    "Q40561",
+    "",
     null
   ],
   [
@@ -6085,7 +6085,7 @@
     1977,
     "tier_6_science",
     "science",
-    "Q74361",
+    "",
     null
   ],
   [
@@ -6096,7 +6096,7 @@
     1990,
     "tier_6_science",
     "science",
-    "Q2516",
+    "",
     null
   ],
   [
@@ -6118,7 +6118,7 @@
     2021,
     "tier_6_science",
     "science",
-    "Q100272924",
+    "",
     null
   ],
   [
@@ -6140,7 +6140,7 @@
     1945,
     "tier_6_science",
     "science",
-    "Q169094",
+    "",
     null
   ],
   [
@@ -6151,7 +6151,7 @@
     1958,
     "tier_6_science",
     "science",
-    "Q182453",
+    "",
     null
   ],
   [
@@ -6162,7 +6162,7 @@
     1969,
     "tier_6_science",
     "science",
-    "Q161081",
+    "",
     null
   ],
   [
@@ -6173,7 +6173,7 @@
     1983,
     "tier_6_science",
     "science",
-    "Q150741",
+    "",
     null
   ],
   [
@@ -6195,7 +6195,7 @@
     2026,
     "tier_6_science",
     "science",
-    "Q166142b",
+    "",
     null
   ],
   [
@@ -6206,7 +6206,7 @@
     1950,
     "tier_6_science",
     "science",
-    "Q3045147",
+    "",
     null
   ],
   [
@@ -6217,7 +6217,7 @@
     1956,
     "tier_6_science",
     "science",
-    "Q1167563",
+    "",
     null
   ],
   [
@@ -6228,7 +6228,7 @@
     1990,
     "tier_6_science",
     "science",
-    "Q1167563b",
+    "",
     null
   ],
   [
@@ -6239,7 +6239,7 @@
     1997,
     "tier_6_science",
     "science",
-    "Q272275",
+    "",
     null
   ],
   [
@@ -6250,7 +6250,7 @@
     2012,
     "tier_6_science",
     "science",
-    "Q17026580",
+    "",
     null
   ],
   [
@@ -6261,7 +6261,7 @@
     2016,
     "tier_6_science",
     "science",
-    "Q21158902",
+    "",
     null
   ],
   [
@@ -6272,7 +6272,7 @@
     2017,
     "tier_6_science",
     "science",
-    "Q55648252",
+    "",
     null
   ],
   [
@@ -6283,7 +6283,7 @@
     2020,
     "tier_6_science",
     "science",
-    "Q104839459",
+    "",
     null
   ],
   [
@@ -6294,7 +6294,7 @@
     2026,
     "tier_6_science",
     "science",
-    "Q15943372",
+    "",
     null
   ],
   [
@@ -6305,7 +6305,7 @@
     2020,
     "tier_6_science",
     "science",
-    "Q97213543",
+    "",
     null
   ],
   [
@@ -6316,7 +6316,7 @@
     2022,
     "tier_6_science",
     "science",
-    "Q115772687",
+    "",
     null
   ],
   [
@@ -6327,7 +6327,7 @@
     2026,
     "tier_6_science",
     "science",
-    "Q1167563c",
+    "",
     null
   ],
   [
@@ -6338,7 +6338,7 @@
     1931,
     "tier_6_science",
     "science",
-    "Q434020",
+    "",
     null
   ],
   [
@@ -6349,7 +6349,7 @@
     1988,
     "tier_6_science",
     "science",
-    "Q478318",
+    "",
     null
   ],
   [
@@ -6360,7 +6360,7 @@
     1987,
     "tier_6_science",
     "science",
-    "Q131066",
+    "",
     null
   ],
   [
@@ -6371,7 +6371,7 @@
     2001,
     "tier_6_science",
     "science",
-    "Q7197c",
+    "",
     null
   ],
   [
@@ -6382,7 +6382,7 @@
     2008,
     "tier_6_science",
     "science",
-    "Q40608",
+    "",
     null
   ],
   [
@@ -6484,7 +6484,7 @@
     62,
     "tier_5_human",
     "person",
-    "Q44020"
+    ""
   ],
   [
     "thaddaeus-apostle",
@@ -6494,7 +6494,7 @@
     65,
     "tier_5_human",
     "person",
-    "Q43945"
+    ""
   ],
   [
     "simon-zealot",
@@ -6544,7 +6544,7 @@
     20,
     "tier_5_human",
     "person",
-    "Q128812"
+    ""
   ],
   [
     "john-baptist",
@@ -6574,7 +6574,7 @@
     39,
     "tier_5_human",
     "politics",
-    "Q16163"
+    ""
   ],
   [
     "herod-great",
@@ -6584,7 +6584,7 @@
     -4,
     "tier_5_human",
     "politics",
-    "Q37142"
+    ""
   ],
   [
     "abu-bakr",
@@ -6594,7 +6594,7 @@
     634,
     "tier_5_human",
     "person",
-    "Q571"
+    ""
   ],
   [
     "umar",
@@ -6604,7 +6604,7 @@
     644,
     "tier_5_human",
     "person",
-    "Q8443"
+    ""
   ],
   [
     "byzantine-early",
@@ -6625,7 +6625,7 @@
     41,
     "tier_5_human",
     "office",
-    "Q1403",
+    "",
     "roman-empire"
   ],
   [
@@ -6636,7 +6636,7 @@
     54,
     "tier_5_human",
     "office",
-    "Q1417",
+    "",
     "roman-empire"
   ],
   [
@@ -6658,7 +6658,7 @@
     79,
     "tier_5_human",
     "office",
-    "Q1411",
+    "",
     "roman-empire"
   ],
   [
@@ -6713,7 +6713,7 @@
     192,
     "tier_5_human",
     "office",
-    "Q1435",
+    "",
     "roman-empire"
   ],
   [
@@ -6757,7 +6757,7 @@
     395,
     "tier_5_human",
     "office",
-    "Q160534",
+    "",
     "roman-empire"
   ],
   [
@@ -6768,7 +6768,7 @@
     423,
     "tier_5_human",
     "office",
-    "Q160615",
+    "",
     "roman-empire"
   ],
   [
@@ -6922,7 +6922,7 @@
     -54,
     "tier_5_human",
     "culture",
-    "Q7192",
+    "",
     "classical-rome"
   ],
   [
@@ -6933,7 +6933,7 @@
     127,
     "tier_5_human",
     "culture",
-    "Q7235",
+    "",
     "classical-rome"
   ],
   [
@@ -6966,7 +6966,7 @@
     135,
     "tier_5_human",
     "culture",
-    "Q48235",
+    "",
     "classical-rome"
   ],
   [
@@ -7065,7 +7065,7 @@
     139,
     "tier_6_science",
     "science",
-    "Q312356",
+    "",
     "asia"
   ],
   [
@@ -7076,7 +7076,7 @@
     -104,
     "tier_5_human",
     "culture",
-    "Q715263",
+    "",
     "classical-han"
   ],
   [
@@ -7098,7 +7098,7 @@
     1362,
     "tier_5_human",
     "office",
-    "Q83104",
+    "",
     "ottoman-sultanate"
   ],
   [
@@ -7109,7 +7109,7 @@
     1389,
     "tier_5_human",
     "office",
-    "Q46409",
+    "",
     "ottoman-sultanate"
   ],
   [
@@ -7120,7 +7120,7 @@
     1403,
     "tier_5_human",
     "office",
-    "Q464091",
+    "",
     "ottoman-sultanate"
   ],
   [
@@ -7131,7 +7131,7 @@
     1421,
     "tier_5_human",
     "office",
-    "Q464096",
+    "",
     "ottoman-sultanate"
   ],
   [
@@ -7142,7 +7142,7 @@
     1451,
     "tier_5_human",
     "office",
-    "Q464065",
+    "",
     "ottoman-sultanate"
   ],
   [
@@ -7164,7 +7164,7 @@
     1512,
     "tier_5_human",
     "office",
-    "Q371441",
+    "",
     "ottoman-sultanate"
   ],
   [
@@ -7208,7 +7208,7 @@
     1558,
     "tier_5_human",
     "politics",
-    "Q232052",
+    "",
     "africa"
   ],
   [
@@ -7219,7 +7219,7 @@
     1588,
     "tier_5_human",
     "culture",
-    "Q211735",
+    "",
     "classical-ottoman"
   ],
   [
@@ -7230,7 +7230,7 @@
     1546,
     "tier_5_human",
     "politics",
-    "Q318664",
+    "",
     "africa"
   ],
   [
@@ -7241,7 +7241,7 @@
     1839,
     "tier_5_human",
     "office",
-    "Q174527",
+    "",
     "ottoman-sultanate"
   ],
   [
@@ -7252,7 +7252,7 @@
     1918,
     "tier_5_human",
     "office",
-    "Q176727",
+    "",
     "ottoman-sultanate"
   ],
   [
@@ -7263,7 +7263,7 @@
     1682,
     "tier_5_human",
     "culture",
-    "Q356644",
+    "",
     "classical-ottoman"
   ],
   [
@@ -7274,7 +7274,7 @@
     1520,
     "tier_5_human",
     "politics",
-    "Q13075",
+    "",
     "americas"
   ],
   [
@@ -7285,7 +7285,7 @@
     1872,
     "tier_5_human",
     "politics",
-    "Q179982",
+    "",
     "americas"
   ],
   [
@@ -7296,7 +7296,7 @@
     1952,
     "tier_5_human",
     "politics",
-    "Q4098",
+    "",
     "americas"
   ],
   [
@@ -7318,7 +7318,7 @@
     1695,
     "tier_5_human",
     "culture",
-    "Q46728",
+    "",
     "literature"
   ],
   [
@@ -7329,7 +7329,7 @@
     1998,
     "tier_5_human",
     "culture",
-    "Q131066",
+    "",
     "literature"
   ],
   [
@@ -7351,7 +7351,7 @@
     2003,
     "tier_5_human",
     "culture",
-    "Q229018",
+    "",
     "music"
   ],
   [
@@ -7373,7 +7373,7 @@
     1337,
     "tier_5_human",
     "politics",
-    "Q131927",
+    "",
     "africa"
   ],
   [
@@ -7384,7 +7384,7 @@
     1663,
     "tier_5_human",
     "politics",
-    "Q257559",
+    "",
     "africa"
   ],
   [
@@ -7395,7 +7395,7 @@
     -1458,
     "tier_5_human",
     "politics",
-    "Q193041",
+    "",
     "africa"
   ],
   [
@@ -7406,7 +7406,7 @@
     1406,
     "tier_5_human",
     "culture",
-    "Q31169",
+    "",
     "literature"
   ],
   [
@@ -7417,7 +7417,7 @@
     1273,
     "tier_5_human",
     "culture",
-    "Q4337",
+    "",
     "literature"
   ],
   [
@@ -7428,7 +7428,7 @@
     1131,
     "tier_5_human",
     "culture",
-    "Q9339",
+    "",
     "literature"
   ],
   [
@@ -7450,7 +7450,7 @@
     1369,
     "tier_5_human",
     "person",
-    "Q3504",
+    "",
     "africa"
   ],
   [
@@ -7461,7 +7461,7 @@
     1828,
     "tier_5_human",
     "politics",
-    "Q152432",
+    "",
     "africa"
   ],
   [
@@ -7483,7 +7483,7 @@
     880,
     "tier_5_human",
     "culture",
-    "Q3067894",
+    "",
     "literature"
   ],
   [
@@ -7494,7 +7494,7 @@
     1958,
     "tier_5_human",
     "culture",
-    "Q357102",
+    "",
     "classical-ottoman"
   ],
   [
@@ -7516,7 +7516,7 @@
     -531,
     "tier_5_human",
     "person",
-    "Q182638",
+    "",
     "asia"
   ],
   [
@@ -7527,7 +7527,7 @@
     705,
     "tier_5_human",
     "office",
-    "Q7167",
+    "",
     "china"
   ],
   [
@@ -7538,7 +7538,7 @@
     1722,
     "tier_5_human",
     "office",
-    "Q171674",
+    "",
     "china"
   ],
   [
@@ -7549,7 +7549,7 @@
     1799,
     "tier_5_human",
     "office",
-    "Q10218",
+    "",
     "china"
   ],
   [
@@ -7560,7 +7560,7 @@
     1398,
     "tier_5_human",
     "office",
-    "Q9679",
+    "",
     "china"
   ],
   [
@@ -7571,7 +7571,7 @@
     1964,
     "tier_5_human",
     "politics",
-    "Q189711",
+    "",
     "asia"
   ],
   [
@@ -7604,7 +7604,7 @@
     1992,
     "tier_5_human",
     "culture",
-    "Q7358",
+    "",
     "film"
   ],
   [
@@ -7615,7 +7615,7 @@
     2012,
     "tier_5_human",
     "culture",
-    "Q9047",
+    "",
     "music"
   ],
   [
@@ -7626,7 +7626,7 @@
     1757,
     "tier_5_human",
     "culture",
-    "Q1002695",
+    "",
     "literature"
   ],
   [
@@ -7659,7 +7659,7 @@
     1504,
     "tier_5_human",
     "politics",
-    "Q178038",
+    "",
     "europe"
   ],
   [
@@ -7670,7 +7670,7 @@
     -13798000000,
     "tier_0_cosmological",
     "cosmology",
-    "Q747522"
+    ""
   ],
   [
     "bb-nucleosynthesis",
@@ -7680,7 +7680,7 @@
     1000,
     "tier_0_cosmological",
     "cosmology",
-    "Q31991"
+    ""
   ],
   [
     "quark-hadron",
@@ -7690,7 +7690,7 @@
     -1000000,
     "tier_0_cosmological",
     "cosmology",
-    "Q11468d"
+    ""
   ],
   [
     "stellar-nurseries",
@@ -7710,7 +7710,7 @@
     2026,
     "tier_1_stellar",
     "stellar",
-    "Q6243"
+    ""
   ],
   [
     "supernova-era",
@@ -7720,7 +7720,7 @@
     2026,
     "tier_1_stellar",
     "stellar",
-    "Q178532"
+    ""
   ],
   [
     "red-giant-sun",
@@ -7730,7 +7730,7 @@
     8000000000,
     "tier_1_stellar",
     "stellar",
-    "Q11398"
+    ""
   ],
   [
     "neutron-stars",
@@ -7740,7 +7740,7 @@
     2026,
     "tier_1_stellar",
     "stellar",
-    "Q11358"
+    ""
   ],
   [
     "solar-system-form",
@@ -7760,7 +7760,7 @@
     2026,
     "tier_2_planetary",
     "planetary",
-    "Q596"
+    ""
   ],
   [
     "gas-giants",
@@ -7770,7 +7770,7 @@
     2026,
     "tier_2_planetary",
     "planetary",
-    "Q6343"
+    ""
   ],
   [
     "moon-evolution",
@@ -7790,7 +7790,7 @@
     2026,
     "tier_2_planetary",
     "planetary",
-    "Q184749"
+    ""
   ],
   [
     "huronian-glaciation",
@@ -7800,7 +7800,7 @@
     -2100000000,
     "tier_2_paleoclimate",
     "climate",
-    "Q113869b"
+    ""
   ],
   [
     "ordovician-glaciation",
@@ -7810,7 +7810,7 @@
     -420000000,
     "tier_2_paleoclimate",
     "climate",
-    "Q113869c"
+    ""
   ],
   [
     "permian-climate",
@@ -7820,7 +7820,7 @@
     -252000000,
     "tier_2_paleoclimate",
     "climate",
-    "Q47085"
+    ""
   ],
   [
     "eocene-optimum",
@@ -7830,7 +7830,7 @@
     -48000000,
     "tier_2_paleoclimate",
     "climate",
-    "Q757"
+    ""
   ],
   [
     "holocene-climate",
@@ -7840,7 +7840,7 @@
     2026,
     "tier_2_paleoclimate",
     "climate",
-    "Q11708"
+    ""
   ],
   [
     "lucy-australopithecus",
@@ -7850,7 +7850,7 @@
     -2900000,
     "tier_3_evolution",
     "evolution",
-    "Q179757"
+    ""
   ],
   [
     "homo-erectus",
@@ -7860,7 +7860,7 @@
     -100000,
     "tier_3_evolution",
     "evolution",
-    "Q181769"
+    ""
   ],
   [
     "neanderthals",
@@ -7870,7 +7870,7 @@
     -40000,
     "tier_3_evolution",
     "evolution",
-    "Q8426"
+    ""
   ],
   [
     "homo-sapiens",
@@ -7890,7 +7890,7 @@
     -10000,
     "tier_3_evolution",
     "evolution",
-    "Q144"
+    ""
   ],
   [
     "horse-domestication",
@@ -7910,7 +7910,7 @@
     1850,
     "tier_4_technology",
     "technology",
-    "Q12761"
+    ""
   ],
   [
     "electricity-grid",
@@ -7920,7 +7920,7 @@
     1950,
     "tier_4_technology",
     "technology",
-    "Q12725"
+    ""
   ],
   [
     "assembly-line",
@@ -7930,7 +7930,7 @@
     1913,
     "tier_4_technology",
     "technology",
-    "Q44294"
+    ""
   ],
   [
     "transistor-era",
@@ -7940,7 +7940,7 @@
     1975,
     "tier_4_technology",
     "technology",
-    "Q5330"
+    ""
   ],
   [
     "personal-computing",
@@ -7950,7 +7950,7 @@
     2000,
     "tier_4_technology",
     "technology",
-    "Q16338"
+    ""
   ],
   [
     "mobile-internet",
@@ -7970,7 +7970,7 @@
     2026,
     "tier_8_environment",
     "ecology",
-    "Q3783"
+    "Q177567"
   ],
   [
     "coral-reefs",
@@ -7980,7 +7980,7 @@
     2026,
     "tier_8_environment",
     "ecology",
-    "Q11254"
+    ""
   ],
   [
     "sixth-extinction",
@@ -7990,7 +7990,7 @@
     2026,
     "tier_8_environment",
     "ecology",
-    "Q75450b"
+    ""
   ],
   [
     "paris-agreement",
@@ -8000,7 +8000,7 @@
     2015,
     "tier_8_environment",
     "ecology",
-    "Q216219"
+    ""
   ],
   [
     "black-death-health",
@@ -8010,7 +8010,7 @@
     1353,
     "tier_9_health",
     "epidemiology",
-    "Q153"
+    ""
   ],
   [
     "cholera-pandemics",
@@ -8020,7 +8020,7 @@
     1923,
     "tier_9_health",
     "epidemiology",
-    "Q182578"
+    ""
   ],
   [
     "1918-flu",
@@ -8030,7 +8030,7 @@
     1920,
     "tier_9_health",
     "epidemiology",
-    "Q47502"
+    ""
   ],
   [
     "hiv-aids",
@@ -8060,7 +8060,7 @@
     500,
     "tier_10_religion",
     "religion",
-    "Q9268"
+    ""
   ],
   [
     "early-christianity",
@@ -8100,7 +8100,7 @@
     -100,
     "tier_11_linguistic",
     "language",
-    "Q11768c"
+    ""
   ],
   [
     "alphabet-phoenician",
@@ -8110,7 +8110,7 @@
     -800,
     "tier_11_linguistic",
     "language",
-    "Q12567"
+    ""
   ],
   [
     "latin-language",
@@ -8130,7 +8130,7 @@
     1700,
     "tier_11_linguistic",
     "language",
-    "Q12568"
+    ""
   ],
   [
     "esperanto",
@@ -8150,7 +8150,7 @@
     -4000,
     "tier_12_agricultural",
     "agriculture",
-    "Q11204"
+    ""
   ],
   [
     "rice-cultivation",
@@ -8160,7 +8160,7 @@
     2026,
     "tier_12_agricultural",
     "agriculture",
-    "Q107713"
+    ""
   ],
   [
     "mesopotamian-agriculture",
@@ -8170,7 +8170,7 @@
     -500,
     "tier_12_agricultural",
     "agriculture",
-    "Q159618"
+    ""
   ],
   [
     "green-revolution",
@@ -8180,7 +8180,7 @@
     1970,
     "tier_12_agricultural",
     "agriculture",
-    "Q154018"
+    ""
   ],
   [
     "industrial-agriculture",
@@ -8190,7 +8190,7 @@
     2026,
     "tier_12_agricultural",
     "agriculture",
-    "Q11469"
+    ""
   ],
   [
     "unicode-standard",
@@ -8200,7 +8200,7 @@
     1991,
     "tier_13_misc",
     "misc",
-    "Q58199"
+    ""
   ],
   [
     "metric-system",
@@ -8210,7 +8210,7 @@
     2026,
     "tier_13_misc",
     "misc",
-    "Q47506"
+    ""
   ],
   [
     "universal-declaration",
@@ -8230,7 +8230,7 @@
     1983,
     "tier_13_misc",
     "misc",
-    "Q8366b"
+    ""
   ],
   [
     "haydn",
@@ -8262,7 +8262,7 @@
     1741,
     "tier_5_human",
     "culture",
-    "Q1343",
+    "",
     "music"
   ],
   [
@@ -8273,7 +8273,7 @@
     1643,
     "tier_5_human",
     "culture",
-    "Q7323",
+    "",
     "music"
   ],
   [
@@ -8284,7 +8284,7 @@
     1713,
     "tier_5_human",
     "culture",
-    "Q1330",
+    "",
     "music"
   ],
   [
@@ -8295,7 +8295,7 @@
     1706,
     "tier_5_human",
     "culture",
-    "Q1334",
+    "",
     "music"
   ],
   [
@@ -8306,7 +8306,7 @@
     1695,
     "tier_5_human",
     "culture",
-    "Q201569",
+    "",
     "music"
   ],
   [
@@ -8317,7 +8317,7 @@
     1767,
     "tier_5_human",
     "culture",
-    "Q7322",
+    "",
     "music"
   ],
   [
@@ -8328,7 +8328,7 @@
     1787,
     "tier_5_human",
     "culture",
-    "Q7332",
+    "",
     "music"
   ],
   [
@@ -8339,7 +8339,7 @@
     1832,
     "tier_5_human",
     "culture",
-    "Q7335",
+    "",
     "music"
   ],
   [
@@ -8350,7 +8350,7 @@
     1825,
     "tier_5_human",
     "culture",
-    "Q7319",
+    "",
     "music"
   ],
   [
@@ -8372,7 +8372,7 @@
     1856,
     "tier_5_human",
     "culture",
-    "Q7296",
+    "",
     "music"
   ],
   [
@@ -8405,7 +8405,7 @@
     1847,
     "tier_5_human",
     "culture",
-    "Q7295",
+    "",
     "music"
   ],
   [
@@ -8438,7 +8438,7 @@
     1907,
     "tier_5_human",
     "culture",
-    "Q7299",
+    "",
     "music"
   ],
   [
@@ -8482,7 +8482,7 @@
     1896,
     "tier_5_human",
     "culture",
-    "Q7300",
+    "",
     "music"
   ],
   [
@@ -8515,7 +8515,7 @@
     1868,
     "tier_5_human",
     "culture",
-    "Q7306",
+    "",
     "music"
   ],
   [
@@ -8526,7 +8526,7 @@
     1848,
     "tier_5_human",
     "culture",
-    "Q7330",
+    "",
     "music"
   ],
   [
@@ -8537,7 +8537,7 @@
     1835,
     "tier_5_human",
     "culture",
-    "Q7329",
+    "",
     "music"
   ],
   [
@@ -8548,7 +8548,7 @@
     1921,
     "tier_5_human",
     "culture",
-    "Q7308",
+    "",
     "music"
   ],
   [
@@ -8559,7 +8559,7 @@
     1924,
     "tier_5_human",
     "culture",
-    "Q7301",
+    "",
     "music"
   ],
   [
@@ -8570,7 +8570,7 @@
     1925,
     "tier_5_human",
     "culture",
-    "Q7307",
+    "",
     "music"
   ],
   [
@@ -8592,7 +8592,7 @@
     1943,
     "tier_5_human",
     "culture",
-    "Q7310",
+    "",
     "music"
   ],
   [
@@ -8603,7 +8603,7 @@
     1953,
     "tier_5_human",
     "culture",
-    "Q7309",
+    "",
     "music"
   ],
   [
@@ -8614,7 +8614,7 @@
     1975,
     "tier_5_human",
     "culture",
-    "Q7313",
+    "",
     "music"
   ],
   [
@@ -8625,7 +8625,7 @@
     1957,
     "tier_5_human",
     "culture",
-    "Q7316",
+    "",
     "music"
   ],
   [
@@ -8636,7 +8636,7 @@
     1934,
     "tier_5_human",
     "culture",
-    "Q7297",
+    "",
     "music"
   ],
   [
@@ -8647,7 +8647,7 @@
     1840,
     "tier_5_human",
     "culture",
-    "Q7305",
+    "",
     "music"
   ],
   [
@@ -8658,7 +8658,7 @@
     1869,
     "tier_5_human",
     "culture",
-    "Q7293",
+    "",
     "music"
   ],
   [
@@ -8669,7 +8669,7 @@
     1725,
     "tier_4_cultural",
     "music",
-    "Q1343",
+    "",
     "classical"
   ],
   [
@@ -8702,7 +8702,7 @@
     1928,
     "tier_4_cultural",
     "music",
-    "Q1178",
+    "",
     "classical"
   ],
   [
@@ -8746,7 +8746,7 @@
     1677,
     "tier_6_science",
     "philosophy",
-    "Q9316",
+    "",
     "europe"
   ],
   [
@@ -8812,7 +8812,7 @@
     1860,
     "tier_6_science",
     "philosophy",
-    "Q9354",
+    "",
     "europe"
   ],
   [
@@ -8845,7 +8845,7 @@
     1970,
     "tier_6_science",
     "philosophy",
-    "Q9375",
+    "",
     "europe"
   ],
   [
@@ -8867,7 +8867,7 @@
     1960,
     "tier_6_science",
     "philosophy",
-    "Q9360",
+    "",
     "europe"
   ],
   [
@@ -8878,7 +8878,7 @@
     2002,
     "tier_6_science",
     "philosophy",
-    "Q9372",
+    "",
     "europe"
   ],
   [
@@ -8900,7 +8900,7 @@
     1610,
     "tier_5_human",
     "culture",
-    "Q5580b",
+    "",
     "literature"
   ],
   [
@@ -8999,7 +8999,7 @@
     1794,
     "tier_6_science",
     "science",
-    "Q39609",
+    "",
     "europe"
   ],
   [
@@ -9021,7 +9021,7 @@
     1879,
     "tier_6_science",
     "science",
-    "Q181651",
+    "",
     "europe"
   ],
   [
@@ -9043,7 +9043,7 @@
     1947,
     "tier_6_science",
     "science",
-    "Q41388",
+    "",
     "europe"
   ],
   [
@@ -9054,7 +9054,7 @@
     1962,
     "tier_6_science",
     "science",
-    "Q80930",
+    "",
     "europe"
   ],
   [
@@ -9065,7 +9065,7 @@
     1976,
     "tier_6_science",
     "science",
-    "Q40970",
+    "",
     "europe"
   ],
   [
@@ -9076,7 +9076,7 @@
     1794,
     "tier_5_human",
     "politics",
-    "Q1707",
+    "",
     "europe"
   ],
   [
@@ -9119,7 +9119,7 @@
     -66000000,
     "tier_3_evolution",
     "evolution",
-    "Q154776"
+    ""
   ],
   [
     "stegosaurus",
@@ -9129,7 +9129,7 @@
     -150000000,
     "tier_3_evolution",
     "evolution",
-    "Q14428"
+    ""
   ],
   [
     "brachiosaurus",
@@ -9139,7 +9139,7 @@
     -153000000,
     "tier_3_evolution",
     "evolution",
-    "Q243903"
+    ""
   ],
   [
     "diplodocus",
@@ -9149,7 +9149,7 @@
     -152000000,
     "tier_3_evolution",
     "evolution",
-    "Q243599"
+    ""
   ],
   [
     "velociraptor",
@@ -9159,7 +9159,7 @@
     -71000000,
     "tier_3_evolution",
     "evolution",
-    "Q184207"
+    ""
   ],
   [
     "spinosaurus",
@@ -9169,7 +9169,7 @@
     -93000000,
     "tier_3_evolution",
     "evolution",
-    "Q1831"
+    ""
   ],
   [
     "pteranodon",
@@ -9179,7 +9179,7 @@
     -84000000,
     "tier_3_evolution",
     "evolution",
-    "Q184563"
+    ""
   ],
   [
     "megalodon",
@@ -9189,7 +9189,7 @@
     -2600000,
     "tier_3_evolution",
     "evolution",
-    "Q25366"
+    ""
   ],
   [
     "woolly-mammoth",
@@ -9199,7 +9199,7 @@
     -4000,
     "tier_3_evolution",
     "evolution",
-    "Q39935"
+    ""
   ],
   [
     "saber-tooth",
@@ -9209,7 +9209,7 @@
     -10000,
     "tier_3_evolution",
     "evolution",
-    "Q180402"
+    ""
   ],
   [
     "dodo",
@@ -9229,7 +9229,7 @@
     -8000,
     "tier_3_evolution",
     "evolution",
-    "Q185165"
+    ""
   ],
   [
     "woolly-rhino",
@@ -9239,7 +9239,7 @@
     -8000,
     "tier_3_evolution",
     "evolution",
-    "Q243737"
+    ""
   ],
   [
     "aurochs",
@@ -9249,7 +9249,7 @@
     1627,
     "tier_3_evolution",
     "evolution",
-    "Q83019"
+    ""
   ],
   [
     "passenger-pigeon",
@@ -9259,7 +9259,7 @@
     1914,
     "tier_3_evolution",
     "evolution",
-    "Q193018"
+    ""
   ],
   [
     "dinosaur-era",
@@ -9269,7 +9269,7 @@
     -66000000,
     "tier_3_evolution",
     "evolution",
-    "Q44350"
+    ""
   ],
   [
     "pleistocene-megafauna",
@@ -9279,7 +9279,7 @@
     -10000,
     "tier_3_evolution",
     "evolution",
-    "Q47088b"
+    ""
   ],
   [
     "ft-21c",

@@ -153,8 +153,8 @@ export function useTimelineNavigation() {
     applySnap(Math.max(0, snapIndex - 1))
   }, [applySnap, snapIndex])
 
-  const zoomToTimeRange = useCallback((timeStart: number, timeEnd: number) => {
-    const next = clampViewport(viewportForTimeRange(timeStart, timeEnd))
+  const zoomToTimeRange = useCallback((timeStart: number, timeEnd: number, paddingFraction = 0.2) => {
+    const next = clampViewport(viewportForTimeRange(timeStart, timeEnd, paddingFraction))
     setViewport(next)
     setSnapIndex(snapIndexForSpan(next.timeMax - next.timeMin))
   }, [])

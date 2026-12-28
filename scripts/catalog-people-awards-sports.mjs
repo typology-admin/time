@@ -20,15 +20,15 @@ const NOBEL_LAUREATES = [
   ['doris-lessing', 'person', 'Doris Lessing', 1919, 2013, 'tier_5_human', 'awards', 'Q40874', 'nobel'],
   ['demis-hassabis', 'person', 'Demis Hassabis', 1976, 2026, 'tier_5_human', 'awards', 'Q3022141', 'nobel'],
   ['john-jumper', 'person', 'John Jumper', 1985, 2026, 'tier_5_human', 'awards', 'Q89620738', 'nobel'],
-  ['david-baker-biochem', 'person', 'David Baker (biochemist)', 1962, 2026, 'tier_5_human', 'awards', 'Q946117', 'nobel'],
+  ['david-baker-biochem', 'person', 'David Baker (biochemist)', 1962, 2026, 'tier_5_human', 'awards', '', 'nobel'],
 ]
 
 const PULITZER_AND_LITERATURE = [
   ['harper-lee', 'person', 'Harper Lee', 1926, 2016, 'tier_5_human', 'awards', 'Q182658', 'pulitzer'],
   ['john-updike', 'person', 'John Updike', 1932, 2009, 'tier_5_human', 'awards', 'Q105756', 'pulitzer'],
   ['maya-angelou', 'person', 'Maya Angelou', 1928, 2014, 'tier_5_human', 'awards', 'Q19526', 'pulitzer'],
-  ['margaret-atwood', 'person', 'Margaret Atwood', 1939, 2026, 'tier_5_human', 'awards', 'Q131333', 'pulitzer'],
-  ['colson-whitehead', 'person', 'Colson Whitehead', 1969, 2026, 'tier_5_human', 'awards', 'Q5147993', 'pulitzer'],
+  ['margaret-atwood', 'person', 'Margaret Atwood', 1939, 2026, 'tier_5_human', 'awards', '', 'pulitzer'],
+  ['colson-whitehead', 'person', 'Colson Whitehead', 1969, 2026, 'tier_5_human', 'awards', '', 'pulitzer'],
   ['richard-powers', 'person', 'Richard Powers', 1957, 2026, 'tier_5_human', 'awards', 'Q638179', 'pulitzer'],
   ['david-mccullough', 'person', 'David McCullough', 1933, 2022, 'tier_5_human', 'awards', 'Q374610', 'pulitzer'],
 ]
@@ -43,27 +43,27 @@ const DESIGNERS = [
   ['zaha-hadid', 'person', 'Zaha Hadid', 1950, 2016, 'tier_5_human', 'culture', 'Q47780', 'design'],
   ['le-corbusier', 'person', 'Le Corbusier', 1887, 1965, 'tier_5_human', 'culture', 'Q4724', 'design'],
   ['coco-chanel', 'person', 'Coco Chanel', 1883, 1971, 'tier_5_human', 'culture', 'Q45661', 'design'],
-  ['virgil-abloh', 'person', 'Virgil Abloh', 1980, 2021, 'tier_5_human', 'culture', 'Q16223599', 'design'],
+  ['virgil-abloh', 'person', 'Virgil Abloh', 1980, 2021, 'tier_5_human', 'culture', '', 'design'],
   ['karl-lagerfeld', 'person', 'Karl Lagerfeld', 1933, 2019, 'tier_5_human', 'culture', 'Q76716', 'design'],
 ]
 
 const SPORTS = [
   ['pele', 'person', 'Pelé', 1940, 2022, 'tier_5_human', 'sports', 'Q12897', 'football'],
-  ['diego-maradona', 'person', 'Diego Maradona', 1960, 2020, 'tier_5_human', 'sports', 'Q3735', 'football'],
+  ['diego-maradona', 'person', 'Diego Maradona', 1960, 2020, 'tier_5_human', 'sports', '', 'football'],
   ['lionel-messi', 'person', 'Lionel Messi', 1987, 2026, 'tier_5_human', 'sports', 'Q615', 'football'],
   ['cristiano-ronaldo', 'person', 'Cristiano Ronaldo', 1985, 2026, 'tier_5_human', 'sports', 'Q11571', 'football'],
-  ['megan-rapinoe', 'person', 'Megan Rapinoe', 1985, 2026, 'tier_5_human', 'sports', 'Q230502', 'football'],
+  ['megan-rapinoe', 'person', 'Megan Rapinoe', 1985, 2026, 'tier_5_human', 'sports', '', 'football'],
   ['michael-jordan', 'person', 'Michael Jordan', 1963, 2026, 'tier_5_human', 'sports', 'Q41421', 'basketball'],
   ['lebron-james', 'person', 'LeBron James', 1984, 2026, 'tier_5_human', 'sports', 'Q36159', 'basketball'],
   ['muhammad-ali', 'person', 'Muhammad Ali', 1942, 2016, 'tier_5_human', 'sports', 'Q36107', 'boxing'],
-  ['mike-tyson', 'person', 'Mike Tyson', 1966, 2026, 'tier_5_human', 'sports', 'Q9501', 'boxing'],
-  ['bobby-fischer', 'person', 'Bobby Fischer', 1943, 2008, 'tier_5_human', 'sports', 'Q44220', 'chess'],
+  ['mike-tyson', 'person', 'Mike Tyson', 1966, 2026, 'tier_5_human', 'sports', '', 'boxing'],
+  ['bobby-fischer', 'person', 'Bobby Fischer', 1943, 2008, 'tier_5_human', 'sports', '', 'chess'],
   ['garry-kasparov', 'person', 'Garry Kasparov', 1963, 2026, 'tier_5_human', 'sports', 'Q28614', 'chess'],
-  ['magnus-carlsen', 'person', 'Magnus Carlsen', 1990, 2026, 'tier_5_human', 'sports', 'Q313466', 'chess'],
+  ['magnus-carlsen', 'person', 'Magnus Carlsen', 1990, 2026, 'tier_5_human', 'sports', '', 'chess'],
   ['serena-williams', 'person', 'Serena Williams', 1981, 2026, 'tier_5_human', 'sports', 'Q11459', 'tennis'],
   ['roger-federer', 'person', 'Roger Federer', 1981, 2026, 'tier_5_human', 'sports', 'Q1426', 'tennis'],
   ['usain-bolt', 'person', 'Usain Bolt', 1986, 2026, 'tier_5_human', 'sports', 'Q1189', 'tennis'],
-  ['simone-biles', 'person', 'Simone Biles', 1997, 2026, 'tier_5_human', 'sports', 'Q18002770', 'tennis'],
+  ['simone-biles', 'person', 'Simone Biles', 1997, 2026, 'tier_5_human', 'sports', '', 'tennis'],
 ]
 
 export const PEOPLE_AWARDS_SPORTS_CATALOG = [

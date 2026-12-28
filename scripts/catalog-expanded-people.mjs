@@ -58,21 +58,21 @@ const TECH_BUSINESS = [
   ['zuckerberg', 'person', 'Mark Zuckerberg', 1984, 2026, 'tier_5_human', 'economics', 'Q36215', 'americas'],
   ['berners-lee', 'person', 'Tim Berners-Lee', 1955, 2026, 'tier_5_human', 'economics', 'Q80', 'europe'],
   ['oppenheimer', 'person', 'J. Robert Oppenheimer', 1904, 1967, 'tier_5_human', 'person', 'Q132537', 'americas'],
-  ['wozniak', 'person', 'Steve Wozniak', 1950, 2026, 'tier_5_human', 'economics', 'Q483352', 'americas'],
+  ['wozniak', 'person', 'Steve Wozniak', 1950, 2026, 'tier_5_human', 'economics', 'Q483382', 'americas'],
   ['buffett', 'person', 'Warren Buffett', 1930, 2026, 'tier_5_human', 'economics', 'Q47213', 'americas'],
   ['oprah', 'person', 'Oprah Winfrey', 1954, 2026, 'tier_5_human', 'culture', 'Q55800', 'americas'],
 ]
 
 const FILM_TV = [
-  ['james-dean', 'person', 'James Dean', 1931, 1955, 'tier_5_human', 'culture', 'Q310423', 'film'],
+  ['james-dean', 'person', 'James Dean', 1931, 1955, 'tier_5_human', 'culture', 'Q83359', 'film'],
   ['brad-pitt', 'person', 'Brad Pitt', 1963, 2026, 'tier_5_human', 'culture', 'Q35332', 'film'],
-  ['marilyn-monroe', 'person', 'Marilyn Monroe', 1926, 1962, 'tier_5_human', 'culture', 'Q4615', 'film'],
-  ['meryl-streep', 'person', 'Meryl Streep', 1949, 2026, 'tier_5_human', 'culture', 'Q41594', 'film'],
+  ['marilyn-monroe', 'person', 'Marilyn Monroe', 1926, 1962, 'tier_5_human', 'culture', 'Q4616', 'film'],
+  ['meryl-streep', 'person', 'Meryl Streep', 1949, 2026, 'tier_5_human', 'culture', 'Q873', 'film'],
   ['tom-hanks', 'person', 'Tom Hanks', 1956, 2026, 'tier_5_human', 'culture', 'Q2263', 'film'],
   ['audrey-hepburn', 'person', 'Audrey Hepburn', 1929, 1993, 'tier_5_human', 'culture', 'Q42786', 'film'],
   ['charlie-chaplin', 'person', 'Charlie Chaplin', 1889, 1977, 'tier_5_human', 'culture', 'Q882', 'film'],
-  ['buster-keaton', 'person', 'Buster Keaton', 1895, 1966, 'tier_5_human', 'culture', 'Q1030', 'film'],
-  ['hitchcock', 'person', 'Alfred Hitchcock', 1899, 1980, 'tier_5_human', 'culture', 'Q9314', 'film'],
+  ['buster-keaton', 'person', 'Buster Keaton', 1895, 1966, 'tier_5_human', 'culture', 'Q103949', 'film'],
+  ['hitchcock', 'person', 'Alfred Hitchcock', 1899, 1980, 'tier_5_human', 'culture', 'Q7374', 'film'],
   ['scorsese', 'person', 'Martin Scorsese', 1942, 2026, 'tier_5_human', 'culture', 'Q41148', 'film'],
   ['tarantino', 'person', 'Quentin Tarantino', 1963, 2026, 'tier_5_human', 'culture', 'Q3772', 'film'],
   ['denzel-washington', 'person', 'Denzel Washington', 1954, 2026, 'tier_5_human', 'culture', 'Q42101', 'film'],
@@ -80,7 +80,7 @@ const FILM_TV = [
 ]
 
 const MUSICIANS = [
-  ['jc-bach', 'person', 'Johann Christian Bach', 1735, 1782, 'tier_5_human', 'culture', 'Q168635', 'music'],
+  ['jc-bach', 'person', 'Johann Christian Bach', 1735, 1782, 'tier_5_human', 'culture', 'Q106641', 'music'],
   ['hendrix', 'person', 'Jimi Hendrix', 1942, 1970, 'tier_5_human', 'culture', 'Q5928', 'music'],
   ['elvis', 'person', 'Elvis Presley', 1935, 1977, 'tier_5_human', 'culture', 'Q303', 'music'],
   ['beatles-lennon', 'person', 'John Lennon', 1940, 1980, 'tier_5_human', 'culture', 'Q1203', 'music'],
@@ -94,7 +94,7 @@ const MUSICIANS = [
   ['david-bowie', 'person', 'David Bowie', 1947, 2016, 'tier_5_human', 'culture', 'Q5383', 'music'],
   ['michael-jackson', 'person', 'Michael Jackson', 1958, 2009, 'tier_5_human', 'culture', 'Q2831', 'music'],
   ['frank-sinatra', 'person', 'Frank Sinatra', 1915, 1998, 'tier_5_human', 'culture', 'Q40912', 'music'],
-  ['aretha-franklin', 'person', 'Aretha Franklin', 1942, 2018, 'tier_5_human', 'culture', 'Q1256', 'music'],
+  ['aretha-franklin', 'person', 'Aretha Franklin', 1942, 2018, 'tier_5_human', 'culture', 'Q125121', 'music'],
 ]
 
 const CONTEMPORARY_POLITICS = [
@@ -102,7 +102,7 @@ const CONTEMPORARY_POLITICS = [
   ['xi-jinping', 'person', 'Xi Jinping', 1953, 2026, 'tier_5_human', 'politics', 'Q15031', 'asia'],
   ['zelenskyy', 'person', 'Volodymyr Zelenskyy', 1978, 2026, 'tier_5_human', 'politics', 'Q3874799', 'europe'],
   ['macron', 'person', 'Emmanuel Macron', 1977, 2026, 'tier_5_human', 'politics', 'Q3052772', 'europe'],
-  ['trudeau', 'person', 'Justin Trudeau', 1971, 2026, 'tier_5_human', 'politics', 'Q309', 'americas'],
+  ['trudeau', 'person', 'Justin Trudeau', 1971, 2026, 'tier_5_human', 'politics', 'Q3099714', 'americas'],
   ['modi', 'person', 'Narendra Modi', 1950, 2026, 'tier_5_human', 'politics', 'Q1058', 'asia'],
 ]
 

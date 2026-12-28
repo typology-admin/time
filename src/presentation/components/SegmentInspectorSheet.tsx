@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { fetchWikipediaOverview } from '../../data/fetchWikipediaOverview'
 import type { SegmentDetailEvent } from '../../data/segmentDetails'
-import { wikipediaSearchUrl } from '../../data/wikidataId'
+import { isUnresolvedQidLabel, wikipediaSearchUrl } from '../../data/wikidataId'
 import type { TimelineNode } from '../../data/types/timeline'
 import { formatTimeRange } from '../../state/formatYear'
 import { useLocale } from '../../state/hooks/useLocale'
@@ -85,6 +85,7 @@ export function SegmentInspectorSheet({
   }
 
   const datedDetails = details
+    .filter((detail) => !isUnresolvedQidLabel(detail.title))
     .slice()
     .sort((a, b) => a.time_start - b.time_start || a.title.localeCompare(b.title))
 

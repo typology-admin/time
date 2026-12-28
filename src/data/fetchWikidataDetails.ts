@@ -1,4 +1,5 @@
 import type { SegmentDetailDateSource, SegmentDetailEvent, SegmentDetailKind } from './segmentDetails'
+import { isUnresolvedQidLabel } from './wikidataId'
 
 const WIKIDATA_API = 'https://www.wikidata.org/w/api.php'
 
@@ -46,7 +47,7 @@ type WikidataClaim = {
 
 type WikidataEntity = {
   claims?: Record<string, WikidataClaim[]>
-  labels?: { en?: { value: string } }
+  labels?: Record<string, { value: string }>
 }
 
 const PERSON_INSTANCE_QID = 'Q5'
@@ -175,16 +176,25 @@ async function wikidataGetEntities(ids: string[]): Promise<Record<string, Wikida
   url.searchParams.set('format', 'json')
   url.searchParams.set('props', 'claims|labels')
   url.searchParams.set('languages', 'en')
+  url.searchParams.set('languagefallback', '1')
   url.searchParams.set('origin', '*')
 
-  const res = await fetch(url.toString(), { headers: { Accept: 'application/json' } })
+  const res = await fetch(url.toString(), {
+    headers: {
+      Accept: 'application/json',
+      'User-Agent': 'TimeTimeline/0.5 (https://github.com/typology-admin/time; segment details)',
+    },
+  })
   if (!res.ok) return {}
   const json = (await res.json()) as { entities?: Record<string, WikidataEntity> }
   return json.entities ?? {}
 }
 
-function labelFor(entities: Record<string, WikidataEntity>, qid: string): string {
-  return entities[qid]?.labels?.en?.value ?? qid
+function labelFor(entities: Record<string, WikidataEntity>, qid: string): string | null {
+  const labels = entities[qid]?.labels
+  const label = labels?.en?.value?.trim() || Object.values(labels ?? {})[0]?.value?.trim()
+  if (!label || isUnresolvedQidLabel(label)) return null
+  return label
 }
 
 function inParentSpan(year: number, start: number, end: number): boolean {
@@ -294,7 +304,9 @@ export async function fetchWikidataSegmentDetails(
     }
     if (!resolved) continue
     const entityLabel = labelFor(labels, item.entityQid)
+    if (!entityLabel) continue
     const title = item.spec.title(entityLabel)
+    if (isUnresolvedQidLabel(title)) continue
     pushEvent(
       item.spec,
       title,
