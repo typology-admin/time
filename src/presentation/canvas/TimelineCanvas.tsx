@@ -139,8 +139,11 @@ export interface TimelineCanvasProps {
   onToggleTierFilter: (tier: LodTier, filterId: string) => void
   onResetTierFilters: (tier: LodTier) => void
   onPan: (deltaPx: number, width: number) => void
+  onStartPanInertia?: (velocityPxPerMs: number, width: number) => void
+  onCancelPanInertia?: () => void
   onZoomAt: (x: number, width: number, wheelDelta: number) => void
   onPinchZoomAt: (x: number, width: number, scaleFactor: number) => void
+  compactUi?: boolean
   selectedNodeId: string | null
   expandedNodeId: string | null
   expandedDetails: SegmentDetailEvent[]
@@ -196,8 +199,11 @@ export function TimelineCanvas({
   onToggleTierFilter,
   onResetTierFilters,
   onPan,
+  onStartPanInertia,
+  onCancelPanInertia,
   onZoomAt,
   onPinchZoomAt,
+  compactUi = false,
   selectedNodeId,
   expandedNodeId,
   expandedDetails,
@@ -237,10 +243,20 @@ export function TimelineCanvas({
   const hostRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
-  const panRef = useRef<{ active: boolean; lastX: number; startX: number }>({
+  const panRef = useRef<{
+    active: boolean
+    lastX: number
+    startX: number
+    lastT: number
+    vx: number
+    pointerType: string
+  }>({
     active: false,
     lastX: 0,
     startX: 0,
+    lastT: 0,
+    vx: 0,
+    pointerType: 'mouse',
   })
   const panDeltaRef = useRef(0)
   const panFlushRafRef = useRef(0)
@@ -659,15 +675,23 @@ export function TimelineCanvas({
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return
+      onCancelPanInertia?.()
       const target = e.target as HTMLElement
       if (
         target.closest(
-          '.tier-label-btn, .tier-label-settings-btn, .tier-sidebar-toggle, .tier-lod-bands-toggle, .tier-filter-menu, .tier-lod-bands-menu, .timeline-nav-dock, .segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip, .segment-overview-brief',
+          '.tier-label-btn, .tier-label-settings-btn, .tier-sidebar-toggle, .tier-lod-bands-toggle, .tier-filter-menu, .tier-lod-bands-menu, .timeline-nav-dock, .segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip, .segment-overview-brief, .segment-inspector-sheet, .timeline-chrome, .timeline-chrome-more',
         )
       )
         return
       if (pinchRef.current.active) return
-      panRef.current = { active: true, lastX: e.clientX, startX: e.clientX }
+      panRef.current = {
+        active: true,
+        lastX: e.clientX,
+        startX: e.clientX,
+        lastT: e.timeStamp,
+        vx: 0,
+        pointerType: e.pointerType,
+      }
       el.setPointerCapture(e.pointerId)
       el.classList.add('is-panning')
     }
@@ -689,7 +713,12 @@ export function TimelineCanvas({
     const onPointerMove = (e: PointerEvent) => {
       if (!panRef.current.active) return
       const delta = e.clientX - panRef.current.lastX
+      const dt = e.timeStamp - panRef.current.lastT
       panRef.current.lastX = e.clientX
+      if (dt > 0) {
+        panRef.current.vx = panRef.current.vx * 0.65 + (delta / dt) * 0.35
+        panRef.current.lastT = e.timeStamp
+      }
       queuePan(delta)
     }
 
@@ -704,13 +733,15 @@ export function TimelineCanvas({
         panDeltaRef.current = 0
       }
       const moved = Math.abs(e.clientX - panRef.current.startX)
+      const pointerType = panRef.current.pointerType
+      const velocity = panRef.current.vx
       panRef.current.active = false
       el.classList.remove('is-panning')
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
 
       if (
         (e.target as HTMLElement).closest(
-          '.segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip, .segment-overview-brief',
+          '.segment-pill-label-wrap, .segment-pill-label, .segment-external-label-wrap, .segment-label-actions, .segment-annotation-external, .segment-sub-annotation-wrap, .segment-detail-cluster-wrap, .segment-detail-cluster, .segment-detail-cluster-item, .segment-related-tooltip, .segment-overview-brief, .segment-inspector-sheet',
         )
       ) {
         return
@@ -719,6 +750,9 @@ export function TimelineCanvas({
       if (moved > TAP_MOVE_CANCEL_PX) {
         lastTapRef.current = EMPTY_MULTI_TAP
         clearPendingSelect()
+        if (pointerType === 'touch') {
+          onStartPanInertia?.(velocity, hostSize.width)
+        }
         return
       }
 
@@ -863,6 +897,8 @@ export function TimelineCanvas({
     }
   }, [
     onPan,
+    onStartPanInertia,
+    onCancelPanInertia,
     onZoomAt,
     onPinchZoomAt,
     onSelectSegment,
@@ -987,7 +1023,7 @@ export function TimelineCanvas({
             expandedNodeId={expandedNodeId}
             nodes={nodes}
           />
-          {onDismissOverviewBrief && onOpenOverviewDetails ? (
+          {!compactUi && onDismissOverviewBrief && onOpenOverviewDetails ? (
             <SegmentOverviewBriefs
               briefs={overviewBriefs}
               onDismiss={onDismissOverviewBrief}

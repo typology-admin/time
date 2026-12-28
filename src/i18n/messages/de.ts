@@ -5,6 +5,9 @@ export const de: Messages = {
     signIn: 'Anmelden',
     account: 'Konto',
     about: 'Über',
+    more: 'Mehr',
+    compare: 'Vergleichen',
+    export: 'Exportieren',
   },
   language: {
     label: 'Sprache',
@@ -156,6 +159,9 @@ export const de: Messages = {
       empty: 'Noch keine Zusammenfassung verfügbar. Öffnen Sie Wikipedia für den vollständigen Artikel.',
       open: 'Wikipedia öffnen',
       moreDetails: 'Mehr Details',
+      wikipedia: 'Wikipedia',
+      wikidata: 'Wikidata',
+      openWikidata: 'Wikidata öffnen',
     },
     socialStory: {
       title: 'Social-Story-Idee',

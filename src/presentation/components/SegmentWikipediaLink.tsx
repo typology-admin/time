@@ -1,38 +1,48 @@
+import { wikipediaSearchUrl } from '../../data/wikidataId'
+import { SegmentSourceLinks } from './SegmentSourceLinks'
+
 export interface SegmentWikipediaLinkProps {
   title: string
-  url: string
-  left: number
-  top: number
+  url?: string | null
+  qid?: string | null
+  left?: number
+  top?: number
+  wikipediaLabel?: string
+  wikidataLabel?: string
   onDismiss: () => void
 }
 
 export function SegmentWikipediaLink({
   title,
   url,
+  qid,
   left,
   top,
+  wikipediaLabel = 'Wikipedia',
+  wikidataLabel = 'Wikidata',
   onDismiss,
 }: SegmentWikipediaLinkProps) {
+  const wikipediaUrl = url ?? wikipediaSearchUrl(title)
+  const positioned = left != null && top != null
+
   return (
     <div
-      className="segment-wikipedia-offer"
-      style={{ left, top }}
+      className={`segment-wikipedia-offer${positioned ? '' : ' is-unpositioned'}`}
+      style={positioned ? { left, top } : undefined}
       role="group"
-      aria-label={`Wikipedia link for ${title}`}
+      aria-label={`${wikipediaLabel} / ${wikidataLabel} for ${title}`}
     >
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="segment-wikipedia-link"
-      >
-        Wikipedia
-      </a>
+      <SegmentSourceLinks
+        wikipediaUrl={wikipediaUrl}
+        wikipediaLabel={wikipediaLabel}
+        wikidataId={qid}
+        wikidataLabel={wikidataLabel}
+      />
       <button
         type="button"
         className="segment-wikipedia-dismiss"
         onClick={onDismiss}
-        aria-label="Dismiss Wikipedia link"
+        aria-label="Dismiss"
       >
         ×
       </button>

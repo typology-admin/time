@@ -1,7 +1,9 @@
 import { useEffect, useState, type MouseEvent, type PointerEvent } from 'react'
 import { fetchWikipediaOverview, type WikipediaOverview } from '../../data/fetchWikipediaOverview'
+import { wikipediaSearchUrl } from '../../data/wikidataId'
 import { formatTimeRange } from '../../state/formatYear'
 import { useLocale } from '../../state/hooks/useLocale'
+import { SegmentSourceLinks } from './SegmentSourceLinks'
 
 export interface SegmentOverviewBrief {
   nodeId: string
@@ -125,6 +127,12 @@ function SegmentOverviewBriefCard({
           {loading ? m.loading : summary}
         </p>
         <footer className="segment-overview-brief-actions">
+          <SegmentSourceLinks
+            wikipediaUrl={overview?.wikipediaUrl ?? wikipediaSearchUrl(brief.title, WIKI_LANG[locale] ?? 'en')}
+            wikipediaLabel={m.wikipedia}
+            wikidataId={brief.qid}
+            wikidataLabel={m.wikidata}
+          />
           <button
             type="button"
             className="timeline-nav-btn segment-overview-brief-more"

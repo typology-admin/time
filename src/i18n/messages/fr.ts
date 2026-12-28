@@ -5,6 +5,9 @@ export const fr: Messages = {
     signIn: 'Se connecter',
     account: 'Compte',
     about: 'À propos',
+    more: 'Plus',
+    compare: 'Comparer',
+    export: 'Exporter',
   },
   language: {
     label: 'Langue',
@@ -156,6 +159,9 @@ export const fr: Messages = {
       empty: 'Aucun résumé disponible pour l\'instant. Ouvrez Wikipédia pour l\'article complet.',
       open: 'Ouvrir Wikipédia',
       moreDetails: 'Plus de détails',
+      wikipedia: 'Wikipédia',
+      wikidata: 'Wikidata',
+      openWikidata: 'Ouvrir Wikidata',
     },
     socialStory: {
       title: 'Idée de story sociale',

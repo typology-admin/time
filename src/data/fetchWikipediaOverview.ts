@@ -227,7 +227,7 @@ export async function fetchWikipediaOverview(
       wikipediaUrl ??
       (wikiTitle
         ? `https://${language}.wikipedia.org/wiki/${encodeURIComponent(wikiTitle.replace(/ /g, '_'))}`
-        : `https://www.wikidata.org/wiki/${normalizedQid}`),
+        : `https://${language}.wikipedia.org/w/index.php?search=${encodeURIComponent(fallbackTitle)}`),
     wikidataUrl: `https://www.wikidata.org/wiki/${normalizedQid}`,
     facts,
   }
