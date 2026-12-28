@@ -5,6 +5,9 @@ export const es: Messages = {
     signIn: 'Iniciar sesión',
     account: 'Cuenta',
     about: 'Acerca de',
+    more: 'Más',
+    compare: 'Comparar',
+    export: 'Exportar',
   },
   language: {
     label: 'Idioma',
@@ -156,6 +159,9 @@ export const es: Messages = {
       empty: 'Aún no hay resumen disponible. Abre Wikipedia para ver el artículo completo.',
       open: 'Abrir Wikipedia',
       moreDetails: 'Más detalles',
+      wikipedia: 'Wikipedia',
+      wikidata: 'Wikidata',
+      openWikidata: 'Abrir Wikidata',
     },
     socialStory: {
       title: 'Idea de historia social',

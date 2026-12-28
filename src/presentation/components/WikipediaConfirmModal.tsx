@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { fetchWikipediaOverview, type WikipediaOverview } from '../../data/fetchWikipediaOverview'
+import { wikipediaSearchUrl } from '../../data/wikidataId'
 import { formatTimeRange } from '../../state/formatYear'
 import { useLocale } from '../../state/hooks/useLocale'
+import { SegmentSourceLinks } from './SegmentSourceLinks'
 
 export interface WikipediaConfirmModalProps {
   open: boolean
@@ -155,13 +157,20 @@ export function WikipediaConfirmModal({
           <button type="button" className="timeline-nav-btn timeline-confirm-btn" onClick={onCancel}>
             {c.close}
           </button>
+          <SegmentSourceLinks
+            wikipediaUrl={
+              overview?.wikipediaUrl ?? wikipediaSearchUrl(title, WIKI_LANG[locale] ?? 'en')
+            }
+            wikipediaLabel={m.wikipedia}
+            wikidataId={qid}
+            wikidataLabel={m.wikidata}
+          />
           <button
             type="button"
             className="timeline-nav-btn timeline-confirm-btn timeline-confirm-btn--primary"
             onClick={() => {
               const url =
-                overview?.wikipediaUrl ??
-                `https://${WIKI_LANG[locale] ?? 'en'}.wikipedia.org/w/index.php?search=${encodeURIComponent(title)}`
+                overview?.wikipediaUrl ?? wikipediaSearchUrl(title, WIKI_LANG[locale] ?? 'en')
               onConfirm(url)
             }}
             disabled={loading}

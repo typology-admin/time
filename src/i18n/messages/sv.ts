@@ -5,6 +5,9 @@ export const sv: Messages = {
     signIn: 'Logga in',
     account: 'Konto',
     about: 'Om',
+    more: 'Mer',
+    compare: 'Jämför',
+    export: 'Exportera',
   },
   language: {
     label: 'Språk',
@@ -156,6 +159,9 @@ export const sv: Messages = {
       empty: 'Ingen sammanfattning tillgänglig ännu. Öppna Wikipedia för hela artikeln.',
       open: 'Öppna Wikipedia',
       moreDetails: 'Mer information',
+      wikipedia: 'Wikipedia',
+      wikidata: 'Wikidata',
+      openWikidata: 'Öppna Wikidata',
     },
     socialStory: {
       title: 'Idé för social story',

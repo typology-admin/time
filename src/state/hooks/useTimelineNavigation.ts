@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ViewportBounds, ZoomState } from '../../data/types/timeline'
 import { presentFractionalYear } from '../presentTime'
 import { zoomLevelToLodTiers } from '../lod/zoomToLod'
@@ -64,12 +64,58 @@ export function useTimelineNavigation() {
     applySnap(snapIndexFromLevel(next))
   }, [applySnap])
 
+  const inertiaRafRef = useRef(0)
+
   const panByPixels = useCallback(
     (deltaPx: number, width: number) => {
       setViewport((v) => clampViewport(panViewport(v, deltaPx, width, scaleMode)))
     },
     [scaleMode],
   )
+
+  const cancelPanInertia = useCallback(() => {
+    if (inertiaRafRef.current) {
+      cancelAnimationFrame(inertiaRafRef.current)
+      inertiaRafRef.current = 0
+    }
+  }, [])
+
+  const startPanInertia = useCallback(
+    (velocityPxPerMs: number, width: number) => {
+      cancelPanInertia()
+      if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return
+      }
+      if (!Number.isFinite(velocityPxPerMs) || Math.abs(velocityPxPerMs) < 0.05 || width <= 0) {
+        return
+      }
+
+      const TAU_MS = 280
+      let velocity = velocityPxPerMs
+      let last = performance.now()
+
+      const step = (now: number) => {
+        const dt = Math.min(32, Math.max(0, now - last))
+        last = now
+        const decay = Math.exp(-dt / TAU_MS)
+        const delta = ((velocity + velocity * decay) / 2) * dt
+        velocity *= decay
+        if (Math.abs(delta) > 0.15) {
+          setViewport((v) => clampViewport(panViewport(v, delta, width, scaleMode)))
+        }
+        if (Math.abs(velocity) > 0.02) {
+          inertiaRafRef.current = requestAnimationFrame(step)
+        } else {
+          inertiaRafRef.current = 0
+        }
+      }
+
+      inertiaRafRef.current = requestAnimationFrame(step)
+    },
+    [cancelPanInertia, scaleMode],
+  )
+
+  useEffect(() => () => cancelPanInertia(), [cancelPanInertia])
 
   const zoomAtPointer = useCallback(
     (_x: number, _width: number, wheelDelta: number) => {
@@ -129,6 +175,8 @@ export function useTimelineNavigation() {
     zoom,
     setZoomLevel,
     panByPixels,
+    startPanInertia,
+    cancelPanInertia,
     zoomAtPointer,
     pinchZoomAt,
     centerOnYear,

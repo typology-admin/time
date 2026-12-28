@@ -20,7 +20,9 @@ import { usePersonalSegment } from '../../state/hooks/usePersonalSegment'
 import { useSegmentAnnotationsVisible } from '../../state/hooks/useSegmentAnnotationsVisible'
 import { timeframeVisibleInViewport } from '../../state/personalSegment'
 import { useTheme } from '../../state/hooks/useTheme'
+import { useCompactUi } from '../../state/hooks/useCompactUi'
 import { useLocale } from '../../state/hooks/useLocale'
+import { normalizeWikidataQid } from '../../data/wikidataId'
 import { formatTimeRange } from '../../state/formatYear'
 import { buildAppShareUrl, parseAppHash, serializeAppHash } from '../../state/viewportHash'
 import type { PersonalSegment } from '../../data/types/personalSegment'
@@ -33,6 +35,8 @@ import { TimelineMinimap } from './TimelineMinimap'
 import { ThemeToggle } from './ThemeToggle'
 import { LanguageSelect } from './LanguageSelect'
 import { VersionBadge } from './VersionBadge'
+import { ChromeMoreMenu } from './ChromeMoreMenu'
+import { SegmentInspectorSheet } from './SegmentInspectorSheet'
 
 const AuthLoginModal = lazy(() =>
   import('./AuthLoginModal').then((m) => ({ default: m.AuthLoginModal })),
@@ -82,10 +86,13 @@ interface ChronicleHashState {
 export function TimelineShell() {
   const { theme, toggleTheme } = useTheme()
   const { locale, setLocale, t } = useLocale()
+  const compactUi = useCompactUi()
   const {
     zoom,
     setZoomLevel,
     panByPixels,
+    startPanInertia,
+    cancelPanInertia,
     zoomAtPointer,
     pinchZoomAt,
     zoomToTimeRange,
@@ -465,8 +472,8 @@ export function TimelineShell() {
   const openWikipediaOverview = useCallback(
     (node: TimelineNode) => {
       const parentNode = node.metadata?.isDetail === true ? resolveParent(node, nodes) : node
-      const qid = parentNode.wikidata_id
-      if (!qid || !/^Q\d/i.test(qid)) {
+      const qid = normalizeWikidataQid(parentNode.wikidata_id)
+      if (!qid) {
         setWikipediaConfirm({ title: parentNode.title, qid: null })
         return
       }
@@ -493,17 +500,21 @@ export function TimelineShell() {
     (node: TimelineNode, anchor: { left: number; top: number }) => {
       const parentNode = node.metadata?.isDetail === true ? resolveParent(node, nodes) : node
       const parentKey = segmentParentId(node)
+      if (compactUi) {
+        setSelectedNodeId(parentKey)
+        setOverviewBriefs([])
+        return
+      }
       setOverviewBriefs((prev) => {
         if (prev.some((b) => b.nodeId === parentKey)) {
           return prev.filter((b) => b.nodeId !== parentKey)
         }
-        const qid = parentNode.wikidata_id
         return [
           ...prev,
           {
             nodeId: parentKey,
             title: parentNode.title,
-            qid: qid && /^Q\d/i.test(qid) ? qid : null,
+            qid: normalizeWikidataQid(parentNode.wikidata_id),
             timeStart: parentNode.time_start,
             timeEnd: parentNode.time_end,
             left: anchor.left,
@@ -512,7 +523,7 @@ export function TimelineShell() {
         ]
       })
     },
-    [nodes, resolveParent],
+    [nodes, resolveParent, compactUi],
   )
 
   const dismissOverviewBriefs = useCallback(() => {
@@ -534,12 +545,7 @@ export function TimelineShell() {
 
   const handleRequestDetailWikipedia = useCallback(
     (title: string, wikidataId: string | null, fallbackQid?: string | null) => {
-      const qid =
-        wikidataId && /^Q\d/i.test(wikidataId)
-          ? wikidataId
-          : fallbackQid && /^Q\d/i.test(fallbackQid)
-            ? fallbackQid
-            : null
+      const qid = normalizeWikidataQid(wikidataId) ?? normalizeWikidataQid(fallbackQid)
       setWikipediaConfirm({ title, qid })
     },
     [],
@@ -838,8 +844,8 @@ export function TimelineShell() {
       : null
 
   return (
-    <div className="timeline-shell">
-      <header className="timeline-chrome">
+    <div className={`timeline-shell${compactUi ? ' is-compact-ui' : ''}`}>
+      <header className={`timeline-chrome${compactUi ? ' is-overlay' : ''}`}>
         <div className="timeline-chrome-top">
           <h1 className="timeline-title">time</h1>
           <div className="timeline-chrome-actions">
@@ -850,16 +856,62 @@ export function TimelineShell() {
             >
               {auth.profile ? auth.profile.displayName ?? t.chrome.account : t.chrome.signIn}
             </button>
-            <LanguageSelect locale={locale} onChange={setLocale} languageLabel={t.language.label} />
-            <ThemeToggle theme={theme} onToggle={toggleTheme} labels={t.theme} />
-            <button
-              type="button"
-              className="timeline-chrome-btn"
-              onClick={() => setAboutOpen(true)}
-            >
-              {t.chrome.about}
-            </button>
-            <VersionBadge inline />
+            {compactUi ? (
+              <>
+                <ThemeToggle theme={theme} onToggle={toggleTheme} labels={t.theme} />
+                <ChromeMoreMenu label={t.chrome.more}>
+                  <LanguageSelect locale={locale} onChange={setLocale} languageLabel={t.language.label} />
+                  <button
+                    type="button"
+                    className="timeline-chrome-btn"
+                    role="menuitem"
+                    disabled={!selectedNode}
+                    onClick={() => {
+                      if (selectedNode) handleOpenSocialStoryForNode(selectedNode)
+                    }}
+                  >
+                    {t.chrome.compare}
+                  </button>
+                  <button
+                    type="button"
+                    className="timeline-chrome-btn"
+                    role="menuitem"
+                    disabled={!selectedNode && !socialStoryIdea}
+                    onClick={() => {
+                      if (socialStoryIdea) {
+                        handleExportSocialStoryImage()
+                        return
+                      }
+                      if (selectedNode) handleOpenSocialStoryForNode(selectedNode)
+                    }}
+                  >
+                    {t.chrome.export}
+                  </button>
+                  <button
+                    type="button"
+                    className="timeline-chrome-btn"
+                    role="menuitem"
+                    onClick={() => setAboutOpen(true)}
+                  >
+                    {t.chrome.about}
+                  </button>
+                  <VersionBadge inline />
+                </ChromeMoreMenu>
+              </>
+            ) : (
+              <>
+                <LanguageSelect locale={locale} onChange={setLocale} languageLabel={t.language.label} />
+                <ThemeToggle theme={theme} onToggle={toggleTheme} labels={t.theme} />
+                <button
+                  type="button"
+                  className="timeline-chrome-btn"
+                  onClick={() => setAboutOpen(true)}
+                >
+                  {t.chrome.about}
+                </button>
+                <VersionBadge inline />
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -886,6 +938,9 @@ export function TimelineShell() {
           onCycleTier={cycleTier}
           onSoloTier={soloTier}
           onPan={panByPixels}
+          onStartPanInertia={startPanInertia}
+          onCancelPanInertia={cancelPanInertia}
+          compactUi={compactUi}
           onZoomAt={zoomAtPointer}
           onPinchZoomAt={pinchZoomAt}
           onSelectSegment={handleSelectSegment}
@@ -916,6 +971,20 @@ export function TimelineShell() {
           onResetTierAccentHue={resetTierAccentHue}
           subYearZoom={isSubYearSnap(zoom.snapIndex)}
         />
+        {compactUi && selectedNode && !wikipediaConfirm ? (
+          <SegmentInspectorSheet
+            node={selectedNode}
+            onClose={() => setSelectedNodeId(null)}
+            onMoreDetails={() => {
+              setWikipediaConfirm({
+                title: selectedNode.title,
+                qid: normalizeWikidataQid(selectedNode.wikidata_id),
+                timeStart: selectedNode.time_start,
+                timeEnd: selectedNode.time_end,
+              })
+            }}
+          />
+        ) : null}
       </div>
       <Suspense fallback={null}>
         {authOpen ? (

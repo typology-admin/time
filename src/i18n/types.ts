@@ -15,6 +15,9 @@ export interface Messages {
     signIn: string
     account: string
     about: string
+    more: string
+    compare: string
+    export: string
   }
   language: {
     label: string
@@ -120,6 +123,9 @@ export interface Messages {
       empty: string
       open: string
       moreDetails: string
+      wikipedia: string
+      wikidata: string
+      openWikidata: string
     }
     socialStory: {
       title: string

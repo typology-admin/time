@@ -72,6 +72,16 @@
   --nav-modal-border: var(--glass-surface-border);
   --tier-label-bg: hsl(var(--card) / 0.85);
 
+  /* Apple HIG control material — chrome / nav / pills only, never timeline content */
+  --hig-control-bg: hsl(var(--background) / 0.58);
+  --hig-control-blur: 16px;
+  --hig-control-saturate: 1.8;
+  --hig-control-border: hsl(var(--foreground) / 0.12);
+  --hig-control-highlight: hsl(0 0% 100% / 0.48);
+  --hig-control-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 1px 0 var(--hig-control-highlight) inset;
+  --hig-control-radius: 9999px;
+  --hig-hit-target: 44px;
+
   /* Stacking: canvas overlays < nav/axis < modals < popovers */
   --z-plot-overlay: 10;
   --z-timeframe-veil: 40;
@@ -142,6 +152,11 @@
   --nav-dock-blur: 24px;
   --nav-modal-border: var(--glass-surface-border);
   --tier-label-bg: hsl(var(--muted) / 0.65);
+
+  --hig-control-bg: hsl(var(--card) / 0.52);
+  --hig-control-border: hsl(var(--foreground) / 0.18);
+  --hig-control-highlight: hsl(0 0% 100% / 0.14);
+  --hig-control-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), 0 1px 0 var(--hig-control-highlight) inset;
 
   --z-plot-overlay: 10;
   --z-timeframe-veil: 40;
