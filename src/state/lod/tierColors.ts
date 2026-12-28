@@ -149,7 +149,7 @@ function tierSegmentHsl(
   const hue = tierSegmentHue(tier, category)
   if (tier === 'tier_7_economy') {
     if (theme === 'dark') {
-      return { hue, sat: 10, light: 50 + hash01(category) * 8 }
+      return { hue, sat: 12, light: 58 + hash01(category) * 10 }
     }
     return { hue, sat: 12, light: 62 + hash01(category) * 10 }
   }
@@ -189,9 +189,9 @@ export function canvasPalette(theme: CanvasTheme): CanvasPalette {
       gridNow: 'rgba(255, 140, 110, 0.9)',
       tick: 'rgba(255,255,255,0.45)',
       segmentLabel: 'rgba(250,250,250,0.96)',
-      sat: 62,
-      light: 58,
-      strokeLight: 62,
+      sat: 64,
+      light: 66,
+      strokeLight: 74,
     }
   }
   return {
@@ -264,20 +264,20 @@ export function segmentBarFill(
   if (emphasis === 'emphasized') {
     const alpha = options?.isDetail ? 0.92 : 0.98
     if (theme === 'dark') {
-      return `hsla(${hue}, 82%, 44%, ${alpha})`
+      return `hsla(${hue}, 78%, 58%, ${alpha})`
     }
     return `hsla(${hue}, 78%, 58%, ${alpha})`
   }
   if (emphasis === 'dimmed') {
     const alpha = options?.isDetail ? 0.42 : 0.48
     if (theme === 'dark') {
-      return `hsla(${hue}, 28%, 38%, ${alpha})`
+      return `hsla(${hue}, 32%, 46%, ${alpha})`
     }
     return `hsla(${hue}, 24%, 78%, ${alpha})`
   }
   if (theme === 'dark') {
-    const alpha = options?.isDetail ? 0.82 : 0.9
-    return `hsla(${hue}, 58%, 48%, ${alpha})`
+    const alpha = options?.isDetail ? 0.88 : 0.96
+    return `hsla(${hue}, 62%, 56%, ${alpha})`
   }
   const alpha = options?.isDetail ? 0.85 : 0.92
   return `hsla(${hue}, 54%, 72%, ${alpha})`
@@ -296,7 +296,7 @@ export function segmentBarStroke(
     return `hsla(${hue}, ${sat + 4}%, ${strokeLight}%, ${alpha})`
   }
   if (theme === 'dark') {
-    return `hsla(${hue}, 62%, 62%, ${alpha})`
+    return `hsla(${hue}, 68%, 72%, ${highlighted ? 0.95 : 0.78})`
   }
   return `hsla(${hue}, 58%, 46%, ${alpha})`
 }

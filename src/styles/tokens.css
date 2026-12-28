@@ -117,10 +117,10 @@
   --color-border: hsl(var(--border));
   --color-surface: hsl(var(--secondary));
 
-  --segment-label-bg: hsl(var(--card) / 0.92);
-  --segment-badge-bg: hsl(var(--secondary));
-  --segment-badge-fg: hsl(var(--secondary-foreground));
-  --segment-badge-border: hsl(var(--border));
+  --segment-label-bg: hsl(0 0% 18% / 0.82);
+  --segment-badge-bg: hsl(240 6% 18%);
+  --segment-badge-fg: hsl(0 0% 98%);
+  --segment-badge-border: hsl(0 0% 100% / 0.16);
 
   --tier-5-tint: hsla(200, 55%, 38%, 0.35);
   --tier-7-tint: hsla(220, 8%, 28%, 0.38);

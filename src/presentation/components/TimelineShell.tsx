@@ -843,8 +843,17 @@ export function TimelineShell() {
       ? t.empty.noEvents
       : null
 
+  const requestSelectedMilestones = useCallback(() => {
+    if (!selectedNode) return
+    void ensureDetails(selectedNode)
+  }, [selectedNode, ensureDetails])
+
   return (
-    <div className={`timeline-shell${compactUi ? ' is-compact-ui' : ''}`}>
+    <div
+      className={`timeline-shell${compactUi ? ' is-compact-ui' : ''}${
+        compactUi && selectedNode && !wikipediaConfirm ? ' has-inspector-open' : ''
+      }`}
+    >
       <header className={`timeline-chrome${compactUi ? ' is-overlay' : ''}`}>
         <div className="timeline-chrome-top">
           <h1 className="timeline-title">time</h1>
@@ -973,16 +982,24 @@ export function TimelineShell() {
         />
         {compactUi && selectedNode && !wikipediaConfirm ? (
           <SegmentInspectorSheet
+            key={selectedNode.id}
             node={selectedNode}
             onClose={() => setSelectedNodeId(null)}
-            onMoreDetails={() => {
-              setWikipediaConfirm({
-                title: selectedNode.title,
-                qid: normalizeWikidataQid(selectedNode.wikidata_id),
-                timeStart: selectedNode.time_start,
-                timeEnd: selectedNode.time_end,
-              })
-            }}
+            onZoom={() => handleZoomToSegment(selectedNode)}
+            onShowInfo={() => openWikipediaOverview(selectedNode)}
+            onExpandDetails={() => handleExpandSegment(selectedNode)}
+            onExpandRelations={() => handleExpandCollection(selectedNode)}
+            onSocialStory={
+              buildSocialStoryIdea(selectedNode, nodes)
+                ? () => handleOpenSocialStoryForNode(selectedNode)
+                : undefined
+            }
+            detailsActive={expandedNodeId === segmentParentId(selectedNode)}
+            detailsLoading={loadingParentId === selectedNode.id}
+            relationsActive={collectionSourceId === selectedNode.id}
+            milestones={detailsForParent(selectedNode.id)}
+            milestonesLoading={loadingParentId === selectedNode.id}
+            onRequestMilestones={requestSelectedMilestones}
           />
         ) : null}
       </div>
