@@ -5,7 +5,7 @@ import { wikipediaSearchUrl } from '../../data/wikidataId'
 import type { TimelineNode } from '../../data/types/timeline'
 import { formatTimeRange } from '../../state/formatYear'
 import { useLocale } from '../../state/hooks/useLocale'
-import { detailKindLabel, DetailEventIcon } from './detailEventIcons'
+import { DetailEventIcon, detailKindLabel } from './detailEventIcons'
 import { SegmentLabelActions } from './SegmentLabelActions'
 import { SegmentSourceLinks } from './SegmentSourceLinks'
 
@@ -21,34 +21,26 @@ const DRAG_TOGGLE_PX = 28
 
 export interface SegmentInspectorSheetProps {
   node: TimelineNode
-  onClose: () => void
-  onZoom?: () => void
-  onShowInfo?: () => void
-  onExpandDetails?: () => void
-  onExpandRelations?: () => void
-  onSocialStory?: () => void
-  detailsActive?: boolean
+  details?: SegmentDetailEvent[]
   detailsLoading?: boolean
-  relationsActive?: boolean
-  milestones?: SegmentDetailEvent[]
-  milestonesLoading?: boolean
-  onRequestMilestones?: () => void
+  onClose: () => void
+  onMoreDetails: () => void
+  onZoom?: () => void
+  onExpand?: () => void
+  onCompare?: () => void
+  onOpenDetail?: (detail: SegmentDetailEvent) => void
 }
 
 export function SegmentInspectorSheet({
   node,
-  onClose,
-  onZoom,
-  onShowInfo,
-  onExpandDetails,
-  onExpandRelations,
-  onSocialStory,
-  detailsActive = false,
+  details = [],
   detailsLoading = false,
-  relationsActive = false,
-  milestones = [],
-  milestonesLoading = false,
-  onRequestMilestones,
+  onClose,
+  onMoreDetails,
+  onZoom,
+  onExpand,
+  onCompare,
+  onOpenDetail,
 }: SegmentInspectorSheetProps) {
   const { locale, t } = useLocale()
   const m = t.modals.wikipedia
@@ -64,11 +56,6 @@ export function SegmentInspectorSheet({
   useEffect(() => {
     setExpanded(false)
   }, [node.id])
-
-  useEffect(() => {
-    if (!expanded) return
-    onRequestMilestones?.()
-  }, [expanded, node.id, onRequestMilestones])
 
   useEffect(() => {
     let cancelled = false
@@ -96,6 +83,10 @@ export function SegmentInspectorSheet({
   const stopPlotGesture = (e: MouseEvent | PointerEvent) => {
     e.stopPropagation()
   }
+
+  const datedDetails = details
+    .slice()
+    .sort((a, b) => a.time_start - b.time_start || a.title.localeCompare(b.title))
 
   const toggleExpanded = () => setExpanded((open) => !open)
 
@@ -174,13 +165,11 @@ export function SegmentInspectorSheet({
         <div className="segment-inspector-sheet-toolbar-scroll">
           <SegmentLabelActions
             onZoom={onZoom}
-            onShowInfo={onShowInfo}
-            onExpandDetails={onExpandDetails}
-            onExpandRelations={onExpandRelations}
-            onSocialStory={onSocialStory}
-            detailsActive={detailsActive}
+            onShowInfo={onMoreDetails}
+            onExpandDetails={onExpand}
+            onSocialStory={onCompare}
+            detailsActive={datedDetails.length > 0}
             detailsLoading={detailsLoading}
-            relationsActive={relationsActive}
           />
           <SegmentSourceLinks
             className="segment-source-links--compact"
@@ -206,26 +195,32 @@ export function SegmentInspectorSheet({
           </p>
           <section className="segment-inspector-sheet-milestones" aria-label={m.milestones}>
             <h3 className="segment-inspector-sheet-milestones-kicker">{m.milestones}</h3>
-            {milestonesLoading && milestones.length === 0 ? (
+            {detailsLoading && datedDetails.length === 0 ? (
               <p className="segment-inspector-sheet-body is-loading">{t.status.loadingDetails}</p>
-            ) : milestones.length === 0 ? (
+            ) : datedDetails.length === 0 ? (
               <p className="segment-inspector-sheet-body is-loading">{m.empty}</p>
             ) : (
               <ul className="segment-inspector-sheet-milestone-list">
-                {milestones.map((event) => (
-                  <li key={event.id} className="segment-inspector-sheet-milestone">
-                    <span className="segment-inspector-sheet-milestone-icon" aria-hidden>
-                      <DetailEventIcon kind={event.kind} size={13} />
-                    </span>
-                    <span className="segment-inspector-sheet-milestone-copy">
-                      <span className="segment-inspector-sheet-milestone-kind">
-                        {detailKindLabel(event.kind)}
+                {datedDetails.map((detail) => (
+                  <li key={detail.id}>
+                    <button
+                      type="button"
+                      className="segment-inspector-sheet-milestone"
+                      onClick={() => onOpenDetail?.(detail)}
+                    >
+                      <span className="segment-inspector-sheet-milestone-icon" aria-hidden>
+                        <DetailEventIcon kind={detail.kind} size={14} />
                       </span>
-                      <span className="segment-inspector-sheet-milestone-title">{event.title}</span>
-                    </span>
-                    <span className="segment-inspector-sheet-milestone-time">
-                      {formatTimeRange(event.time_start, event.time_end)}
-                    </span>
+                      <span className="segment-inspector-sheet-milestone-copy">
+                        <span className="segment-inspector-sheet-milestone-kind">
+                          {detailKindLabel(detail.kind)}
+                        </span>
+                        <span className="segment-inspector-sheet-milestone-title">{detail.title}</span>
+                      </span>
+                      <span className="segment-inspector-sheet-milestone-time">
+                        {formatTimeRange(detail.time_start, detail.time_end)}
+                      </span>
+                    </button>
                   </li>
                 ))}
               </ul>

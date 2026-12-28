@@ -33,6 +33,11 @@ import { layoutTimeline, type TimelineLayout } from './tierLayout'
 const DOUBLE_TAP_MS = 520
 const DOUBLE_TAP_PX = 36
 const TAP_MOVE_CANCEL_PX = 10
+const PAN_DEAD_ZONE_PX = 10
+const MOUSE_PAN_DEAD_ZONE_PX = 2
+const PINCH_MIN_DELTA_PX = 12
+const PINCH_DAMP = 0.42
+const PINCH_PAN_COOLDOWN_MS = 150
 /** Block Wikipedia right after expand (pointer double-tap + dblclick fire together). */
 const EXPAND_TO_WIKI_COOLDOWN_MS = 800
 
@@ -244,16 +249,22 @@ export function TimelineCanvas({
   const scrollRef = useRef<HTMLDivElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const panRef = useRef<{
+    tracking: boolean
     active: boolean
+    axis: 'pending' | 'x' | 'y'
     lastX: number
     startX: number
+    startY: number
     lastT: number
     vx: number
     pointerType: string
   }>({
+    tracking: false,
     active: false,
+    axis: 'pending',
     lastX: 0,
     startX: 0,
+    startY: 0,
     lastT: 0,
     vx: 0,
     pointerType: 'mouse',
@@ -265,7 +276,11 @@ export function TimelineCanvas({
   const blurLayerRef = useRef<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null>(null)
   const lastTapRef = useRef<MultiTapState>(EMPTY_MULTI_TAP)
   const pendingSelectRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pinchRef = useRef<{ active: boolean; dist: number }>({ active: false, dist: 0 })
+  const pinchRef = useRef<{ active: boolean; dist: number; cooldownUntil: number }>({
+    active: false,
+    dist: 0,
+    cooldownUntil: 0,
+  })
   const lastExpandGestureRef = useRef<{ parentKey: string; at: number } | null>(null)
   const pointerDoubleHandledAtRef = useRef(0)
   const pendingScrollTargetId = useRef<string | null>(null)
@@ -684,16 +699,18 @@ export function TimelineCanvas({
       )
         return
       if (pinchRef.current.active) return
+      if (e.pointerType === 'touch' && e.timeStamp < pinchRef.current.cooldownUntil) return
       panRef.current = {
-        active: true,
+        tracking: true,
+        active: false,
+        axis: 'pending',
         lastX: e.clientX,
         startX: e.clientX,
+        startY: e.clientY,
         lastT: e.timeStamp,
         vx: 0,
         pointerType: e.pointerType,
       }
-      el.setPointerCapture(e.pointerId)
-      el.classList.add('is-panning')
     }
 
     const flushPan = () => {
@@ -711,19 +728,45 @@ export function TimelineCanvas({
     }
 
     const onPointerMove = (e: PointerEvent) => {
-      if (!panRef.current.active) return
+      if (!panRef.current.tracking || pinchRef.current.active) return
+      if (panRef.current.axis === 'y') return
+
+      if (panRef.current.axis === 'pending') {
+        const dx = e.clientX - panRef.current.startX
+        const dy = e.clientY - panRef.current.startY
+        const dist = Math.hypot(dx, dy)
+        const deadzone =
+          panRef.current.pointerType === 'touch' ? PAN_DEAD_ZONE_PX : MOUSE_PAN_DEAD_ZONE_PX
+        if (dist < deadzone) return
+
+        const lockX =
+          panRef.current.pointerType !== 'touch' || Math.abs(dx) >= Math.abs(dy)
+        panRef.current.axis = lockX ? 'x' : 'y'
+        if (!lockX) return
+        panRef.current.active = true
+        panRef.current.lastX = e.clientX
+        panRef.current.lastT = e.timeStamp
+        try {
+          el.setPointerCapture(e.pointerId)
+        } catch {
+          /* already released */
+        }
+        el.classList.add('is-panning')
+        return
+      }
+
       const delta = e.clientX - panRef.current.lastX
       const dt = e.timeStamp - panRef.current.lastT
       panRef.current.lastX = e.clientX
       if (dt > 0) {
-        panRef.current.vx = panRef.current.vx * 0.65 + (delta / dt) * 0.35
+        panRef.current.vx = panRef.current.vx * 0.72 + (delta / dt) * 0.28
         panRef.current.lastT = e.timeStamp
       }
       queuePan(delta)
     }
 
     const endPan = (e: PointerEvent) => {
-      if (!panRef.current.active) return
+      if (!panRef.current.tracking) return
       if (panFlushRafRef.current) {
         cancelAnimationFrame(panFlushRafRef.current)
         panFlushRafRef.current = 0
@@ -732,10 +775,14 @@ export function TimelineCanvas({
         onPan(panDeltaRef.current, hostSize.width)
         panDeltaRef.current = 0
       }
-      const moved = Math.abs(e.clientX - panRef.current.startX)
+      const moved = Math.hypot(e.clientX - panRef.current.startX, e.clientY - panRef.current.startY)
+      const axis = panRef.current.axis
       const pointerType = panRef.current.pointerType
       const velocity = panRef.current.vx
+      const didPan = panRef.current.active && axis === 'x'
+      panRef.current.tracking = false
       panRef.current.active = false
+      panRef.current.axis = 'pending'
       el.classList.remove('is-panning')
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
 
@@ -747,10 +794,10 @@ export function TimelineCanvas({
         return
       }
 
-      if (moved > TAP_MOVE_CANCEL_PX) {
+      if (didPan || moved > TAP_MOVE_CANCEL_PX) {
         lastTapRef.current = EMPTY_MULTI_TAP
         clearPendingSelect()
-        if (pointerType === 'touch') {
+        if (didPan && pointerType === 'touch' && Math.abs(velocity) >= 0.55) {
           onStartPanInertia?.(velocity, hostSize.width)
         }
         return
@@ -807,8 +854,15 @@ export function TimelineCanvas({
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
-        pinchRef.current = { active: true, dist: touchDistance(e.touches) }
+        pinchRef.current = {
+          active: true,
+          dist: touchDistance(e.touches),
+          cooldownUntil: pinchRef.current.cooldownUntil,
+        }
+        panRef.current.tracking = false
         panRef.current.active = false
+        panRef.current.axis = 'pending'
+        el.classList.remove('is-panning')
         clearPendingSelect()
         e.preventDefault()
       }
@@ -822,16 +876,26 @@ export function TimelineCanvas({
         pinchRef.current.dist = dist
         return
       }
+      if (Math.abs(dist - pinchRef.current.dist) < PINCH_MIN_DELTA_PX) return
       const rect = el.getBoundingClientRect()
       const cx = touchCenterX(e.touches, rect)
-      const factor = pinchRef.current.dist / dist
+      const raw = pinchRef.current.dist / dist
+      const factor = 1 + (raw - 1) * PINCH_DAMP
       onPinchZoomAt(cx, rect.width, factor)
       pinchRef.current.dist = dist
     }
 
     const onTouchEnd = (e: TouchEvent) => {
-      if (e.touches.length < 2) {
-        pinchRef.current = { active: false, dist: 0 }
+      if (e.touches.length < 2 && pinchRef.current.active) {
+        pinchRef.current = {
+          active: false,
+          dist: 0,
+          cooldownUntil: e.timeStamp + PINCH_PAN_COOLDOWN_MS,
+        }
+        panRef.current.tracking = false
+        panRef.current.active = false
+        panRef.current.axis = 'pending'
+        el.classList.remove('is-panning')
       }
     }
 
@@ -873,6 +937,8 @@ export function TimelineCanvas({
     el.addEventListener('pointermove', onPointerMove)
     el.addEventListener('pointerup', endPan)
     el.addEventListener('pointercancel', endPan)
+    window.addEventListener('pointerup', endPan)
+    window.addEventListener('pointercancel', endPan)
     el.addEventListener('dblclick', onDoubleClick)
     el.addEventListener('touchstart', onTouchStart, { passive: false })
     el.addEventListener('touchmove', onTouchMove, { passive: false })
@@ -888,6 +954,8 @@ export function TimelineCanvas({
       el.removeEventListener('pointermove', onPointerMove)
       el.removeEventListener('pointerup', endPan)
       el.removeEventListener('pointercancel', endPan)
+      window.removeEventListener('pointerup', endPan)
+      window.removeEventListener('pointercancel', endPan)
       el.removeEventListener('dblclick', onDoubleClick)
       el.removeEventListener('touchstart', onTouchStart)
       el.removeEventListener('touchmove', onTouchMove)
@@ -1011,6 +1079,7 @@ export function TimelineCanvas({
               subSegmentRevealKey={subSegmentRevealKey}
               expandedDetails={expandedDetails}
               loadingDetailsParentId={loadingDetailsParentId}
+              compactUi={compactUi}
             />
             </>
           ) : null}

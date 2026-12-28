@@ -107,6 +107,11 @@ export function TimelineShell() {
   const { rowLayoutMode, setRowLayout } = useTierRowLayout()
   const { tierAccentHues, setTierAccentHue, resetTierAccentHue } = useTierAccentColors()
   const { sidebarCollapsed, toggleSidebar } = useTierSidebar()
+  const [compactRailOpen, setCompactRailOpen] = useState(false)
+  const railCollapsed = compactUi ? !compactRailOpen : sidebarCollapsed
+  const handleToggleSidebar = compactUi
+    ? () => setCompactRailOpen((open) => !open)
+    : toggleSidebar
   const { filters, toggleFilter, resetTierFilters } = useTierFilters()
   const auth = useAuth()
   const [meshRefreshKey, setMeshRefreshKey] = useState(0)
@@ -288,6 +293,18 @@ export function TimelineShell() {
     () => (selectedNodeId ? rawWithCollection.find((n) => n.id === selectedNodeId) ?? null : null),
     [rawWithCollection, selectedNodeId],
   )
+  const inspectorNode = useMemo(() => {
+    if (selectedNode) {
+      return selectedNode.metadata?.isDetail === true
+        ? resolveParent(selectedNode, rawWithCollection)
+        : selectedNode
+    }
+    if (expandedNodeId) {
+      return rawWithCollection.find((n) => n.id === expandedNodeId) ?? null
+    }
+    return null
+  }, [selectedNode, expandedNodeId, rawWithCollection, resolveParent])
+  const inspectorDetails = detailsForParent(inspectorNode?.id ?? null)
   const socialStoryCompanionOptions = useMemo(
     () => socialStoryCandidatesFor(selectedNode, nodes),
     [selectedNode, nodes],
@@ -316,6 +333,15 @@ export function TimelineShell() {
   }, [selectedNode, socialStoryBaseIdea, socialStoryCompanionId, socialStoryCompanionOptions, socialStoryHeadline, locale])
   const chronicleIdea = useChronicleIdea(chronicleOffset)
   const bumpMesh = useCallback(() => setMeshRefreshKey((k) => k + 1), [])
+
+  useEffect(() => {
+    if (!compactUi) setCompactRailOpen(false)
+  }, [compactUi])
+
+  useEffect(() => {
+    if (!compactUi || !inspectorNode) return
+    void ensureDetails(inspectorNode)
+  }, [compactUi, inspectorNode, ensureDetails])
 
   useEffect(() => {
     if (!socialStoryBaseIdea) {
@@ -843,16 +869,11 @@ export function TimelineShell() {
       ? t.empty.noEvents
       : null
 
-  const requestSelectedMilestones = useCallback(() => {
-    if (!selectedNode) return
-    void ensureDetails(selectedNode)
-  }, [selectedNode, ensureDetails])
-
   return (
     <div
       className={`timeline-shell${compactUi ? ' is-compact-ui' : ''}${
-        compactUi && selectedNode && !wikipediaConfirm ? ' has-inspector-open' : ''
-      }`}
+        compactUi && inspectorNode && !wikipediaConfirm ? ' has-inspector' : ''
+      }${compactUi && compactRailOpen ? ' is-compact-rail-open' : ''}`}
     >
       <header className={`timeline-chrome${compactUi ? ' is-overlay' : ''}`}>
         <div className="timeline-chrome-top">
@@ -931,9 +952,9 @@ export function TimelineShell() {
           viewport={zoom.viewport}
           scaleMode={zoom.scaleMode}
           expansion={expansion}
-          sidebarCollapsed={sidebarCollapsed}
+          sidebarCollapsed={railCollapsed}
           tierFilters={filters}
-          onToggleSidebar={toggleSidebar}
+          onToggleSidebar={handleToggleSidebar}
           onToggleTierFilter={toggleFilter}
           onResetTierFilters={resetTierFilters}
           selectedNodeId={selectedNodeId}
@@ -980,26 +1001,34 @@ export function TimelineShell() {
           onResetTierAccentHue={resetTierAccentHue}
           subYearZoom={isSubYearSnap(zoom.snapIndex)}
         />
-        {compactUi && selectedNode && !wikipediaConfirm ? (
+        {compactUi && inspectorNode && !wikipediaConfirm ? (
           <SegmentInspectorSheet
-            key={selectedNode.id}
-            node={selectedNode}
-            onClose={() => setSelectedNodeId(null)}
-            onZoom={() => handleZoomToSegment(selectedNode)}
-            onShowInfo={() => openWikipediaOverview(selectedNode)}
-            onExpandDetails={() => handleExpandSegment(selectedNode)}
-            onExpandRelations={() => handleExpandCollection(selectedNode)}
-            onSocialStory={
-              buildSocialStoryIdea(selectedNode, nodes)
-                ? () => handleOpenSocialStoryForNode(selectedNode)
-                : undefined
-            }
-            detailsActive={expandedNodeId === segmentParentId(selectedNode)}
-            detailsLoading={loadingParentId === selectedNode.id}
-            relationsActive={collectionSourceId === selectedNode.id}
-            milestones={detailsForParent(selectedNode.id)}
-            milestonesLoading={loadingParentId === selectedNode.id}
-            onRequestMilestones={requestSelectedMilestones}
+            key={inspectorNode.id}
+            node={inspectorNode}
+            details={inspectorDetails}
+            detailsLoading={loadingParentId === inspectorNode.id}
+            onClose={() => {
+              setSelectedNodeId(null)
+              setExpandedNodeId(null)
+            }}
+            onMoreDetails={() => {
+              setWikipediaConfirm({
+                title: inspectorNode.title,
+                qid: normalizeWikidataQid(inspectorNode.wikidata_id),
+                timeStart: inspectorNode.time_start,
+                timeEnd: inspectorNode.time_end,
+              })
+            }}
+            onZoom={() => handleZoomToSegment(inspectorNode)}
+            onExpand={() => handleExpandSegment(inspectorNode)}
+            onCompare={() => handleOpenSocialStoryForNode(inspectorNode)}
+            onOpenDetail={(detail) => {
+              handleRequestDetailWikipedia(
+                detail.title,
+                detail.relatedQid ?? null,
+                inspectorNode.wikidata_id,
+              )
+            }}
           />
         ) : null}
       </div>
