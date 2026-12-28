@@ -328,12 +328,26 @@ export function drawTimelineAxis({
   ctx.lineTo(width, 0.5)
   ctx.stroke()
 
-  ctx.fillStyle = palette.tick
-  ctx.font = `500 10px ${fontFamily}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
 
   const labelPad = 10
+  const { timeMin, timeMax } = viewport
+  const markers = referenceMarkers(viewport).filter((marker) => {
+    if (marker.year < timeMin || marker.year > timeMax) return false
+    const x = yearToX(marker.year, viewport, width, scaleMode)
+    return x >= 4 && x <= width - 4
+  })
+
+  ctx.font = `600 10px ${fontFamily}`
+  const reserved = markers.map((marker) => {
+    const x = yearToX(marker.year, viewport, width, scaleMode)
+    const labelW = ctx.measureText(marker.label).width
+    return { left: x - labelW / 2 - labelPad, right: x + labelW / 2 + labelPad }
+  })
+
+  ctx.fillStyle = palette.tick
+  ctx.font = `500 10px ${fontFamily}`
   let lastLabelRight = -Infinity
   for (const year of ticks) {
     if (year === YEAR_ZERO || isNearPresent(year, DAY_YEARS)) continue
@@ -344,15 +358,13 @@ export function drawTimelineAxis({
     const labelRight = x + labelW / 2
     if (labelLeft < 4 || labelRight > width - 4) continue
     if (labelLeft < lastLabelRight + labelPad) continue
+    if (reserved.some((band) => labelRight > band.left && labelLeft < band.right)) continue
     ctx.fillText(label, x, 8)
     lastLabelRight = labelRight
   }
 
-  const { timeMin, timeMax } = viewport
-  for (const marker of referenceMarkers(viewport)) {
-    if (marker.year < timeMin || marker.year > timeMax) continue
+  for (const marker of markers) {
     const x = yearToX(marker.year, viewport, width, scaleMode)
-    if (x < 4 || x > width - 4) continue
     ctx.fillStyle = palette[marker.lineKey]
     ctx.font = `600 10px ${fontFamily}`
     ctx.fillText(marker.label, x, 8)

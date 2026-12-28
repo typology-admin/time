@@ -513,7 +513,9 @@ body,
 }
 
 .timeline-plot-scroll.has-segments {
-  padding-bottom: calc(var(--timeline-axis-height) + var(--timeline-nav-stack) + 12px);
+  padding-bottom: calc(
+    var(--timeline-axis-height) + var(--timeline-nav-stack) + var(--timeline-inspector-stack, 0px) + 12px
+  );
 }
 
 .timeline-plot {
@@ -527,6 +529,7 @@ body,
 
 .timeline-plot.is-panning {
   cursor: grabbing;
+  touch-action: none;
 }
 
 .timeline-plot canvas {
@@ -4983,6 +4986,12 @@ body,
 /* Compact / phone overlay chrome */
 .timeline-shell.is-compact-ui {
   --timeline-nav-stack: 72px;
+  --compact-chrome-height: calc(env(safe-area-inset-top, 0px) + 56px);
+  --timeline-inspector-stack: 0px;
+}
+
+.timeline-shell.is-compact-ui.has-inspector {
+  --timeline-inspector-stack: min(48dvh, 360px);
 }
 
 .timeline-chrome.is-overlay {
@@ -4991,7 +5000,7 @@ body,
   left: 0;
   right: 0;
   z-index: calc(var(--z-nav-dock) + 2);
-  padding: 8px 12px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
   border-bottom: none;
   background: transparent;
   pointer-events: none;
@@ -5135,19 +5144,52 @@ body,
   box-shadow: var(--hig-control-shadow);
 }
 
+.timeline-shell.is-compact-ui .tier-label-column-wrap {
+  top: var(--compact-chrome-height);
+  height: calc(100% - var(--compact-chrome-height));
+}
+
+.timeline-shell.is-compact-ui .tier-label-column:not(.is-sidebar-collapsed) {
+  width: min(148px, 38vw);
+  background: var(--hig-control-bg);
+  border-right: 1px solid var(--hig-control-border);
+  border-radius: 0 16px 16px 0;
+  -webkit-backdrop-filter: blur(var(--hig-control-blur)) saturate(var(--hig-control-saturate));
+  backdrop-filter: blur(var(--hig-control-blur)) saturate(var(--hig-control-saturate));
+  box-shadow: var(--hig-control-shadow);
+}
+
+.timeline-shell.is-compact-ui .segment-pill-label-wrap > .segment-label-detail,
+.timeline-shell.is-compact-ui .segment-annotation-external .segment-label-detail,
+.timeline-shell.is-compact-ui .segment-label-actions {
+  display: none !important;
+}
+
+.timeline-shell.is-compact-ui .segment-inspector-sheet .segment-label-actions {
+  display: inline-flex !important;
+  max-width: none;
+  opacity: 1;
+  overflow: visible;
+  pointer-events: auto;
+  padding-right: 0;
+}
+
 /* Mobile bottom-sheet inspector */
 .segment-inspector-sheet {
-  position: absolute;
+  position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--timeline-axis-height) + var(--timeline-nav-stack) + 40px);
-  z-index: calc(var(--z-nav-dock) + 4);
+  bottom: calc(
+    var(--timeline-axis-height) + var(--timeline-nav-stack) + env(safe-area-inset-bottom, 0px) + 12px
+  );
+  z-index: calc(var(--z-nav-dock) + 8);
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-height: min(42dvh, 320px);
+  max-height: min(48dvh, 360px);
   padding: 10px 14px 14px;
   pointer-events: auto;
+  overflow: hidden;
   border-radius: 22px;
   border: 1px solid var(--hig-control-border);
   background: var(--hig-control-bg);
@@ -5217,12 +5259,26 @@ body,
   transform: scale(0.94);
 }
 
+.segment-inspector-sheet-toolbar {
+  display: flex;
+  align-items: center;
+}
+
+.segment-inspector-sheet-toolbar .segment-label-action-btn {
+  width: 36px;
+  height: 36px;
+  background: var(--hig-control-bg);
+  border: 1px solid var(--hig-control-border);
+  box-shadow: var(--hig-control-shadow);
+}
+
 .segment-inspector-sheet-body {
   margin: 0;
+  flex: 0 0 auto;
   font: 400 13px/1.45 var(--font-sans);
   color: hsl(var(--foreground) / 0.88);
   display: -webkit-box;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -5238,6 +5294,79 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.segment-inspector-sheet-milestones {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.segment-inspector-sheet-milestones-kicker {
+  margin: 0;
+  font: 600 10px/1.2 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.segment-inspector-sheet-milestone-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.segment-inspector-sheet-milestone {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  text-align: left;
+  color: var(--color-fg);
+  background: hsl(var(--background) / 0.55);
+  border: 1px solid var(--hig-control-border);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.segment-inspector-sheet-milestone:active {
+  transform: scale(0.98);
+}
+
+.segment-inspector-sheet-milestone-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+.segment-inspector-sheet-milestone-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.segment-inspector-sheet-milestone-title {
+  font: 600 13px/1.3 var(--font-sans);
+}
+
+.segment-inspector-sheet-milestone-meta {
+  font: 500 11px/1.3 var(--font-sans);
+  color: var(--color-muted);
 }
 
 @media (max-width: 640px) {

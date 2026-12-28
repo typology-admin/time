@@ -1,9 +1,12 @@
 import { useEffect, useState, type MouseEvent, type PointerEvent } from 'react'
 import { fetchWikipediaOverview } from '../../data/fetchWikipediaOverview'
+import type { SegmentDetailEvent } from '../../data/segmentDetails'
 import { wikipediaSearchUrl } from '../../data/wikidataId'
 import type { TimelineNode } from '../../data/types/timeline'
 import { formatTimeRange } from '../../state/formatYear'
 import { useLocale } from '../../state/hooks/useLocale'
+import { DetailEventIcon, detailKindLabel } from './detailEventIcons'
+import { SegmentLabelActions } from './SegmentLabelActions'
 import { SegmentSourceLinks } from './SegmentSourceLinks'
 
 const WIKI_LANG: Record<string, string> = {
@@ -16,11 +19,27 @@ const WIKI_LANG: Record<string, string> = {
 
 export interface SegmentInspectorSheetProps {
   node: TimelineNode
+  details?: SegmentDetailEvent[]
+  detailsLoading?: boolean
   onClose: () => void
   onMoreDetails: () => void
+  onZoom?: () => void
+  onExpand?: () => void
+  onCompare?: () => void
+  onOpenDetail?: (detail: SegmentDetailEvent) => void
 }
 
-export function SegmentInspectorSheet({ node, onClose, onMoreDetails }: SegmentInspectorSheetProps) {
+export function SegmentInspectorSheet({
+  node,
+  details = [],
+  detailsLoading = false,
+  onClose,
+  onMoreDetails,
+  onZoom,
+  onExpand,
+  onCompare,
+  onOpenDetail,
+}: SegmentInspectorSheetProps) {
   const { locale, t } = useLocale()
   const m = t.modals.wikipedia
   const c = t.modals.common
@@ -56,6 +75,10 @@ export function SegmentInspectorSheet({ node, onClose, onMoreDetails }: SegmentI
     e.stopPropagation()
   }
 
+  const datedDetails = details
+    .slice()
+    .sort((a, b) => a.time_start - b.time_start || a.title.localeCompare(b.title))
+
   return (
     <aside
       className="segment-inspector-sheet"
@@ -82,9 +105,47 @@ export function SegmentInspectorSheet({ node, onClose, onMoreDetails }: SegmentI
           ×
         </button>
       </header>
+      <div className="segment-inspector-sheet-toolbar">
+        <SegmentLabelActions
+          onZoom={onZoom}
+          onShowInfo={onMoreDetails}
+          onExpandDetails={onExpand}
+          onSocialStory={onCompare}
+          detailsActive={datedDetails.length > 0}
+          detailsLoading={detailsLoading}
+        />
+      </div>
       <p className={`segment-inspector-sheet-body${loading ? ' is-loading' : ''}`}>
         {loading ? m.loading : summary ?? m.empty}
       </p>
+      {datedDetails.length > 0 ? (
+        <div className="segment-inspector-sheet-milestones">
+          <p className="segment-inspector-sheet-milestones-kicker">{m.milestones}</p>
+          <ul className="segment-inspector-sheet-milestone-list">
+            {datedDetails.map((detail) => (
+              <li key={detail.id}>
+                <button
+                  type="button"
+                  className="segment-inspector-sheet-milestone"
+                  onClick={() => onOpenDetail?.(detail)}
+                >
+                  <span className="segment-inspector-sheet-milestone-icon" aria-hidden>
+                    <DetailEventIcon kind={detail.kind} size={14} />
+                  </span>
+                  <span className="segment-inspector-sheet-milestone-copy">
+                    <span className="segment-inspector-sheet-milestone-title">{detail.title}</span>
+                    <span className="segment-inspector-sheet-milestone-meta">
+                      {detailKindLabel(detail.kind)}
+                      {' · '}
+                      {formatTimeRange(detail.time_start, detail.time_end)}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <footer className="segment-inspector-sheet-actions">
         <SegmentSourceLinks
           wikipediaUrl={wikipediaUrl}

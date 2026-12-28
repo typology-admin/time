@@ -86,12 +86,12 @@ export function useTimelineNavigation() {
       if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return
       }
-      if (!Number.isFinite(velocityPxPerMs) || Math.abs(velocityPxPerMs) < 0.05 || width <= 0) {
+      if (!Number.isFinite(velocityPxPerMs) || Math.abs(velocityPxPerMs) < 0.55 || width <= 0) {
         return
       }
 
-      const TAU_MS = 280
-      let velocity = velocityPxPerMs
+      const TAU_MS = 450
+      let velocity = Math.sign(velocityPxPerMs) * Math.min(Math.abs(velocityPxPerMs), 1.6)
       let last = performance.now()
 
       const step = (now: number) => {
@@ -103,7 +103,7 @@ export function useTimelineNavigation() {
         if (Math.abs(delta) > 0.15) {
           setViewport((v) => clampViewport(panViewport(v, delta, width, scaleMode)))
         }
-        if (Math.abs(velocity) > 0.02) {
+        if (Math.abs(velocity) > 0.04) {
           inertiaRafRef.current = requestAnimationFrame(step)
         } else {
           inertiaRafRef.current = 0
