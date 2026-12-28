@@ -162,6 +162,7 @@ export const de: Messages = {
       wikipedia: 'Wikipedia',
       wikidata: 'Wikidata',
       openWikidata: 'Wikidata öffnen',
+      milestones: 'Meilensteine',
     },
     socialStory: {
       title: 'Social-Story-Idee',

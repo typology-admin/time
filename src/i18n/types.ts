@@ -126,6 +126,7 @@ export interface Messages {
       wikipedia: string
       wikidata: string
       openWikidata: string
+      milestones: string
     }
     socialStory: {
       title: string

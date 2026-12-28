@@ -62,6 +62,7 @@ export interface SegmentAnnotationsProps {
   loadingDetailsParentId?: string | null
   onRequestDetailWikipedia?: (title: string, wikidataId: string | null, fallbackQid?: string | null) => void
   onHighlightRevealHeightChange?: (extraPx: number) => void
+  compactUi?: boolean
 }
 
 const LABEL_MULTI_TAP_MS = 520
@@ -718,6 +719,7 @@ export function SegmentAnnotations({
   loadingDetailsParentId = null,
   onRequestDetailWikipedia,
   onHighlightRevealHeightChange,
+  compactUi = false,
 }: SegmentAnnotationsProps & { activeThemeId?: string | null }) {
   const [expandedLabelKey, setExpandedLabelKey] = useState<string | null>(null)
   const [dismissedClusterKeys, setDismissedClusterKeys] = useState<Set<string>>(() => new Set())
@@ -932,7 +934,7 @@ export function SegmentAnnotations({
       const short = shortTitle(full, 28)
       const selected = row.node.id === selectedNodeId
       // Collection-expand chrome should not block further expand details / relations.
-      const showActions = row.node.metadata?.isDetail !== true
+      const showActions = !compactUi && row.node.metadata?.isDetail !== true
       const socialStoryAvailable =
         showActions &&
         onOpenSocialStory != null &&
@@ -1115,6 +1117,7 @@ export function SegmentAnnotations({
     dismissedSubAnnotationIds,
     groupBounds,
     onOpenSocialStory,
+    compactUi,
   ])
 
   const visibleDetailClusters = useMemo(() => {
@@ -1144,7 +1147,7 @@ export function SegmentAnnotations({
 
   const appliedReveal = layout.highlightRevealHeight ?? 0
   const detailLabelFit = useMemo(() => {
-    if (!groupBounds || detailLabels.length === 0) {
+    if (compactUi || !groupBounds || detailLabels.length === 0) {
       return { shiftY: 0, revealExtra: 0 }
     }
     return computeDetailLabelFit(
@@ -1154,7 +1157,7 @@ export function SegmentAnnotations({
       appliedReveal,
       detailLabelOffsets,
     )
-  }, [groupBounds, detailLabels, appliedReveal, detailLabelOffsets])
+  }, [compactUi, groupBounds, detailLabels, appliedReveal, detailLabelOffsets])
 
   const setDetailLabelOffset = useCallback((key: string, next: DetailLabelOffset) => {
     setDetailLabelOffsets((prev) => {
@@ -1172,8 +1175,8 @@ export function SegmentAnnotations({
   }, [detailLabelFit.revealExtra])
 
   useEffect(() => {
-    onHighlightRevealHeightChange?.(Math.max(highlightMoreHeight, detailLabelReveal))
-  }, [highlightMoreHeight, detailLabelReveal, onHighlightRevealHeightChange])
+    onHighlightRevealHeightChange?.(compactUi ? 0 : Math.max(highlightMoreHeight, detailLabelReveal))
+  }, [compactUi, highlightMoreHeight, detailLabelReveal, onHighlightRevealHeightChange])
 
   useEffect(() => {
     return () => {
@@ -1256,7 +1259,7 @@ export function SegmentAnnotations({
           ))}
         </div>
       ) : null}
-      {subFocusLabels.map(({ kind, item }) => {
+      {!compactUi && subFocusLabels.map(({ kind, item }) => {
         const ext = kind === 'external' ? (item as ExternalLabelItem) : null
         const pill = kind === 'pill' ? (item as PillLabelItem) : null
         const top = ext ? ext.top + ext.stackDy : pill!.top
@@ -1297,7 +1300,7 @@ export function SegmentAnnotations({
           </div>
         )
       })}
-      {detailLabels.map((item, index) => (
+      {!compactUi && detailLabels.map((item, index) => (
         <DetailLabelWithConnector
           key={`detail-label-${item.key}`}
           item={item}
@@ -1413,7 +1416,7 @@ export function SegmentAnnotations({
           }
         />
       ))}
-      {visibleUndatedCluster && expandedParentLabel ? (
+      {!compactUi && visibleUndatedCluster && expandedParentLabel ? (
         <div
           className={`segment-related-tooltip${showRelatedTooltip ? ' is-visible' : ''}`}
           style={{
